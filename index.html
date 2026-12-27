@@ -102,6 +102,7 @@ button,select{font:inherit;color:inherit}
 .seg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 13px;cursor:pointer;font-size:14px}
 .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:700}
 .filters label{font-size:13px;color:var(--sub);display:flex;gap:6px;align-items:center}
+.filters input[type=search]{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 8px;font:inherit;color:inherit;width:132px}
 .filters select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 8px}
 .list{display:flex;flex-direction:column;gap:12px}
 .note{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:14px 16px;color:var(--sub);font-size:14px}
@@ -171,6 +172,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
       <button type="button" data-k="soon">접수 예정</button>
       <button type="button" data-k="fav">찜</button>
     </div>
+    <label for="f-q">검색<input type="search" id="f-q" placeholder="단지·동 이름" autocomplete="off"></label>
     <label for="f-gu" id="f-gu-wrap">구
       <select id="f-gu"><option value="">서울 전체</option></select>
     </label>
@@ -422,11 +424,12 @@ function render(){const t=today();renderMine();
  if(S.status==='soon')v=v.filter(x=>x._s==='soon');
  if(S.status==='fav')v=v.filter(x=>S.fav[x.id]);
  if(S.budget>0)v=v.filter(x=>!(Number(x.priceMin)>0)||Number(x.priceMin)<=S.budget);
+ if(S.q){const q=String(S.q).replace(/\s/g,'').toLowerCase();v=v.filter(x=>[x.name,x.district,x.dong,x.builder,x.kind].join('').replace(/\s/g,'').toLowerCase().indexOf(q)>=0)}
  const rank={last:0,open:1,soon:2},hp=hasProf(),g=gajeom();
  if(hp)v.forEach(x=>{const j=judge(x,S.prof,g);x._fit=j?j.s:0});
  $('fit-note').innerHTML=hp?'저장해 둔 내 조건에 잘 맞는 공고부터 보여 드립니다. 로그인 없이 이 기기에 저장되어 다음에 열어도 그대로입니다. <a href="#chucheon">조건 고치기</a>':'내 조건을 한 번 저장해 두면 로그인 없이도 열 때마다 나에게 맞는 공고가 먼저 나옵니다. <a href="#chucheon">내 조건 입력하기</a>';
  v.sort((a,b)=>(hp?b._fit-a._fit:0)||rank[a._s]-rank[b._s]||(a._s==='soon'?a.start.localeCompare(b.start):a.end.localeCompare(b.end))||String(a.name).localeCompare(String(b.name)));
- if(!v.length){L.innerHTML='<div class="note">'+(S.region==='seoul'&&S.gu&&S.status==='all'&&!S.budget?'지금 '+esc(S.gu)+'에는 접수 중이거나 예정된 공고가 없습니다. 새 공고가 올라오면 이 목록에 나타납니다. 구를 <b>서울 전체</b>로 바꾸면 다른 구의 공고가 보입니다. 서울 거주자는 서울 어느 구의 단지든 해당지역으로 신청할 수 있습니다.':'조건에 맞는 공고가 없습니다. 지역이나 예산을 넓혀 보세요.')+'</div>';return}
+ if(!v.length){L.innerHTML='<div class="note">'+(S.region==='seoul'&&S.gu&&S.status==='all'&&!S.budget&&!S.q?'지금 '+esc(S.gu)+'에는 접수 중이거나 예정된 공고가 없습니다. 새 공고가 올라오면 이 목록에 나타납니다. 구를 <b>서울 전체</b>로 바꾸면 다른 구의 공고가 보입니다. 서울 거주자는 서울 어느 구의 단지든 해당지역으로 신청할 수 있습니다.':(S.q?'검색어에 맞는 공고가 없습니다. 검색어를 지우거나 지역을 넓혀 보세요.':'조건에 맞는 공고가 없습니다. 지역이나 예산을 넓혀 보세요.'))+'</div>';return}
  L.innerHTML=v.map(x=>card(x,t,hp?x._fit:null)).join('')}
 function toggleAlert(id){const x=(rows||[]).find(r=>r.id===id);if(!x)return;const t=today(),z=s=>s.replace(/-/g,''),next=s=>new Date(utc(s)+864e5).toISOString().slice(0,10),ic=s=>String(s==null?'':s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
  let ev=(Array.isArray(x.schedule)?x.schedule:[]).filter(s=>s&&isDate(s.date)&&(isDate(s.end)?s.end:s.date)>=t);
@@ -543,6 +546,7 @@ function readText(){const tx=$('p-text').value.trim(),msg=$('p-msg');S.prof.text
  const got=applyParsed(o);save();fillProf();renderRec();
  msg.textContent=got.length?'읽은 조건: '+got.join(', ')+'. 틀린 항목은 아래에서 고쳐 주세요.':'글에서 조건을 찾지 못했습니다. 아래 항목을 직접 골라 주세요.'}
 $('p-read').addEventListener('click',readText);
+$('f-q').value=S.q||'';$('f-q').addEventListener('input',e=>{S.q=e.target.value.trim();save();render()});
 $('p-eg-use').addEventListener('click',()=>{const t=$('p-text');t.value=$('p-eg').textContent;S.prof.text=t.value;save();t.focus()});
 $('v-chucheon').addEventListener('change',e=>{const el=e.target,P=S.prof;if(el.dataset&&el.dataset.sp){if(el.checked)P.sp[el.dataset.sp]=1;else delete P.sp[el.dataset.sp]}else if(el.id==='p-text')P.text=el.value;else if(el.id==='p-budget')P.budget=el.value;else if(el.id&&el.id.indexOf('p-')===0)P[el.id.slice(2)]=el.value;save();renderRec()});
 $('p-budget').addEventListener('input',e=>{S.prof.budget=e.target.value;save();renderRec()});
