@@ -9,10 +9,64 @@
   "orientation": "portrait",
   "background_color": "#fff5e8",
   "theme_color": "#fff5e8",
-  "categories": ["lifestyle", "finance"],
+  "categories": [
+    "lifestyle",
+    "finance"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/naejip-ttokttok/",
+  "screenshots": [
+    {
+      "src": "store/shot-1-%EA%B3%B5%EA%B3%A0.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "내 조건에 맞는 공고부터"
+    },
+    {
+      "src": "store/shot-2-%EB%A7%9E%EC%B6%A4%EC%B6%94%EC%B2%9C.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "왜 맞는지 이유와 함께"
+    },
+    {
+      "src": "store/shot-3-%EB%82%B4%EC%B2%AD%EC%95%BD%EC%A7%84%ED%96%89.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "준비부터 계약까지 할 일 안내"
+    },
+    {
+      "src": "store/shot-4-%EC%9D%BC%EC%A0%95.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "날짜별 청약 일정"
+    },
+    {
+      "src": "store/shot-5-%EA%B0%80%EC%A0%90.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "청약 가점 계산기"
+    }
   ]
 }
