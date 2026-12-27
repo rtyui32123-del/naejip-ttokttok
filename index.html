@@ -167,6 +167,17 @@ html.big main>*:not(.tabs){zoom:1.18}
 @media (max-width:640px){.chead{flex-direction:column;gap:8px}.chead>div:first-child{width:100%}.acts{justify-content:flex-start}.fav{padding:7px 14px}.seg button{padding:8px 14px}.filters input[type=search],.filters select{padding:8px;min-height:38px}.todo label,.spc label{padding:5px 0}.filters{gap:10px 12px}}
 .warnline{background:var(--soon-soft);color:var(--soon);border-radius:12px;padding:8px 12px;font-size:14px}
 .todo input,.spc input,#cal-mine{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto;margin:1px 0 0}
+.plan .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.plan .ctl label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub);flex:1 1 120px}
+.plan select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px;font:inherit;font-size:14px;width:100%}
+.plan table{width:100%;border-collapse:collapse;font-size:14px}
+.plan th{font-weight:400;color:var(--sub);text-align:left;padding:7px 6px 7px 0;vertical-align:top;white-space:nowrap}
+.plan td{padding:7px 0;border-top:1px solid var(--line)}
+.plan tr>*{border-top:1px solid var(--line)}
+.plan .ctl label:first-child:nth-last-child(odd){flex-basis:100%}
+.plan td:last-child{padding-left:8px;text-align:right;font-weight:700;white-space:nowrap}
+.plan td small{display:block;color:var(--sub);font-size:12.5px}
+.plan p{margin:8px 0 0;font-size:13px;color:var(--sub)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}
 .pill.open{background:var(--open-soft);color:var(--open)}
@@ -428,6 +439,19 @@ const SITES={applyhome:{name:'청약홈',url:'https://www.applyhome.co.kr',hours
 sh:{name:'SH 인터넷청약',url:'https://www.i-sh.co.kr',hours:'',steps:['SH 누리집에서 모집공고문과 단지별 물량을 확인합니다.','SH 인터넷청약시스템에 인증서로 로그인합니다.','단지와 면적을 고르고 세대 구성, 소득, 자산을 입력합니다.','제출 후 접수 내역을 확인하고 서류심사 대상자 발표를 기다립니다.']},
 lh:{name:'LH청약플러스',url:'https://apply.lh.or.kr',hours:'',steps:['LH청약플러스에서 공고문을 확인합니다.','인증서로 로그인해 단지와 주택형을 고릅니다.','자격 정보를 입력하고 제출한 뒤 접수 내역을 확인합니다.']}};
 const TODO=['공고문 원문 읽기','통장 가입 기간·예치금 확인','인증서 로그인 확인','계약금 자금 계획','신청 완료'];
+function planOf(x){const c=Array.isArray(x.conditions)?x.conditions.join(' / '):'',g=k=>{const m=new RegExp(k+'\\s*(\\d{1,3})\\s*%').exec(c);return m?+m[1]:null},a=g('계약금'),b=g('중도금'),z=g('잔금');
+ if(a!=null&&z!=null&&a+(b||0)+z===100)return {a:a,b:b||0,z:z,known:true};
+ const p=(S.pay||{})[x.id]||{};const pa=p.a!=null&&p.a!==''?+p.a:a,pb=p.b!=null&&p.b!==''?+p.b:b;return pa!=null&&pb!=null&&pa+pb<=100?{a:pa,b:pb,z:100-pa-pb,known:false}:{a:pa,b:pb,z:null,known:false}}
+function planHTML(x){if(kindOf(x)==='rent'||!(Number(x.priceMin)>0))return '';
+ const ty=(Array.isArray(x.types)?x.types:[]).filter(t=>t&&Number(t.price)>0),opts=ty.length?ty.map(t=>({n:t.name,p:+t.price})):(x.priceMin===x.priceMax?[{n:'분양가',p:+x.priceMin}]:[{n:'가장 저렴한 주택형',p:+x.priceMin},{n:'가장 비싼 주택형',p:+x.priceMax}]);
+ const pk=(S.pay||{})[x.id]||{},i=Math.max(0,Math.min(opts.length-1,+pk.t||0)),P=opts[i].p,r=planOf(x),c=Array.isArray(x.conditions)?x.conditions.join(' / '):'';
+ const mv=(/입주 예정 (\d{4}년 \d{1,2}월)/.exec(c)||/(\d{4}년 \d{1,2}월) 입주 예정/.exec(c)||[])[1],ct=rowOf(x,'계약'),amt=q=>won(Math.round(P*q/100)),sel=(k,l,o,v)=>'<label>'+l+'<select id="pl-'+k+'-'+esc(x.id)+'" data-plan="'+esc(x.id)+'" data-k="'+k+'">'+o.map(q=>'<option value="'+esc(q[0])+'"'+(String(q[0])===String(v)?' selected':'')+'>'+esc(q[1])+'</option>').join('')+'</select></label>';
+ let h='<div class="plan" data-planbox="'+esc(x.id)+'"><h4>자금 계획</h4><div class="ctl">'+(opts.length>1?sel('t','주택형',opts.map((o,k)=>[k,o.n+' · '+won(o.p)]),i):'')+(r.known?'':sel('a','계약금 비율',[['','공고문 보고 선택'],[5,'5%'],[10,'10%'],[15,'15%'],[20,'20%']],r.a==null?'':r.a)+sel('b','중도금 비율',[['','공고문 보고 선택'],[0,'없음'],[30,'30%'],[40,'40%'],[50,'50%'],[60,'60%'],[70,'70%']],r.b==null?'':r.b))+'</div>';
+ if(r.z==null)return h+'<p>계약금과 중도금 비율이 아직 확인되지 않았습니다. 공고문에서 비율을 찾아 고르면 언제 얼마가 필요한지 계산해 드립니다.</p></div>';
+ const row=(n,q,w)=>'<tr><th scope="row">'+n+' '+q+'%</th><td><small>'+esc(w)+'</small></td><td class="num">'+esc(amt(q))+'</td></tr>';
+ h+='<table>'+row('계약금',r.a,ct?span(ct.date,endOf(ct))+' 계약 때':'계약 때')+(r.b?row('중도금',r.b,'계약 뒤 여러 번에 나눠'+(mv?', '+mv+' 입주 전까지':'')):'')+row('잔금',r.z,mv?mv+' 입주 때':'입주 때')+'</table>';
+ const B=parseFloat((S.prof||{}).budget)*10000;if(B>0)h+='<p><b>'+(B>=P?'저장한 예산 '+won(B)+' 안에 들어옵니다. '+(B>P?won(Math.round(B-P))+'이 남습니다.':''):'저장한 예산 '+won(B)+'보다 '+won(Math.round(P-B))+' 부족합니다.')+'</b></p>';
+ return h+'<p>주택형별 최고 분양가 기준'+(r.known?'':'에 직접 고른 비율로 계산한 금액')+'이며 발코니 확장비, 취득세, 이자는 뺀 금액입니다. 대출 가능 금액은 소득과 규제에 따라 달라 은행에서 확인하세요.</p></div>'}
 function downPay(x){const c=Array.isArray(x.conditions)?x.conditions.join(' '):'',m=/계약금\s*(\d{1,2})\s*%/.exec(c),p=Number(x.priceMin);if(!m||!(p>0))return '';return '약 '+won(Math.round(p*(+m[1])/1000)*10)+' ('+m[1]+'%, 가장 저렴한 주택형)'}
 function renderCal(){const C=$('cal');if(rows===null){C.innerHTML='<div class="note">'+(loadFailed?'공고를 불러오지 못했습니다.':'공고를 불러오는 중입니다.')+'</div>';return}
  const t=today(),by={};
@@ -479,6 +503,7 @@ function card(x,t,fit){const st=stateOf(x,t),site=SITES[x.site]||SITES.applyhome
  '<details data-d="'+esc(x.id)+'"'+(S.openIds[x.id]?' open':'')+'><summary>조건·일정·신청 순서 보기</summary><div class="more">'+
  (sc.length?'<div><h4>일정</h4><ul class="sched">'+sc.map(s=>{const d=s&&s.date,e=s&&s.end,c=isDate(d)?((isDate(e)?e:d)<t?'past':(d<=t?'now':'')):'';return '<li class="'+c+'"><time class="num">'+esc(fmtD(d))+(isDate(e)?' ~ '+esc(fmtD(e)):'')+'</time><span>'+esc(s&&s.label)+'</span></li>'}).join('')+'</ul></div>':'')+
  (Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4><ul class="c">'+x.conditions.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>':'')+
+ planHTML(x)+
  '<div><h4>'+esc(site.name)+' 신청 순서</h4><ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+site.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div>'+
  '<div><h4>내 준비 상태</h4><div class="todo">'+TODO.map((l,i)=>'<label for="td-'+esc(x.id)+'-'+i+'"><input type="checkbox" id="td-'+esc(x.id)+'-'+i+'" data-todo="'+esc(x.id)+'" data-i="'+i+'"'+(td[i]?' checked':'')+'><span>'+esc(l)+'</span></label>').join('')+'</div></div>'+
  '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(site.name)+'에서 신청하기</a><small>'+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
@@ -555,6 +580,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.applied){const id=b.dataset.applied;S.todo[id]=S.todo[id]||{};S.todo[id][4]=S.todo[id][4]?0:1;save();render()}
  else if(b.dataset.fav){const id=b.dataset.fav;if(S.fav[id])delete S.fav[id];else S.fav[id]=1;save();render()}});
 document.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset&&el.dataset.plan){const id=el.dataset.plan,x=(rows||[]).find(r=>r.id===id),bx=el.closest('.plan');S.pay=S.pay&&typeof S.pay==='object'?S.pay:{};S.pay[id]=Object.assign({},S.pay[id],{[el.dataset.k]:el.value});save();if(x&&bx){const i=el.id;bx.outerHTML=planHTML(x);const n=$(i);if(n)n.focus({preventScroll:true})}return}
  if(el.id==='f-budget'){S.budget=+el.value;save();render()}
  else if(el.id==='f-kind'){S.kind=['sale','free','rent'].indexOf(el.value)>=0?el.value:'';save();render()}
  else if(el.id==='f-gu'){S.gu=GUS.indexOf(el.value)>=0?el.value:'';save();render()}

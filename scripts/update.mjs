@@ -86,6 +86,15 @@ export function mapApt(d, mdl, kindHint) {
     schedule: sched, conditions, source: '한국부동산원 청약홈 공공데이터',
   };
   if (prices.length) { o.priceMin = Math.min(...prices); o.priceMax = Math.max(...prices); }
+  // 주택형별 최고 분양가. 같은 면적·금액은 하나로 모읍니다.
+  const types = [];
+  for (const m of mdl) {
+    const price = Number(String(m.LTTOT_TOP_AMOUNT || '').replace(/,/g, '')), ty = String(m.HOUSE_TY || '').trim(), ar = parseFloat(ty);
+    if (!(price > 0) || !(ar > 0)) continue;
+    const name = `전용 ${Math.floor(ar)}㎡${ty.replace(/^[\d.\s]+/, '')}`;
+    if (!types.some((q) => q.name === name && q.price === price)) types.push({ name, price });
+  }
+  if (types.length > 1) o.types = types.sort((p, q) => p.price - q.price);
   if (areas.length) o.priceNote = `전용 ${Math.floor(Math.min(...areas))}${Math.floor(Math.min(...areas)) !== Math.floor(Math.max(...areas)) ? '~' + Math.floor(Math.max(...areas)) : ''}㎡${prices.length ? ' · 주택형별 최고가 기준' : ''}`;
   if (total) o.units = total;
   if (sp + gen && total && sp + gen !== total) o.unitsNote = `유형별 집계 ${(sp + gen).toLocaleString('ko-KR')}세대, 나머지는 공고문 확인`;
