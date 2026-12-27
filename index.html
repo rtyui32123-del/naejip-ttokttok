@@ -274,6 +274,11 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .calc label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
 .calc select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px;color:var(--ink)}
+.auto{background:var(--accent-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.auto h3{font-size:16px}
+.calc input[type=date]{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px;color:var(--ink);font:inherit;width:100%;min-height:40px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto;margin:2px 0 0}
 .score{display:flex;align-items:baseline;gap:8px}
 .score b{font:400 40px/1 var(--display);color:var(--accent)}
 .bar{height:8px;border-radius:999px;background:var(--bg);overflow:hidden}
@@ -378,17 +383,29 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
   <div class="panel">
     <h2>청약 가점 계산기</h2>
     <p class="sub">민영주택 일반공급 가점제 기준입니다. 만점은 84점이고, 입력한 값은 이 기기에만 저장됩니다.</p>
+    <div class="auto">
+      <h3>날짜를 넣으면 알아서 계산해 드려요</h3>
+      <div class="calc">
+        <label for="d-birth">생년월일<input type="date" id="d-birth" min="1930-01-01"></label>
+        <label for="d-wed">혼인신고일 (미혼이면 비움)<input type="date" id="d-wed" min="1950-01-01"></label>
+        <label for="d-sold">나나 배우자가 집을 판 날 (없으면 비움)<input type="date" id="d-sold" min="1950-01-01"></label>
+        <label for="d-join">청약통장 가입일<input type="date" id="d-join" min="1970-01-01"></label>
+      </div>
+      <label for="d-own" class="chk"><input type="checkbox" id="d-own">나, 배우자 또는 세대원이 지금 집을 갖고 있어요</label>
+      <p class="sub" id="d-msg" role="status">생년월일과 통장 가입일만 넣어도 계산됩니다. 날짜를 모르면 아래에서 직접 고르세요.</p>
+    </div>
     <div class="calc">
       <label for="c-home">무주택 기간 (최대 32점)<select id="c-home"></select></label>
       <label for="c-fam">부양가족 수 (최대 35점)<select id="c-fam"></select></label>
       <label for="c-acc">청약통장 가입 기간 (최대 17점)<select id="c-acc"></select></label>
+      <label for="c-sp">배우자 통장 (통장 점수에 더함)<select id="c-sp"><option value="0">없음 또는 미혼</option><option value="1">1년 미만 (+1점)</option><option value="2">1년 이상 2년 미만 (+2점)</option><option value="3">2년 이상 (+3점)</option></select></label>
     </div>
     <div>
       <div class="score"><b class="num" id="c-total">0</b><span>점 / 84점</span></div>
       <div class="bar" aria-hidden="true"><i id="c-bar"></i></div>
     </div>
     <p class="sub" id="c-hint">세 항목을 고르면 점수가 계산됩니다.</p>
-    <p class="sub">무주택 기간은 만 30세가 된 날과 혼인신고일 중 빠른 날부터 셉니다. 배우자의 통장 가입 기간은 절반을 최대 3점까지 더할 수 있지만 통장 항목 합계는 17점을 넘지 못합니다. 가점이 낮아도 추첨제 물량과 특별공급은 신청할 수 있습니다.</p>
+    <p class="sub">무주택 기간은 만 30세가 된 날과 혼인신고일 중 빠른 날부터 셉니다. 배우자의 통장 가입 기간은 절반까지 인정되어 최대 3점을 더하지만, 통장 항목 합계는 17점을 넘지 못합니다. 집을 팔았던 적이 있으면 그날과 위 날짜 중 늦은 날부터 셉니다. 실제 점수는 오늘이 아니라 입주자모집공고일을 기준으로 하니, 신청할 때 청약홈에서 다시 확인하세요. 가점이 낮아도 추첨제 물량과 특별공급은 신청할 수 있습니다.</p>
   </div>
 </section>
 
@@ -427,7 +444,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 
 <script>
 const KEY='cheongyak-v1';
-const DEF={region:'seoul',status:'all',budget:0,fav:{},todo:{},calc:{home:'',fam:'',acc:''},openIds:{}};
+const DEF={region:'seoul',status:'all',budget:0,fav:{},todo:{},calc:{home:'',fam:'',acc:'',sp:'0'},openIds:{}};
 let S=Object.assign({},DEF);
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=Object.assign({},DEF,r)}catch(e){}
 let rows=null,loadFailed=false,meta=null,DB=null,alerts={},alertMsg='';
@@ -494,7 +511,7 @@ function span(a,b){return fmtD(a)+(a!==b?' ~ '+fmtD(b):'')}
 function myDay(x,t){if(!isReg(x)||x.startUnknown)return '';const r=myRows(x);if(r.length===1&&r[0].label==='접수일')return '';let h=r.map(m=>esc(m.label)+' <b>'+esc(span(m.date,m.end))+'</b> '+dleft(m.date,m.end,t,x)).join('<br>');
  if(need2(x)){const e=rowOf(x,'기타지역');if(!(S.prof||{}).seoul&&e)h+='<br><span class="sub">서울 거주 2년 미만이면 '+esc(fmtD(e.date))+'에 접수하는 경우가 많습니다. 공고문의 거주 기간을 확인하세요.</span>';else if(!localHere(x))h+='<br><span class="sub">서울 2년 이상 거주자를 먼저 뽑는 지역이라 기타지역 날짜를 안내합니다. 공고문에서 확인하세요.</span>'}return h}
 function card(x,t,fit){const st=stateOf(x,t),site=SITES[x.site]||SITES.applyhome,sc=Array.isArray(x.schedule)?x.schedule:[];
- const stPill=x.startUnknown?'<span class="pill soon">접수일 확인 필요 · '+esc(fmtD(x.end))+' 마감</span>':(st==='last'||st==='open')&&!canToday(x,t)?(nextOpen(t,x.end)?'<span class="pill open">접수 기간 · 다음 접수 '+esc(fmtD(nextOpen(t,x.end)))+'</span>':'<span class="pill plain">접수 끝남</span>'):st==='last'?'<span class="pill last">오늘 마감</span>':st==='open'?'<span class="pill open">접수 중 · '+esc(fmtD(x.end))+'까지</span>':'<span class="pill soon">D-'+diff(x.start,t)+' · '+esc(fmtD(x.start))+' 시작</span>';
+ const stPill=x.startUnknown?'<span class="pill soon">접수일 확인 필요 · '+esc(fmtD(x.end))+' 마감</span>':(st==='last'||st==='open')&&!canToday(x,t)?(nextOpen(t,x.end)?'<span class="pill open">접수 기간 · 다음 접수 '+esc(fmtD(nextOpen(t,x.end)))+'</span>':'<span class="pill plain">접수 끝남</span>'):(st==='last'||st==='open')&&(!x.site||x.site==='applyhome')&&nowHM()<'09:00'?'<span class="pill '+(st==='last'?'last':'open')+'">오늘 09:00부터'+(st==='last'?' 17:30까지':' · '+esc(fmtD(x.end))+' 마감')+'</span>':st==='last'?'<span class="pill last">오늘 마감</span>':st==='open'?'<span class="pill open">접수 중 · '+esc(fmtD(x.end))+'까지</span>':'<span class="pill soon">D-'+diff(x.start,t)+' · '+esc(fmtD(x.start))+' 시작</span>';
  const url=typeof x.url==='string'&&x.url.indexOf('https://')===0?x.url:site.url;
  const fav=!!S.fav[x.id],td=S.todo[x.id]||{},md=myDay(x,t);
  return '<article class="card '+(st==='soon'?'':st)+'" data-id="'+esc(x.id)+'">'+
@@ -606,21 +623,38 @@ document.addEventListener('change',e=>{const el=e.target;
  else if(el.id==='f-gu'){S.gu=GUS.indexOf(el.value)>=0?el.value:'';save();render()}
  else if(el.id==='cal-mine'){S.calMine=el.checked;save();renderCal()}
  else if(el.dataset&&el.dataset.todo){const id=el.dataset.todo;S.todo[id]=S.todo[id]||{};S.todo[id][el.dataset.i]=el.checked?1:0;save();renderMine()}
- else if(el.id&&el.id.indexOf('c-')===0){S.calc={home:$('c-home').value,fam:$('c-fam').value,acc:$('c-acc').value};save();calc()}});
+ else if(el.id&&el.id.indexOf('c-')===0){S.calc={home:$('c-home').value,fam:$('c-fam').value,acc:$('c-acc').value,sp:$('c-sp').value};save();calc();render()}
+ else if(el.id&&el.id.indexOf('d-')===0){autoCalc(true)}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.d){if(d.open)S.openIds[d.dataset.d]=1;else delete S.openIds[d.dataset.d];save()}},true);
 function opt(sel,list){sel.innerHTML='<option value="">선택</option>'+list.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+' ('+o[0]+'점)</option>').join('')}
 function setupCalc(){const h=[[0,'유주택 또는 만 30세 미만 미혼'],[2,'1년 미만']];for(let y=1;y<15;y++)h.push([2+2*y,y+'년 이상 '+(y+1)+'년 미만']);h.push([32,'15년 이상']);
  const f=[];for(let n=0;n<6;n++)f.push([5+5*n,n+'명']);f.push([35,'6명 이상']);
  const a=[[1,'6개월 미만'],[2,'6개월 이상 1년 미만']];for(let y=1;y<15;y++)a.push([y+2,y+'년 이상 '+(y+1)+'년 미만']);a.push([17,'15년 이상']);
- opt($('c-home'),h);opt($('c-fam'),f);opt($('c-acc'),a);$('c-home').value=S.calc.home||'';$('c-fam').value=S.calc.fam||'';$('c-acc').value=S.calc.acc||'';calc()}
-function calc(){const v=[S.calc.home,S.calc.fam,S.calc.acc],done=v.every(x=>x!==''&&x!=null),sum=v.reduce((s,x)=>s+(+x||0),0);
+ opt($('c-home'),h);opt($('c-fam'),f);opt($('c-acc'),a);$('c-home').value=S.calc.home||'';$('c-fam').value=S.calc.fam||'';$('c-acc').value=S.calc.acc||'';$('c-sp').value=S.calc.sp||'0';const D=S.dates||{};['birth','wed','sold','join'].forEach(k=>{$('d-'+k).value=D[k]||'';$('d-'+k).max=today()});$('d-own').checked=!!D.own;calc();autoCalc(false)}
+function addY(s,n){const p=s.split('-').map(Number),d=new Date(Date.UTC(p[0]+n,p[1]-1,p[2]));return d.toISOString().slice(0,10)}
+function fullY(a,b){let n=+b.slice(0,4)-+a.slice(0,4);return b.slice(5)<a.slice(5)?n-1:n}
+// 만 19세 전 가입 기간은 5년까지, 그중 2023년까지의 기간은 2년까지만 인정합니다.
+function joinStart(birth,join){if(!birth)return join;const ad=addY(birth,19);if(join>=ad)return join;const C='2024-01-01',days=(a,b)=>Math.max(0,diff(b,a)),pre=Math.min(730,days(join,ad<C?ad:C)),post=days(join>C?join:C,ad);return addDay(ad,-Math.min(1826,pre+post))}
+function scoreBy(D,t){const o={};
+ if(D.own)o.home=0;else if(D.birth){const a30=addY(D.birth,30);let st=D.wed&&D.wed<a30?D.wed:a30;if(D.sold&&D.sold>st)st=D.sold;if(a30>t&&!D.wed)o.home=0,o.homeUp=a30;else{const y=Math.max(0,fullY(st,t));o.home=Math.min(32,2+2*y);if(o.home<32)o.homeUp=addY(st,y+1)}o.st=st}
+ if(D.join){const js=joinStart(D.birth,D.join),y=fullY(js,t);o.acc=y<1?(addDay(js,183)<=t?2:1):Math.min(17,y+2);o.minor=js!==D.join;if(o.acc<17)o.accUp=y<1&&o.acc===1?addDay(js,183):addY(js,Math.max(1,y+1))}
+ return o}
+function autoCalc(user){const D={},t=today(),M=$('d-msg');['birth','wed','sold','join'].forEach(k=>{const v=$('d-'+k).value;D[k]=isDate(v)&&v<=t&&v>='1930-01-01'?v:''});D.own=$('d-own').checked?1:0;
+ if(user){S.dates=D;save()}if(!D.birth&&!D.join&&!D.own)return;
+ if(D.birth&&[D.wed,D.join,D.sold].some(v=>v&&v<D.birth)){M.textContent='생년월일보다 앞선 날짜가 있습니다. 날짜를 확인해 주세요.';return}
+ const o=scoreBy(D,t),m=[],kd=s=>s.slice(0,4)+'년 '+(+s.slice(5,7))+'월 '+(+s.slice(8))+'일';if(o.home!=null){S.calc.home=String(o.home);$('c-home').value=S.calc.home}if(o.acc!=null){S.calc.acc=String(o.acc);$('c-acc').value=S.calc.acc}save();calc();if(user)render();
+ if(o.home!=null)m.push(D.own?'집이 있으면 무주택 점수는 0점입니다.':o.home===0?'만 30세 전 미혼이라 무주택 점수는 0점이고, '+kd(o.homeUp)+'부터 2점이 됩니다.':'무주택 기간은 '+kd(o.st)+'부터 세어 '+o.home+'점입니다.'+(o.homeUp?' '+kd(o.homeUp)+'에 2점 오릅니다.':''));
+ if(o.acc!=null)m.push('통장은 '+o.acc+'점입니다.'+(o.minor?' 만 19세 전 가입 기간은 일부만 인정했습니다.':'')+(o.accUp?' '+kd(o.accUp)+'에 1점 오릅니다.':''));
+ M.textContent=m.join(' ')}
+const accSum=()=>Math.min(17,(+S.calc.acc||0)+(+S.calc.sp||0));
+function calc(){const v=[S.calc.home,S.calc.fam,S.calc.acc],done=v.every(x=>x!==''&&x!=null),sum=(+v[0]||0)+(+v[1]||0)+(v[2]?accSum():0);
  $('c-total').textContent=sum;$('c-bar').style.width=Math.round(sum/84*100)+'%';
  $('c-hint').textContent=!done?'세 항목을 고르면 점수가 계산됩니다.':sum>=65?'가점제에서 경쟁력이 있는 점수입니다. 인기 단지의 당첨 가점은 단지마다 크게 다르니 최근 당첨 가점을 함께 보세요.':sum>=45?'중간 점수대입니다. 가점제와 함께 추첨제 비율이 높은 주택형, 조건이 맞는 특별공급을 같이 노려 보세요.':'가점제 당첨은 어려운 점수대입니다. 추첨제 물량(전용 59㎡ 이하에 많음)과 특별공급을 중심으로 보세요.'}
 const PDEF={budget:'',want:'any',home:'',seoul:'',acct:'',scope:'metro',sp:{},text:''};
 S.prof=Object.assign({},PDEF,S.prof||{});if(!S.prof.sp||typeof S.prof.sp!=='object')S.prof.sp={};
 const SPN={newlywed:'신혼부부',first:'생애최초',multi:'다자녀',newborn:'신생아',parent:'노부모 부양'};
 const ENUM={want:['any','buy','rent'],home:['','yes','no'],seoul:['','2+','1-2','<1'],acct:['','24+','6-24','<6','none'],scope:['metro','seoul']};
-function gajeom(){const v=[S.calc.home,S.calc.fam,S.calc.acc];return v.every(x=>x!==''&&x!=null)?v.reduce((s,x)=>s+(+x||0),0):null}
+function gajeom(){const v=[S.calc.home,S.calc.fam,S.calc.acc];return v.every(x=>x!==''&&x!=null)?(+v[0])+(+v[1])+accSum():null}
 function judge(x,P,g){let s=50;const ok=[],no=[];
  const kind=String(x.kind||''),tags=Array.isArray(x.tags)?x.tags.join(' '):'',cond=Array.isArray(x.conditions)?x.conditions.join(' '):'';
  const rent=kind.indexOf('임대')>=0,pub=rent||kind.indexOf('공공')>=0,free=(kind+tags).indexOf('무순위')>=0,seoul=x.region==='서울';
@@ -702,7 +736,7 @@ function route(){let v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='gonggo';
 addEventListener('hashchange',e=>{route();if(/#g-/.test(location.hash)||/#g-/.test(e.oldURL||''))render();if(window._keep)window._keep=0;else scrollTo(0,0)});
 if(['seoul','gi','metro'].indexOf(S.region)<0)S.region='seoul';if(GUS.indexOf(S.gu)<0)S.gu='';$('f-gu').innerHTML='<option value="">서울 전체</option>'+GUS.map(g=>'<option>'+g+'</option>').join('');
 setupCalc();fillProf();$('cal-mine').checked=!!S.calMine;route();render();
-let tick=today()+(nowHM()>='17:30');setInterval(()=>{const k=today()+(nowHM()>='17:30');if(rows&&k!==tick){tick=k;drawAll()}},30000);
+const phase=()=>today()+(nowHM()<'09:00'?'a':nowHM()<'17:30'?'b':'c');let tick=phase();setInterval(()=>{const k=phase();if(rows&&k!==tick){tick=k;drawAll()}},30000);
 let lastRaw='',lastTry=0,busy=false,failNow=false;
 function netState(){const N=$('net'),old=meta&&isDate(meta.updatedAt)?diff(today(),meta.updatedAt):0;let m='',err=false;
  if(rows===null&&loadFailed){err=true;m=navigator.onLine===false?'인터넷에 연결되어 있지 않아 공고를 불러오지 못했습니다.':'공고를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'}
