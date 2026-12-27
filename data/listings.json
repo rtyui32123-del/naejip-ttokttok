@@ -2,6 +2,41 @@
  "updatedAt": "2026-12-27",
  "listings": [
   {
+   "region": "경기",
+   "builder": "LH",
+   "kind": "공공임대 행복주택",
+   "site": "lh",
+   "priceLabel": "임대료",
+   "priceNote": "공고문 확인",
+   "startUnknown": true,
+   "manual": true,
+   "source": "LH청약플러스 공고 목록",
+   "id": "lh-gwacheon-juam-c2",
+   "name": "과천주암 C2블록 신혼희망타운 행복주택",
+   "district": "과천시",
+   "announce": "2026-12-16",
+   "start": "2026-12-16",
+   "end": "2026-12-30",
+   "tags": [
+    "LH",
+    "신혼부부"
+   ],
+   "schedule": [
+    {
+     "date": "2026-12-16",
+     "label": "모집 공고"
+    },
+    {
+     "date": "2026-12-30",
+     "label": "마감"
+    }
+   ],
+   "conditions": [
+    "접수 시작일은 LH청약플러스 공고문에서 먼저 확인하세요",
+    "신혼부부·예비 신혼부부 등 자격과 소득·자산 기준은 공고문에서 확인"
+   ]
+  },
+  {
    "id": "apt-2026000644",
    "name": "시흥거모지구 A-10블록 공공분양주택(본청약)",
    "region": "경기",
@@ -59,45 +94,10 @@
    "source": "한국부동산원 청약홈 공공데이터",
    "priceMin": 40534,
    "priceMax": 47048,
-   "priceNote": "전용 51~59㎡",
+   "priceNote": "전용 51~59㎡ · 주택형별 최고가 기준",
    "units": 301,
-   "unitsNote": "특별 83 · 일반 27",
+   "unitsNote": "유형별 집계 110세대, 나머지는 공고문 확인",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000644&pblancNo=2026000644"
-  },
-  {
-   "id": "lh-seoul-gongneung-yangwon-s1",
-   "name": "서울공릉·서울양원 S1블록 행복주택 (예비입주자)",
-   "region": "서울",
-   "district": "노원구·중랑구",
-   "builder": "LH",
-   "kind": "공공임대 행복주택",
-   "tags": [
-    "LH",
-    "예비입주자"
-   ],
-   "site": "lh",
-   "priceLabel": "임대료",
-   "priceNote": "공고문 확인",
-   "start": "2026-12-22",
-   "end": "2027-01-06",
-   "announce": "2026-12-22",
-   "manual": true,
-   "schedule": [
-    {
-     "date": "2026-12-22",
-     "label": "모집 공고"
-    },
-    {
-     "date": "2027-01-06",
-     "label": "공고 마감"
-    }
-   ],
-   "conditions": [
-    "접수 시작일과 시간은 확인하지 못했습니다. LH청약플러스 공고문에서 접수 기간을 먼저 확인하세요",
-    "빈집이 생기면 순서대로 입주하는 예비입주자 모집",
-    "대상 계층과 소득·자산 기준은 공고문에서 확인"
-   ],
-   "source": "LH청약플러스 공고 목록"
   },
   {
    "id": "lh-seoul-yangwon-s2",
@@ -133,7 +133,44 @@
     "빈집이 생기면 순서대로 입주하는 예비입주자 모집",
     "신혼부부·예비 신혼부부 등 자격과 소득·자산 기준은 공고문에서 확인"
    ],
-   "source": "LH청약플러스 공고 목록"
+   "source": "LH청약플러스 공고 목록",
+   "startUnknown": true
+  },
+  {
+   "region": "경기",
+   "builder": "LH",
+   "kind": "공공임대 행복주택",
+   "site": "lh",
+   "priceLabel": "임대료",
+   "priceNote": "공고문 확인",
+   "startUnknown": true,
+   "manual": true,
+   "source": "LH청약플러스 공고 목록",
+   "id": "lh-suwon-dangsu-a5",
+   "name": "수원당수 A-5블록 신혼희망타운 행복주택 (예비입주자)",
+   "district": "수원시",
+   "announce": "2026-12-23",
+   "start": "2026-12-23",
+   "end": "2027-01-07",
+   "tags": [
+    "LH",
+    "신혼부부",
+    "예비입주자"
+   ],
+   "schedule": [
+    {
+     "date": "2026-12-23",
+     "label": "모집 공고"
+    },
+    {
+     "date": "2027-01-07",
+     "label": "마감"
+    }
+   ],
+   "conditions": [
+    "접수 시작일은 LH청약플러스 공고문에서 먼저 확인하세요",
+    "신혼부부·예비 신혼부부 등 자격과 소득·자산 기준은 공고문에서 확인"
+   ]
   },
   {
    "id": "apt-2026000616",
@@ -188,7 +225,7 @@
    "source": "한국부동산원 청약홈 공공데이터",
    "priceMin": 59180,
    "priceMax": 59980,
-   "priceNote": "전용 84㎡",
+   "priceNote": "전용 84㎡ · 주택형별 최고가 기준",
    "units": 620,
    "unitsNote": "특별 331 · 일반 289",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000616&pblancNo=2026000616"
@@ -251,7 +288,7 @@
    "source": "한국부동산원 청약홈 공공데이터",
    "priceMin": 50801,
    "priceMax": 72515,
-   "priceNote": "전용 59~84㎡",
+   "priceNote": "전용 59~84㎡ · 주택형별 최고가 기준",
    "units": 394,
    "unitsNote": "특별 295 · 일반 99",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000648&pblancNo=2026000648"
@@ -298,7 +335,7 @@
    "source": "한국부동산원 청약홈 공공데이터",
    "priceMin": 110500,
    "priceMax": 110500,
-   "priceNote": "전용 84㎡",
+   "priceNote": "전용 84㎡ · 주택형별 최고가 기준",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026910326&pblancNo=2026910326"
   },
   {
@@ -356,7 +393,7 @@
    "source": "한국부동산원 청약홈 공공데이터",
    "priceMin": 58670,
    "priceMax": 78078,
-   "priceNote": "전용 84~107㎡",
+   "priceNote": "전용 84~107㎡ · 주택형별 최고가 기준",
    "units": 438,
    "unitsNote": "특별 280 · 일반 158",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000628&pblancNo=2026000628"
@@ -414,7 +451,7 @@
    "source": "한국부동산원 청약홈 공공데이터",
    "priceMin": 35100,
    "priceMax": 35100,
-   "priceNote": "전용 49㎡",
+   "priceNote": "전용 49㎡ · 주택형별 최고가 기준",
    "units": 240,
    "unitsNote": "특별 132 · 일반 108",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000642&pblancNo=2026000642"
@@ -465,9 +502,9 @@
    "source": "한국부동산원 청약홈 공공데이터",
    "priceMin": 48680,
    "priceMax": 48680,
-   "priceNote": "전용 84㎡",
+   "priceNote": "전용 84㎡ · 주택형별 최고가 기준",
    "units": 1,
-   "unitsNote": "특별 1 · 일반 0",
+   "unitsNote": "특별공급 1",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026930052&pblancNo=2026930052"
   },
   {
@@ -507,13 +544,12 @@
    ],
    "conditions": [
     "미계약·잔여 세대를 다시 공급하는 무순위(사후) 유형",
-    "접수가 하루뿐이라 당일 09:00~17:30 안에 신청",
-    "신청 자격, 분양가, 공급 세대수는 공고문에서 확인"
+    "접수가 하루뿐이라 당일 09:00~17:30 안에 신청"
    ],
    "source": "한국부동산원 청약홈 공공데이터, 청약홈 무순위 공고 목록",
    "priceMin": 177500,
    "priceMax": 182700,
-   "priceNote": "전용 84㎡",
+   "priceNote": "전용 84㎡ · 주택형별 최고가 기준",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026910327&pblancNo=2026910327"
   },
   {
@@ -559,13 +595,12 @@
    ],
    "conditions": [
     "계약 취소로 다시 나온 물량(불법행위 재공급)",
-    "이 유형은 거주지·무주택 요건이 붙는 경우가 많아 신청 자격을 공고문에서 확인",
-    "분양가와 공급 세대수는 공고문에서 확인"
+    "이 유형은 거주지·무주택 요건이 붙는 경우가 많아 신청 자격을 공고문에서 확인"
    ],
    "source": "한국부동산원 청약홈 공공데이터, 청약홈 무순위 공고 목록",
    "priceMin": 66100,
    "priceMax": 68700,
-   "priceNote": "전용 42~43㎡",
+   "priceNote": "전용 42~43㎡ · 주택형별 최고가 기준",
    "units": 2,
    "unitsNote": "특별 1 · 일반 1",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026930054&pblancNo=2026930054"
@@ -629,7 +664,7 @@
    "source": "한국부동산원 청약홈 공공데이터, 청약홈 공고 목록, 공고 요약 자료",
    "priceMin": 78700,
    "priceMax": 87200,
-   "priceNote": "전용 54~59㎡",
+   "priceNote": "전용 54~59㎡ · 주택형별 최고가 기준",
    "units": 39,
    "unitsNote": "특별 21 · 일반 18",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000613&pblancNo=2026000613"
@@ -697,7 +732,7 @@
    "source": "한국부동산원 청약홈 공공데이터, 청약홈 공고 목록, 뉴시스·서울경제 12/24 보도, 공고문 요약 블로그",
    "priceMin": 244760,
    "priceMax": 480780,
-   "priceNote": "전용 59~130㎡",
+   "priceNote": "전용 59~130㎡ · 주택형별 최고가 기준",
    "units": 1801,
    "unitsNote": "특별 930 · 일반 871",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000608&pblancNo=2026000608"
@@ -802,10 +837,60 @@
    "source": "한국부동산원 청약홈 공공데이터, 청약홈 공고 목록, AP신문·글로벌경제신문 12/24 보도",
    "priceMin": 53900,
    "priceMax": 156200,
-   "priceNote": "전용 36~84㎡",
+   "priceNote": "전용 36~84㎡ · 주택형별 최고가 기준",
    "units": 77,
    "unitsNote": "특별 42 · 일반 35",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000652&pblancNo=2026000652"
+  },
+  {
+   "id": "lh-seoul-gongneung-yangwon-s1",
+   "name": "서울공릉·서울양원 S1블록 행복주택 (예비입주자)",
+   "region": "서울",
+   "district": "노원구·중랑구",
+   "builder": "LH",
+   "kind": "공공임대 행복주택",
+   "tags": [
+    "LH",
+    "예비입주자"
+   ],
+   "site": "lh",
+   "priceLabel": "임대료",
+   "priceNote": "공고문 확인",
+   "start": "2027-01-04",
+   "end": "2027-01-06",
+   "announce": "2026-12-22",
+   "manual": true,
+   "schedule": [
+    {
+     "date": "2026-12-22",
+     "label": "모집 공고"
+    },
+    {
+     "date": "2027-01-04",
+     "end": "2027-01-06",
+     "label": "인터넷 접수 (4일 10:00 ~ 6일 17:00)"
+    },
+    {
+     "date": "2027-01-12",
+     "label": "서류제출 대상자 발표"
+    },
+    {
+     "date": "2027-01-18",
+     "end": "2027-01-22",
+     "label": "서류 제출"
+    },
+    {
+     "date": "2027-05-27",
+     "label": "당첨자 발표"
+    }
+   ],
+   "conditions": [
+    "빈집이 생기면 순서대로 입주하는 예비입주자 모집",
+    "대학생·청년(19~39세)·신혼부부 등 계층별로 신청",
+    "소득·자산 기준과 임대료는 공고문에서 확인"
+   ],
+   "source": "LH청약플러스 공고 목록, 공고문 정리 자료",
+   "winner": "2027-05-27"
   },
   {
    "id": "yeongdeungpo-xi-dignity-cancel",
@@ -863,7 +948,7 @@
    "source": "한국부동산원 청약홈 공공데이터, 청약홈 공고 목록, 공고 요약 자료",
    "priceMin": 183400,
    "priceMax": 239400,
-   "priceNote": "전용 59~84㎡",
+   "priceNote": "전용 59~84㎡ · 주택형별 최고가 기준",
    "units": 4,
    "unitsNote": "일반공급만",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000651&pblancNo=2026000651"

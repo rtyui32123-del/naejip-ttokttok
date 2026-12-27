@@ -88,7 +88,8 @@ export function mapApt(d, mdl, kindHint) {
   if (prices.length) { o.priceMin = Math.min(...prices); o.priceMax = Math.max(...prices); }
   if (areas.length) o.priceNote = `전용 ${Math.floor(Math.min(...areas))}${Math.floor(Math.min(...areas)) !== Math.floor(Math.max(...areas)) ? '~' + Math.floor(Math.max(...areas)) : ''}㎡${prices.length ? ' · 주택형별 최고가 기준' : ''}`;
   if (total) o.units = total;
-  if (sp || gen) o.unitsNote = sp ? `특별 ${sp.toLocaleString('ko-KR')} · 일반 ${gen.toLocaleString('ko-KR')}` : '일반공급만';
+  if (sp + gen && total && sp + gen !== total) o.unitsNote = `유형별 집계 ${(sp + gen).toLocaleString('ko-KR')}세대, 나머지는 공고문 확인`;
+  else if (sp || gen) o.unitsNote = sp && gen === 0 ? `특별공급 ${sp.toLocaleString('ko-KR')}` : sp ? `특별 ${sp.toLocaleString('ko-KR')} · 일반 ${gen.toLocaleString('ko-KR')}` : '일반공급만';
   if (/^https:\/\//.test(url)) o.url = url;
   return o;
 }
@@ -103,6 +104,7 @@ export function merge(oldList, fresh, t) {
     if (o && !o.manual) {
       used.add(o.id);
       // 일정·금액은 공식 데이터로 덮고, 사람이 적어 둔 조건과 꼬리표는 살립니다.
+      if (n.priceMin && Array.isArray(o.conditions)) o.conditions = o.conditions.filter((c) => !/분양가.*공고문에서 확인/.test(c));
       const keepCond = Array.isArray(o.conditions) && o.conditions.length > n.conditions.length;
       out.push({ ...n, id: o.id, conditions: keepCond ? o.conditions : n.conditions, tags: [...new Set([...(o.tags || []), ...n.tags])], source: keepCond ? `${n.source}, ${o.source || ''}`.replace(/, $/, '') : n.source });
     } else if (!o) out.push(n);
