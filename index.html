@@ -183,6 +183,14 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
     <label for="f-gu" id="f-gu-wrap">구
       <select id="f-gu"><option value="">서울 전체</option></select>
     </label>
+    <label for="f-kind">유형
+      <select id="f-kind">
+        <option value="">전체</option>
+        <option value="sale">일반 분양</option>
+        <option value="free">무순위·취소분</option>
+        <option value="rent">임대·전세</option>
+      </select>
+    </label>
     <label for="f-budget">예산
       <select id="f-budget">
         <option value="0">제한 없음</option>
@@ -388,6 +396,7 @@ function renderCal(){const C=$('cal');if(rows===null){C.innerHTML='<div class="n
  const days=Object.keys(by).sort();
  if(!days.length){C.innerHTML='<div class="note">'+(S.calMine?'찜한 공고의 남은 일정이 없습니다.':'남은 일정이 없습니다.')+'</div>';return}
  C.innerHTML=days.map(d=>{const n=diff(d,t);return '<div class="day'+(n===0?' today':'')+'"><div class="dhead"><b class="num">'+esc(fmtD(d))+'</b><span>'+(n===0?'오늘':n===1?'내일':'D-'+n)+'</span></div><ul>'+by[d].map(e=>{const lab=String(e.s.label||''),mine=e.x.region==='서울'&&lab.indexOf('해당지역')>=0;return '<li'+(mine?' class="mine2"':'')+'><span class="nm">'+esc(e.x.name)+((S.fav[e.x.id]||alerts[e.x.id])?' <span class="pill soon">관심</span>':'')+'</span><span class="lb">'+esc(lab)+(isDate(e.s.end)?' (~'+esc(fmtD(e.s.end))+')':'')+(mine?' · 서울 거주자 접수일':'')+'</span></li>'}).join('')+'</ul></div>'}).join('')}
+function kindOf(x){const k=String(x.kind||''),g=(Array.isArray(x.tags)?x.tags.join(' '):'');if(k.indexOf('임대')>=0)return 'rent';if((k+g).indexOf('무순위')>=0||g.indexOf('취소분')>=0||g.indexOf('재공급')>=0)return 'free';return 'sale'}
 function stateOf(x,t){if(!isDate(x.start)||!isDate(x.end))return null;if(x.end<t)return 'ended';if(x.start<=t)return x.end===t?'last':'open';return 'soon'}
 const GUS=['강남구','강동구','강북구','강서구','관악구','광진구','구로구','금천구','노원구','도봉구','동대문구','동작구','마포구','서대문구','서초구','성동구','성북구','송파구','양천구','영등포구','용산구','은평구','종로구','중구','중랑구'];
 function inRegion(x,k,gu){const r=String(x.region||''),d=String(x.district||'');if(k==='seoul')return r==='서울'&&(!gu||d.indexOf(gu)>=0||d.indexOf('전역')>=0);if(k==='gi')return r==='경기'||r==='인천';return ['서울','경기','인천'].indexOf(r)>=0}
@@ -417,7 +426,7 @@ function card(x,t,fit){const st=stateOf(x,t),site=SITES[x.site]||SITES.applyhome
 function render(){const t=today();renderMine();
  document.querySelectorAll('#f-region button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.region));
  document.querySelectorAll('#f-status button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.status));
- $('f-budget').value=String(S.budget||0);$('f-gu').value=S.gu||'';$('f-gu-wrap').hidden=S.region!=='seoul';
+ $('f-budget').value=String(S.budget||0);$('f-kind').value=S.kind||'';$('f-gu').value=S.gu||'';$('f-gu-wrap').hidden=S.region!=='seoul';
  const L=$('list');
  if(rows===null){L.innerHTML='<div class="note">'+(loadFailed?'공고를 불러오지 못했습니다. 페이지를 다시 열어 보거나 <a href="https://www.applyhome.co.kr" target="_blank" rel="noopener">청약홈</a>에서 직접 확인하세요.':'공고를 불러오는 중입니다.')+'</div>';return}
  const live=rows.map(x=>Object.assign({},x,{_s:stateOf(x,t)})).filter(x=>x._s&&x._s!=='ended');
@@ -431,12 +440,13 @@ function render(){const t=today();renderMine();
  if(S.status==='soon')v=v.filter(x=>x._s==='soon');
  if(S.status==='fav')v=v.filter(x=>S.fav[x.id]);
  if(S.budget>0)v=v.filter(x=>!(Number(x.priceMin)>0)||Number(x.priceMin)<=S.budget);
+ if(S.kind)v=v.filter(x=>kindOf(x)===S.kind);
  if(S.q){const q=String(S.q).replace(/\s/g,'').toLowerCase();v=v.filter(x=>[x.name,x.district,x.dong,x.builder,x.kind].join('').replace(/\s/g,'').toLowerCase().indexOf(q)>=0)}
  const rank={last:0,open:1,soon:2},hp=hasProf(),g=gajeom();
  if(hp)v.forEach(x=>{const j=judge(x,S.prof,g);x._fit=j?j.s:0});
  $('fit-note').innerHTML=hp?'저장해 둔 내 조건에 잘 맞는 공고부터 보여 드립니다. 로그인 없이 이 기기에 저장되어 다음에 열어도 그대로입니다. <a href="#chucheon">조건 고치기</a>':'내 조건을 한 번 저장해 두면 로그인 없이도 열 때마다 나에게 맞는 공고가 먼저 나옵니다. <a href="#chucheon">내 조건 입력하기</a>';
  v.sort((a,b)=>(hp?b._fit-a._fit:0)||rank[a._s]-rank[b._s]||(a._s==='soon'?a.start.localeCompare(b.start):a.end.localeCompare(b.end))||String(a.name).localeCompare(String(b.name)));
- if(!v.length){L.innerHTML='<div class="note">'+(S.region==='seoul'&&S.gu&&S.status==='all'&&!S.budget&&!S.q?'지금 '+esc(S.gu)+'에는 접수 중이거나 예정된 공고가 없습니다. 새 공고가 올라오면 이 목록에 나타납니다. 구를 <b>서울 전체</b>로 바꾸면 다른 구의 공고가 보입니다. 서울 거주자는 서울 어느 구의 단지든 해당지역으로 신청할 수 있습니다.':(S.q?'검색어에 맞는 공고가 없습니다. 검색어를 지우거나 지역을 넓혀 보세요.':'조건에 맞는 공고가 없습니다. 지역이나 예산을 넓혀 보세요.'))+'</div>';return}
+ if(!v.length){L.innerHTML='<div class="note">'+(S.region==='seoul'&&S.gu&&S.status==='all'&&!S.budget&&!S.q&&!S.kind?'지금 '+esc(S.gu)+'에는 접수 중이거나 예정된 공고가 없습니다. 새 공고가 올라오면 이 목록에 나타납니다. 구를 <b>서울 전체</b>로 바꾸면 다른 구의 공고가 보입니다. 서울 거주자는 서울 어느 구의 단지든 해당지역으로 신청할 수 있습니다.':(S.q?'검색어에 맞는 공고가 없습니다. 검색어를 지우거나 지역을 넓혀 보세요.':'조건에 맞는 공고가 없습니다. 지역, 유형, 예산을 넓혀 보세요.'))+'</div>';return}
  L.innerHTML=v.map(x=>card(x,t,hp?x._fit:null)).join('')}
 function toggleAlert(id){const x=(rows||[]).find(r=>r.id===id);if(!x)return;const t=today(),z=s=>s.replace(/-/g,''),next=s=>new Date(utc(s)+864e5).toISOString().slice(0,10),ic=s=>String(s==null?'':s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
  let ev=(Array.isArray(x.schedule)?x.schedule:[]).filter(s=>s&&isDate(s.date)&&(isDate(s.end)?s.end:s.date)>=t);
@@ -474,6 +484,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.fav){const id=b.dataset.fav;if(S.fav[id])delete S.fav[id];else S.fav[id]=1;save();render()}});
 document.addEventListener('change',e=>{const el=e.target;
  if(el.id==='f-budget'){S.budget=+el.value;save();render()}
+ else if(el.id==='f-kind'){S.kind=['sale','free','rent'].indexOf(el.value)>=0?el.value:'';save();render()}
  else if(el.id==='f-gu'){S.gu=GUS.indexOf(el.value)>=0?el.value:'';save();render()}
  else if(el.id==='cal-mine'){S.calMine=el.checked;save();renderCal()}
  else if(el.dataset&&el.dataset.todo){const id=el.dataset.todo;S.todo[id]=S.todo[id]||{};S.todo[id][el.dataset.i]=el.checked?1:0;save();renderMine()}
@@ -557,7 +568,7 @@ $('f-q').value=S.q||'';$('f-q').addEventListener('input',e=>{S.q=e.target.value.
 $('p-eg-use').addEventListener('click',()=>{const t=$('p-text');t.value=$('p-eg').textContent;S.prof.text=t.value;save();t.focus()});
 $('v-chucheon').addEventListener('change',e=>{const el=e.target,P=S.prof;if(el.dataset&&el.dataset.sp){if(el.checked)P.sp[el.dataset.sp]=1;else delete P.sp[el.dataset.sp]}else if(el.id==='p-text')P.text=el.value;else if(el.id==='p-budget')P.budget=el.value;else if(el.id&&el.id.indexOf('p-')===0)P[el.id.slice(2)]=el.value;save();renderRec()});
 $('p-budget').addEventListener('input',e=>{S.prof.budget=e.target.value;save();renderRec()});
-$('rec').addEventListener('click',e=>{const b=e.target.closest('button[data-see]');if(!b)return;const id=b.dataset.see;S.openIds[id]=1;S.region='metro';S.status='all';S.budget=0;save();render();window._keep=1;setTimeout(()=>{window._keep=0},500);location.hash='gonggo';route();const c=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(c)c.scrollIntoView({block:'start'})});
+$('rec').addEventListener('click',e=>{const b=e.target.closest('button[data-see]');if(!b)return;const id=b.dataset.see;S.openIds[id]=1;S.region='metro';S.status='all';S.budget=0;S.kind='';S.q='';$('f-q').value='';save();render();window._keep=1;setTimeout(()=>{window._keep=0},500);location.hash='gonggo';route();const c=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(c)c.scrollIntoView({block:'start'})});
 const VIEWS=['gonggo','iljeong','chucheon','gajeom','bangbeop'];
 function route(){let v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='gonggo';
  VIEWS.forEach(k=>{$('v-'+k).hidden=k!==v});if(v==='chucheon')renderRec();if(v==='iljeong')renderCal();
