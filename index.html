@@ -332,7 +332,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
     <h2>나에게 맞는 순서</h2>
     <p class="sub" id="rec-note">조건을 넣으면 순서가 바뀝니다.</p>
     <div class="rec" id="rec"><div class="note">공고를 불러오는 중입니다.</div></div>
-    <p class="sub">적합도는 예산, 지역, 통장, 무주택 여부, 특별공급 유형을 공고 정보와 맞춰 본 참고 점수입니다. 당첨 가능성이나 투자 가치를 뜻하지 않으며, 실제 자격은 공고문으로 판단됩니다.</p>
+    <p class="sub">적합도는 예산, 지역, 통장, 무주택 여부, 특별공급 유형을 공고 정보와 맞춰 본 참고 표시입니다. 당첨 가능성이나 투자 가치를 뜻하지 않으며, 실제 자격은 공고문으로 판단됩니다.</p>
   </div>
 </section>
 
@@ -450,7 +450,7 @@ function card(x,t,fit){const st=stateOf(x,t),site=SITES[x.site]||SITES.applyhome
  '<div class="chead"><div><h3>'+esc(x.name)+'</h3><div class="where">'+esc([x.region,x.district,x.dong].filter(Boolean).join(' '))+(x.builder?' · '+esc(x.builder):'')+'</div></div>'+
  '<div class="acts"><button type="button" class="fav" data-fav="'+esc(x.id)+'" aria-pressed="'+fav+'" aria-label="'+esc(x.name)+(fav?' 찜 취소':' 찜하기')+'">'+(fav?'찜 취소':'찜하기')+'</button>'+
  '<button type="button" class="fav bell" data-al="'+esc(x.id)+'" aria-label="'+esc(x.name)+' 일정을 캘린더에 추가">캘린더에 추가</button></div></div>'+
- '<div class="pills">'+stPill+(fit!=null?'<span class="pill '+(fit>=70?'open':fit<45?'plain':'soon')+' num">내 조건 '+(fit>=70?'잘 맞음':fit<45?'맞지 않음':'조건부')+' · '+fit+'점</span>':'')+(x.kind?'<span class="pill">'+esc(x.kind)+'</span>':'')+(Array.isArray(x.tags)?x.tags.map(g=>'<span class="pill plain">'+esc(g)+'</span>').join(''):'')+'</div>'+
+ '<div class="pills">'+stPill+(fit!=null?'<span class="pill '+(fit>=70?'open':fit<45?'plain':'soon')+' num">내 조건 '+(fit>=70?'잘 맞음':fit<45?'맞지 않음':'조건부')+'</span>':'')+(x.kind?'<span class="pill">'+esc(x.kind)+'</span>':'')+(Array.isArray(x.tags)?x.tags.map(g=>'<span class="pill plain">'+esc(g)+'</span>').join(''):'')+'</div>'+
  '<dl class="facts"><div><dt>'+esc(x.priceLabel||'분양가')+'</dt><dd class="num">'+esc(priceText(x))+(x.priceNote?' <span class="sub" style="font-weight:400">'+esc(x.priceNote)+'</span>':'')+'</dd></div>'+
  '<div><dt>공급</dt><dd class="num">'+esc(x.units?Number(x.units).toLocaleString('ko-KR')+'세대':'공고문 확인')+(x.unitsNote?' <span class="sub" style="font-weight:400">'+esc(x.unitsNote)+'</span>':'')+'</dd></div>'+
  '<div><dt>접수 기간</dt><dd class="num">'+(x.startUnknown?'시작일 미확인 ~ '+esc(fmtD(x.end)):esc(span(x.start,x.end)))+'</dd></div>'+
@@ -525,7 +525,7 @@ function renderMine(){const M=$('mine'),t=today();if(rows===null){M.hidden=true;
  if(!list.length){M.hidden=true;return}M.hidden=false;const names=['준비','신청','발표 대기','결과·계약'];
  $('mine-list').innerHTML=list.map(r=>{const site=SITES[r.x.site]||SITES.applyhome,url=typeof r.x.url==='string'&&r.x.url.indexOf('https://')===0?r.x.url:site.url;
   return '<div class="mrow"><div class="mname">'+esc(r.x.name)+'</div><ol class="stepper">'+names.map((nm,i)=>'<li class="'+(i<r.g.n?'done':i===r.g.n?'now':'')+'">'+nm+'</li>').join('')+'</ol><p>'+esc(r.g.msg)+'</p><div class="go">'+(r.g.act?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r.g.act)+'</a>':'')+(r.g.n<=1?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'">신청했어요</button>':'')+(r.g.n===2?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'">신청 표시 취소</button>':'')+'<button type="button" class="fav" data-unfav="'+esc(r.x.id)+'">찜 취소</button>'+'</div></div>'}).join('')}
-function stamp(){const el=$('stamp');if(meta&&isDate(meta.updatedAt)){el.textContent='서울 거주자 기준 · 마지막 확인 '+fmtD(meta.updatedAt)+' · 하루 세 번 새 공고를 찾아 갱신합니다.'}else if(rows){el.textContent='서울 거주자 기준 · 하루 세 번 새 공고를 찾아 갱신합니다.'}}
+function stamp(){const el=$('stamp');if(meta&&isDate(meta.updatedAt)){el.textContent='서울 거주자 기준 · '+fmtD(meta.updatedAt)+' 갱신'}else if(rows){el.textContent='서울 거주자 기준 · 하루 세 번 새 공고를 찾아 갱신합니다.'}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.parentElement&&b.parentElement.id==='f-region'){S.region=b.dataset.k;save();render()}
  else if(b.parentElement&&b.parentElement.id==='f-status'){S.status=b.dataset.k;save();render()}
@@ -579,7 +579,7 @@ function judge(x,P,g){let s=50;const ok=[],no=[];
  else if(P.home==='yes'&&pub){s+=5;ok.push('무주택 요건에 맞습니다.')}
  if(g!=null&&!rent&&!free){if(g>=60){s+=8;ok.push('가점 '+g+'점으로 가점제에서도 경쟁해 볼 수 있습니다.')}else if(g<40)no.push('가점 '+g+'점이라 추첨제 물량 중심으로 봐야 합니다.')}
  if(x._s==='last'){s+=3;ok.push('오늘이 접수 마감일입니다.')}else if(x._s==='open')s+=3;
- return {s:Math.max(0,Math.min(100,Math.round(s))),ok:ok,no:no}}
+ return {s:Math.round(s),ok:ok,no:no}}
 function fillProf(){const P=S.prof;$('p-text').value=P.text||'';$('p-budget').value=P.budget||'';['want','home','seoul','acct','scope'].forEach(k=>{$('p-'+k).value=P[k]||(k==='want'?'any':k==='scope'?'metro':'')});Object.keys(SPN).forEach(k=>{$('p-sp-'+k).checked=!!P.sp[k]})}
 function renderRec(){const R=$('rec');if(rows===null){R.innerHTML='<div class="note">'+(loadFailed?'공고를 불러오지 못했습니다.':'공고를 불러오는 중입니다.')+'</div>';return}
  const t=today(),P=S.prof,g=gajeom();
@@ -589,7 +589,7 @@ function renderRec(){const R=$('rec');if(rows===null){R.innerHTML='<div class="n
  if(!any){R.innerHTML='<div class="note">위에서 조건을 하나 이상 넣으면 맞는 공고를 이유와 함께 순서대로 보여 드립니다.</div>';return}
  if(!res.length){R.innerHTML='<div class="note">지금 비교할 공고가 없습니다.</div>';return}
  let h=res.map((r,i)=>{const c=r.j.s>=70?'good':r.j.s<45?'bad':'',lab=r.j.s>=70?'잘 맞음':r.j.s<45?'맞지 않음':'조건부';
-  return '<div class="rrow '+c+'"><div class="rhead"><h3>'+(i+1)+'. '+esc(r.x.name)+'</h3><span class="pill '+(c==='good'?'open':c==='bad'?'plain':'soon')+' num">'+lab+' · '+r.j.s+'점</span></div>'+
+  return '<div class="rrow '+c+'"><div class="rhead"><h3>'+(i+1)+'. '+esc(r.x.name)+'</h3><span class="pill '+(c==='good'?'open':c==='bad'?'plain':'soon')+' num">'+lab+'</span></div>'+
   '<div class="where">'+esc([r.x.region,r.x.district].filter(Boolean).join(' '))+' · '+esc(priceText(r.x)||r.x.priceNote||'')+' · 접수 '+(r.x.startUnknown?'시작일 미확인 ~ '+esc(fmtD(r.x.end)):esc(span(r.x.start,r.x.end)))+'</div>'+
   '<ul class="why">'+r.j.ok.map(w=>'<li class="y">'+esc(w)+'</li>').join('')+r.j.no.map(w=>'<li class="n">'+esc(w)+'</li>').join('')+'</ul>'+
   '<button type="button" data-see="'+esc(r.x.id)+'">일정과 신청 순서 보기</button></div>'}).join('');
