@@ -8,6 +8,11 @@
 <meta property="og:title" content="내집똑똑">
 <meta property="og:description" content="똑똑, 내 집 문을 두드리는 청약 알리미">
 <meta name="theme-color" content="#fff5e8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="내집똑똑">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -349,7 +354,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
   </div>
 </section>
 
-<footer style="color:var(--sub);font-size:12px;text-align:center;padding-top:8px">공고 자료: 한국부동산원 청약홈 공공데이터, SH·LH 공고. 내집똑똑은 참고용 안내 서비스이며 청약 자격과 금액은 입주자모집공고문이 기준입니다.</footer>
+<footer style="color:var(--sub);font-size:12px;text-align:center;padding-top:8px">공고 자료: 한국부동산원 청약홈 공공데이터, SH·LH 공고. 내집똑똑은 참고용 안내 서비스이며 청약 자격과 금액은 입주자모집공고문이 기준입니다. <a href="privacy.html">개인정보 처리방침</a></footer>
 </main>
 
 <script>
@@ -563,6 +568,7 @@ async function load(){try{const r=await fetch('data/listings.json?t='+Date.now()
   rows=(Array.isArray(j.listings)?j.listings:[]).filter(x=>x&&x.id);meta={updatedAt:j.updatedAt};loadFailed=false}catch(e){if(rows===null)loadFailed=true}
  render();renderRec();renderCal();stamp()}
 load();setInterval(load,600000);
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script>
 </body>
 </html>
