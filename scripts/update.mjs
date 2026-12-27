@@ -14,7 +14,7 @@ const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seo
 const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const day = (s) => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : '');
 const pick = (o, ...names) => { for (const n of names) if (o[n] != null && o[n] !== '') return o[n]; return ''; };
-const norm = (s) => String(s || '').replace(/[\s()·,.\-]/g, '').toLowerCase();
+const norm = (s) => String(s || '').replace(/[\s()·,.\-]/g, '').replace(/주택|아파트/g, '').toLowerCase();
 const shift = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
 async function call(op, cond) {
@@ -71,7 +71,8 @@ export function mapApt(d, mdl, kindHint) {
   const secd = pick(d, 'HOUSE_DTL_SECD_NM', 'HOUSE_SECD_NM');
   const rent = /임대/.test(pick(d, 'RENT_SECD_NM'));
   const kind = kindHint || (rent ? '민간임대' : /국민/.test(secd) ? '공공 분양' : '민영 분양');
-  const total = Number(pick(d, 'TOT_SUPLY_HSHLDCO')) || gen + sp || 0;
+  // 무순위 공고의 TOT_SUPLY_HSHLDCO 는 단지 전체 세대수일 수 있어 주택형별 합계만 믿습니다.
+  const total = kindHint ? gen + sp : Number(pick(d, 'TOT_SUPLY_HSHLDCO')) || gen + sp || 0;
   const url = String(pick(d, 'PBLANC_URL', 'HMPG_ADRES'));
   const mv = String(pick(d, 'MVN_PREARNGE_YM'));
   const conditions = [];
@@ -85,7 +86,7 @@ export function mapApt(d, mdl, kindHint) {
     schedule: sched, conditions, source: '한국부동산원 청약홈 공공데이터',
   };
   if (prices.length) { o.priceMin = Math.min(...prices); o.priceMax = Math.max(...prices); }
-  if (areas.length) o.priceNote = `전용 ${Math.floor(Math.min(...areas))}${Math.floor(Math.min(...areas)) !== Math.floor(Math.max(...areas)) ? '~' + Math.floor(Math.max(...areas)) : ''}㎡`;
+  if (areas.length) o.priceNote = `전용 ${Math.floor(Math.min(...areas))}${Math.floor(Math.min(...areas)) !== Math.floor(Math.max(...areas)) ? '~' + Math.floor(Math.max(...areas)) : ''}㎡${prices.length ? ' · 주택형별 최고가 기준' : ''}`;
   if (total) o.units = total;
   if (sp || gen) o.unitsNote = sp ? `특별 ${sp.toLocaleString('ko-KR')} · 일반 ${gen.toLocaleString('ko-KR')}` : '일반공급만';
   if (/^https:\/\//.test(url)) o.url = url;

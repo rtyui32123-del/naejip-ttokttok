@@ -194,43 +194,6 @@
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000616&pblancNo=2026000616"
   },
   {
-   "announce": "2026-12-18",
-   "builder": "대광건영 외",
-   "conditions": [
-    "국민주택이라 무주택 세대 구성원 요건과 소득·자산 기준이 적용될 수 있음",
-    "분양가, 유형별 접수일, 서울 거주자 신청 가능 여부는 공고문에서 확인"
-   ],
-   "district": "수원시",
-   "end": "2026-12-30",
-   "kind": "공공 분양",
-   "name": "수원당수지구 B-3블록 공공분양",
-   "phone": "031-297-5229",
-   "region": "경기",
-   "schedule": [
-    {
-     "date": "2026-12-18",
-     "label": "입주자모집공고"
-    },
-    {
-     "date": "2026-12-28",
-     "end": "2026-12-30",
-     "label": "접수"
-    },
-    {
-     "date": "2027-01-14",
-     "label": "당첨자 발표"
-    }
-   ],
-   "site": "applyhome",
-   "source": "청약홈 공고 목록",
-   "start": "2026-12-28",
-   "tags": [
-    "국민주택"
-   ],
-   "winner": "2027-01-14",
-   "id": "suwon-dangsu-b3"
-  },
-  {
    "id": "apt-2026000648",
    "name": "수원당수지구 B-3블록 공공분양주택",
    "region": "경기",
@@ -336,8 +299,6 @@
    "priceMin": 110500,
    "priceMax": 110500,
    "priceNote": "전용 84㎡",
-   "units": 156,
-   "unitsNote": "일반공급만",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026910326&pblancNo=2026910326"
   },
   {
@@ -553,8 +514,6 @@
    "priceMin": 177500,
    "priceMax": 182700,
    "priceNote": "전용 84㎡",
-   "units": 128,
-   "unitsNote": "일반공급만",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026910327&pblancNo=2026910327"
   },
   {
