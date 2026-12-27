@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>두껍아 새집다오</title>
-<meta name="description" content="두껍아 새집다오은 서울·수도권 청약 일정, 분양가, 자격 조건을 모아 보여주고 내 조건에 맞는 공고를 추천하는 청약 알리미입니다.">
+<meta name="description" content="두껍아 새집다오는 서울·수도권 청약 일정, 분양가, 자격 조건을 모아 보여주고 내 조건에 맞는 공고를 추천하는 청약 알리미입니다.">
 <meta property="og:title" content="두껍아 새집다오">
 <meta property="og:description" content="헌 집 줄게 새 집 다오, 청약 알리미">
 <meta name="theme-color" content="#fff5e8">
@@ -311,7 +311,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
     </div>
     <div class="calc">
       <label for="p-budget">총 예산 (억 원, 대출 포함)<input type="number" id="p-budget" min="0" step="0.5" inputmode="decimal" placeholder="예: 10"></label>
-      <label for="p-want">원하는 유형<select id="p-want"><option value="any">분양·전세 모두</option><option value="buy">분양만</option><option value="rent">전세형 임대만</option></select></label>
+      <label for="p-want">원하는 유형<select id="p-want"><option value="any">분양·전세 모두</option><option value="buy">분양만</option><option value="rent">임대·전세만</option></select></label>
       <label for="p-home">주택 보유<select id="p-home"><option value="">선택 안 함</option><option value="yes">무주택</option><option value="no">주택 있음</option></select></label>
       <label for="p-seoul">서울 연속 거주<select id="p-seoul"><option value="">선택 안 함</option><option value="2+">2년 이상</option><option value="1-2">1년 이상 2년 미만</option><option value="&lt;1">1년 미만</option></select></label>
       <label for="p-acct">청약통장<select id="p-acct"><option value="">선택 안 함</option><option value="24+">가입 2년 이상</option><option value="6-24">6개월 이상 2년 미만</option><option value="&lt;6">6개월 미만</option><option value="none">없음</option></select></label>
@@ -384,7 +384,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
   </div>
 </section>
 
-<footer style="color:var(--sub);font-size:12px;text-align:center;padding-top:8px">공고 자료: 한국부동산원 청약홈 공공데이터, SH·LH 공고. 두껍아 새집다오은 참고용 안내 서비스이며 청약 자격과 금액은 입주자모집공고문이 기준입니다. <a href="privacy.html">개인정보 처리방침</a></footer>
+<footer style="color:var(--sub);font-size:12px;text-align:center;padding-top:8px">공고 자료: 한국부동산원 청약홈 공공데이터, SH·LH 공고. 두껍아 새집다오는 참고용 안내 서비스이며 청약 자격과 금액은 입주자모집공고문이 기준입니다. 정부·공공기관이 만든 서비스가 아닙니다.<br><a href="about.html" style="display:inline-block;padding:8px">이용 안내</a> <a href="privacy.html" style="display:inline-block;padding:8px">개인정보 처리방침</a></footer>
 </main>
 
 <script>
@@ -559,9 +559,9 @@ function judge(x,P,g){let s=50;const ok=[],no=[];
  const kind=String(x.kind||''),tags=Array.isArray(x.tags)?x.tags.join(' '):'',cond=Array.isArray(x.conditions)?x.conditions.join(' '):'';
  const rent=kind.indexOf('임대')>=0,pub=rent||kind.indexOf('공공')>=0,free=(kind+tags).indexOf('무순위')>=0,seoul=x.region==='서울';
  if(P.scope==='seoul'&&!seoul)return null;
- if(P.want==='buy'&&rent){s-=40;no.push('분양이 아니라 전세형 임대입니다.')}
- if(P.want==='rent'&&!rent){s-=40;no.push('전세형 임대가 아니라 분양입니다.')}
- if(P.want!=='any'&&((P.want==='rent')===rent)){s+=10;ok.push(rent?'원하시는 전세형 임대입니다.':'원하시는 분양 주택입니다.')}
+ if(P.want==='buy'&&rent){s-=40;no.push('분양이 아니라 임대·전세입니다.')}
+ if(P.want==='rent'&&!rent){s-=40;no.push('임대·전세가 아니라 분양입니다.')}
+ if(P.want!=='any'&&((P.want==='rent')===rent)){s+=10;ok.push(rent?'원하시는 임대·전세입니다.':'원하시는 분양 주택입니다.')}
  const B=parseFloat(P.budget)*10000,pm=Number(x.priceMin);
  if(B>0){if(pm>0){if(B>=pm){s+=20;ok.push('가장 저렴한 주택형('+won(pm)+')이 예산 안에 들어옵니다.')}else{s-=45;no.push('가장 저렴한 주택형도 최고가 기준 '+won(pm)+'이라 예산을 넘습니다.')}}else no.push('금액이 확인되지 않아 공고문에서 봐야 합니다.')}
  if(seoul){s+=8;if(S.gu&&String(x.district||'').indexOf(S.gu)>=0){s+=10;ok.push('관심 지역으로 고른 '+S.gu+' 공고입니다.')}else if(!rent&&!free&&localHere(x))ok.push('서울 거주자라 해당지역으로 먼저 접수합니다.')}

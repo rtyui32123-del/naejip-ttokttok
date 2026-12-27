@@ -1,6 +1,6 @@
 // 두껍아 새집다오 서비스 워커: 항상 최신을 먼저 받고, 인터넷이 끊기면 마지막으로 본 화면과 공고를 보여 줍니다.
-const CACHE = 'naejip-v2';
-const SHELL = ['./', 'index.html', 'data/listings.json', 'manifest.webmanifest', 'icons/icon-192.png', 'privacy.html'];
+const CACHE = 'naejip-v3';
+const SHELL = ['./', 'index.html', 'data/listings.json', 'manifest.webmanifest', 'icons/icon-192.png', 'privacy.html', 'about.html'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
