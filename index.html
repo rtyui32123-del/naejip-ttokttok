@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* 레이아웃: 집 그림이 있는 머리말 → 탭(공고·맞춤 추천·가점·신청 방법) → 760px 한 단. 따뜻한 살구빛 바탕에 둥근 카드, 상태는 왼쪽 띠와 알약 */
-:root{--bg:#fff5e8;--sky:#ffe6cf;--card:#fffdf9;--ink:#3b2a20;--sub:#876e5e;--line:#f1dcc6;--accent:#c4521f;--accent-soft:#ffe4d0;--roof:#e2684a;--wall:#ffe9c7;--glow:#ffcf5c;--leaf:#7fb77e;--open:#2c7a4c;--open-soft:#e0f3e3;--soon:#9a5f12;--soon-soft:#fdebc8;--last:#c2382b;--last-soft:#fde2dc;--display:"Jua","Nanum Gothic",system-ui,sans-serif;--body:"Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+:root{--bg:#fff5e8;--sky:#ffe6cf;--card:#fffdf9;--ink:#3b2a20;--sub:#6b5445;--line:#f1dcc6;--accent:#a53f0e;--accent-soft:#ffe4d0;--roof:#e2684a;--wall:#ffe9c7;--glow:#ffcf5c;--leaf:#7fb77e;--open:#22653d;--open-soft:#e0f3e3;--soon:#7a4806;--soon-soft:#fdebc8;--last:#a82a1e;--last-soft:#fde2dc;--display:"Jua","Nanum Gothic",system-ui,sans-serif;--body:"Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#231913;--sky:#2e211a;--card:#30231c;--ink:#f7ebdf;--sub:#c4ab97;--line:#4b382c;--accent:#ffa873;--accent-soft:#4b2f1f;--roof:#d9694d;--wall:#6a5341;--glow:#ffd36b;--leaf:#5f9461;--open:#86d6a0;--open-soft:#1f3a29;--soon:#f2c26b;--soon-soft:#43321a;--last:#ff9a8c;--last-soft:#4a221d}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#231913;--sky:#2e211a;--card:#30231c;--ink:#f7ebdf;--sub:#c4ab97;--line:#4b382c;--accent:#ffa873;--accent-soft:#4b2f1f;--roof:#d9694d;--wall:#6a5341;--glow:#ffd36b;--leaf:#5f9461;--open:#86d6a0;--open-soft:#1f3a29;--soon:#f2c26b;--soon-soft:#43321a;--last:#ff9a8c;--last-soft:#4a221d}
 *{box-sizing:border-box}
@@ -30,6 +30,10 @@ button,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
+html.big main>*:not(.tabs){zoom:1.18}
+@media (max-width:640px){input:not([type=checkbox]),select,textarea{font-size:16px!important}}
+.bigbtn{align-self:flex-start;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+.bigbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -61,6 +65,7 @@ button,select{font:inherit;color:inherit}
       <h1>두껍아 새집다오</h1>
       <p class="tag">헌 집 줄게 새 집 다오, 청약 알리미</p>
       <p id="stamp">공고를 불러오는 중입니다.</p>
+      <button type="button" class="bigbtn" id="big" aria-pressed="false" style="margin-top:8px">글자 크게</button>
     </div>
     <svg viewBox="0 0 230 130" role="img" aria-label="굴뚝에서 연기가 나고 창에 불이 켜진 작은 집 두 채와 그 앞에 앉은 두꺼비">
       <circle class="h-glow" cx="196" cy="30" r="15"/>
@@ -84,7 +89,7 @@ button,select{font:inherit;color:inherit}
     </svg>
   </div>
   <div class="sum" aria-live="polite">
-    <button type="button" data-sum="open"><b class="num" id="s-open">–</b><span>지금 접수 중</span></button>
+    <button type="button" data-sum="open"><b class="num" id="s-open">–</b><span>접수 중</span></button>
     <button type="button" data-sum="soon"><b class="num" id="s-soon">–</b><span>접수 예정</span></button>
     <button type="button" data-sum="seoul"><b class="num" id="s-songpa">–</b><span id="s-gu-label">서울 공고</span></button>
     <button type="button" data-sum="fav"><b class="num" id="s-fav">–</b><span>찜한 공고</span></button>
@@ -132,7 +137,7 @@ button,select{font:inherit;color:inherit}
 .mname{font:400 17px/1.3 var(--display)}
 .mrow p{margin:0;font-size:14px}
 .stepper{list-style:none;display:flex;gap:4px;margin:0;padding:0;font-size:12px}
-.stepper li{flex:1;text-align:center;padding:3px 4px;border-radius:999px;background:var(--bg);color:var(--sub)}
+.stepper li{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px 4px;border-radius:999px;background:var(--bg);color:var(--sub)}
 .stepper li.done{background:var(--open-soft);color:var(--open)}
 .stepper li.now{background:var(--accent);color:var(--card);font-weight:700}
 #fit-note a{font-weight:700}
@@ -161,7 +166,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .sched{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 .sched li{display:flex;gap:12px;font-size:14px;padding:2px 0}
 .sched time{flex:0 0 132px;color:var(--sub)}
-.sched li.past{opacity:.5;text-decoration:line-through}
+.sched li.past{color:var(--sub);text-decoration:line-through}
 .sched li.now{font-weight:700}
 .sched li.now time{color:var(--open)}
 .more ul.c{margin:0;padding-left:18px;font-size:14px}
@@ -435,8 +440,8 @@ function card(x,t,fit){const st=stateOf(x,t),site=SITES[x.site]||SITES.applyhome
  const fav=!!S.fav[x.id],td=S.todo[x.id]||{},md=myDay(x,t);
  return '<article class="card '+(st==='soon'?'':st)+'" data-id="'+esc(x.id)+'">'+
  '<div class="chead"><div><h3>'+esc(x.name)+'</h3><div class="where">'+esc([x.region,x.district,x.dong].filter(Boolean).join(' '))+(x.builder?' · '+esc(x.builder):'')+'</div></div>'+
- '<div class="acts"><button type="button" class="fav" data-fav="'+esc(x.id)+'" aria-pressed="'+fav+'">'+(fav?'찜 취소':'찜하기')+'</button>'+
- '<button type="button" class="fav bell" data-al="'+esc(x.id)+'">캘린더에 추가</button></div></div>'+
+ '<div class="acts"><button type="button" class="fav" data-fav="'+esc(x.id)+'" aria-pressed="'+fav+'" aria-label="'+esc(x.name)+(fav?' 찜 취소':' 찜하기')+'">'+(fav?'찜 취소':'찜하기')+'</button>'+
+ '<button type="button" class="fav bell" data-al="'+esc(x.id)+'" aria-label="'+esc(x.name)+' 일정을 캘린더에 추가">캘린더에 추가</button></div></div>'+
  '<div class="pills">'+stPill+(fit!=null?'<span class="pill '+(fit>=70?'open':fit<45?'plain':'soon')+' num">내 조건 '+(fit>=70?'잘 맞음':fit<45?'맞지 않음':'조건부')+' · '+fit+'점</span>':'')+(x.kind?'<span class="pill">'+esc(x.kind)+'</span>':'')+(Array.isArray(x.tags)?x.tags.map(g=>'<span class="pill plain">'+esc(g)+'</span>').join(''):'')+'</div>'+
  '<dl class="facts"><div><dt>'+esc(x.priceLabel||'분양가')+'</dt><dd class="num">'+esc(priceText(x))+(x.priceNote?' <span class="sub" style="font-weight:400">'+esc(x.priceNote)+'</span>':'')+'</dd></div>'+
  '<div><dt>공급</dt><dd class="num">'+esc(x.units?Number(x.units).toLocaleString('ko-KR')+'세대':'공고문 확인')+(x.unitsNote?' <span class="sub" style="font-weight:400">'+esc(x.unitsNote)+'</span>':'')+'</dd></div>'+
@@ -603,6 +608,10 @@ function readText(){const tx=$('p-text').value.trim(),msg=$('p-msg');S.prof.text
  const got=applyParsed(o);save();fillProf();renderRec();
  msg.textContent=got.length?'읽은 조건: '+got.join(', ')+'. 틀린 항목은 아래에서 고쳐 주세요.':'글에서 조건을 찾지 못했습니다. 아래 항목을 직접 골라 주세요.'}
 $('p-read').addEventListener('click',readText);
+const setBig=()=>{document.documentElement.classList.toggle('big',!!S.big);$('big').setAttribute('aria-pressed',!!S.big)};setBig();
+$('big').addEventListener('click',()=>{S.big=S.big?0:1;save();setBig()});
+// 목록을 다시 그려도 키보드·화면낭독기의 위치를 잃지 않게 합니다.
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#list button,#mine-list button');if(!b)return;const k=Object.keys(b.dataset)[0],v=b.dataset[k],box=b.closest('#list')?'list':'mine-list';setTimeout(()=>{if(document.activeElement&&document.activeElement!==document.body)return;const n=Array.prototype.find.call($(box).querySelectorAll('button'),q=>q.dataset[k]===v);if(n)n.focus({preventScroll:true})},0)},true);
 $('guide-close').addEventListener('click',()=>{S.seenGuide=1;save();render()});
 $('f-q').value=S.q||'';$('f-q').addEventListener('input',e=>{S.q=e.target.value.trim();save();render()});
 $('p-eg-use').addEventListener('click',()=>{const t=$('p-text');t.value=$('p-eg').textContent;S.prof.text=t.value;save();t.focus()});
