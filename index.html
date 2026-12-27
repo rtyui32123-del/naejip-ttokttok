@@ -111,9 +111,12 @@ html.big main>*:not(.tabs){zoom:1.18}
 </header>
 <style>
 .net{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--soon-soft);color:var(--soon);border-radius:14px;padding:10px 14px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:max-content;max-width:min(92vw,460px);background:var(--ink);color:var(--card);border-radius:14px;padding:11px 16px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.toast:empty{display:none}
 .net.err{background:var(--last-soft);color:var(--last)}
 .net button{border:1px solid currentColor;background:none;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px;font-weight:700}
 </style>
+<div class="toast" id="al-msg" role="status"></div>
 <div class="net" id="net" role="status" hidden><span id="net-msg"></span><button type="button" id="net-retry">다시 불러오기</button></div>
 
 <style>
@@ -208,6 +211,11 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .go small{color:var(--sub)}
 </style>
 <section id="v-gonggo" aria-label="청약 공고">
+  <div id="shared" hidden style="margin-bottom:18px">
+    <h2 style="font-size:20px;margin-bottom:10px">공유받은 공고</h2>
+    <div id="shared-body"></div>
+    <button type="button" class="fav" id="shared-close" style="margin-top:10px">전체 공고 보기</button>
+  </div>
   <div class="panel" id="guide" hidden style="margin-bottom:14px">
     <h2>처음이신가요? 세 가지만 해 두세요</h2>
     <ol class="gsteps" id="guide-steps"></ol>
@@ -253,7 +261,6 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
     </label>
   </div>
   <p class="note" id="fit-note" style="margin:14px 0 0"></p>
-  <p class="note" id="al-msg" role="status" hidden style="margin:14px 0 0"></p>
   <div class="list" id="list" style="margin-top:14px">
     <div class="note">공고를 불러오는 중입니다.</div>
   </div>
@@ -493,7 +500,8 @@ function card(x,t,fit){const st=stateOf(x,t),site=SITES[x.site]||SITES.applyhome
  return '<article class="card '+(st==='soon'?'':st)+'" data-id="'+esc(x.id)+'">'+
  '<div class="chead"><div><h3>'+esc(x.name)+'</h3><div class="where">'+esc([x.region,x.district,x.dong].filter(Boolean).join(' '))+(x.builder?' · '+esc(x.builder):'')+'</div></div>'+
  '<div class="acts"><button type="button" class="fav" data-fav="'+esc(x.id)+'" aria-pressed="'+fav+'" aria-label="'+esc(x.name)+(fav?' 찜 취소':' 찜하기')+'">'+(fav?'찜 취소':'찜하기')+'</button>'+
- '<button type="button" class="fav bell" data-al="'+esc(x.id)+'" aria-label="'+esc(x.name)+' 일정을 캘린더에 추가">캘린더에 추가</button></div></div>'+
+ '<button type="button" class="fav bell" data-al="'+esc(x.id)+'" aria-label="'+esc(x.name)+' 일정을 캘린더에 추가">캘린더에 추가</button>'+
+ '<button type="button" class="fav" data-share="'+esc(x.id)+'" aria-label="'+esc(x.name)+' 공유">공유</button></div></div>'+
  '<div class="pills">'+stPill+(fit!=null?'<span class="pill '+(fit>=70?'open':fit<45?'plain':'soon')+' num">내 조건 '+(fit>=70?'잘 맞음':fit<45?'맞지 않음':'조건부')+'</span>':'')+(x.kind?'<span class="pill">'+esc(x.kind)+'</span>':'')+(Array.isArray(x.tags)?x.tags.map(g=>'<span class="pill plain">'+esc(g)+'</span>').join(''):'')+'</div>'+
  '<dl class="facts"><div><dt>'+esc(x.priceLabel||'분양가')+'</dt><dd class="num">'+esc(priceText(x))+(x.priceNote?' <span class="sub" style="font-weight:400">'+esc(x.priceNote)+'</span>':'')+'</dd></div>'+
  '<div><dt>공급</dt><dd class="num">'+esc(x.units?Number(x.units).toLocaleString('ko-KR')+'세대':'공고문 확인')+(x.unitsNote?' <span class="sub" style="font-weight:400">'+esc(x.unitsNote)+'</span>':'')+'</dd></div>'+
@@ -509,7 +517,7 @@ function card(x,t,fit){const st=stateOf(x,t),site=SITES[x.site]||SITES.applyhome
  '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(site.name)+'에서 신청하기</a><small>'+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
  (x.source?'<p class="sub" style="margin:0;font-size:12px">출처: '+esc(x.source)+'</p>':'')+
  '</div></details></article>'}
-function render(){const t=today();renderGuide();renderMine();
+function render(){const t=today();renderShared(t);renderGuide();renderMine();
  document.querySelectorAll('#f-region button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.region));
  document.querySelectorAll('#f-status button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.status));
  $('f-budget').value=String(S.budget||0);$('f-kind').value=S.kind||'';$('f-gu').value=S.gu||'';$('f-gu-wrap').hidden=S.region!=='seoul';
@@ -534,7 +542,8 @@ function render(){const t=today();renderGuide();renderMine();
  v.sort((a,b)=>(hp?b._fit-a._fit:0)||rank[a._s]-rank[b._s]||(a._s==='soon'?(a.startUnknown?a.end:a.start).localeCompare(b.startUnknown?b.end:b.start):a.end.localeCompare(b.end))||String(a.name).localeCompare(String(b.name)));
  document.querySelectorAll('.sum button').forEach(b=>{const k=b.dataset.sum;b.setAttribute('aria-pressed',k==='seoul'?(S.region==='seoul'&&S.status==='all'):(S.region==='metro'&&S.status===k))});
  if(!v.length){L.innerHTML='<div class="note">'+(S.status==='fav'?'찜한 공고가 없습니다. 공고 카드의 <b>찜하기</b>를 누르면 여기에 모입니다.':S.region==='seoul'&&S.gu&&S.status==='all'&&!S.budget&&!S.q&&!S.kind?'지금 '+esc(S.gu)+'에는 접수 중이거나 예정된 공고가 없습니다. 새 공고가 올라오면 이 목록에 나타납니다. 구를 <b>서울 전체</b>로 바꾸면 다른 구의 공고가 보입니다. 서울 거주자는 서울 어느 구의 단지든 해당지역으로 신청할 수 있습니다.':(S.q?'검색어에 맞는 공고가 없습니다. 검색어를 지우거나 지역을 넓혀 보세요.':'조건에 맞는 공고가 없습니다. 지역, 유형, 예산을 넓혀 보세요.'))+'</div>';return}
- L.innerHTML=v.map(x=>card(x,t,hp?x._fit:null)).join('')}
+ const sid=sharedId();if(sid)v=v.filter(x=>x.id!==sid);
+ L.innerHTML=v.length?v.map(x=>card(x,t,hp?x._fit:null)).join(''):'<div class="note">이 조건에 맞는 공고는 위의 공유받은 공고뿐입니다.</div>'}
 function toggleAlert(id){const x=(rows||[]).find(r=>r.id===id);if(!x)return;const t=today(),z=s=>s.replace(/-/g,''),next=s=>new Date(utc(s)+864e5).toISOString().slice(0,10),ic=s=>String(s==null?'':s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
  let ev=(Array.isArray(x.schedule)?x.schedule:[]).filter(s=>s&&isDate(s.date)&&(isDate(s.end)?s.end:s.date)>=t);
  if(!ev.length)ev=[{date:x.start,end:x.end,label:'청약 접수'}];
@@ -543,7 +552,17 @@ function toggleAlert(id){const x=(rows||[]).find(r=>r.id===id);if(!x)return;cons
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar;charset=utf-8'}));a.download=String(x.name).replace(/[^0-9A-Za-z가-힣 _-]/g,'').trim()+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   alertMsg=x.name+' 일정 파일을 내려받았습니다. 파일을 열면 휴대폰·PC 캘린더에 접수일이 등록되고, 당일 오전 9시에 알림이 울립니다.'}catch(e){alertMsg='일정 파일을 만들지 못했습니다.'}
  showAlertMsg()}
-function showAlertMsg(){const el=$('al-msg');el.textContent=alertMsg;el.hidden=!alertMsg}
+let toastT=0;
+function showAlertMsg(){const el=$('al-msg');el.textContent=alertMsg;clearTimeout(toastT);toastT=setTimeout(()=>{el.textContent='';alertMsg=''},6000)}
+const HOME='https://rtyui32123-del.github.io/naejip-ttokttok/';
+const sharedId=()=>/^#g-[A-Za-z0-9-]{1,60}$/.test(location.hash)?location.hash.slice(3):'';
+async function shareIt(id){const x=(rows||[]).find(r=>r.id===id);if(!x)return;const url=HOME+'#g-'+id;
+ const text=['[청약] '+x.name,[x.region,x.district,x.dong].filter(Boolean).join(' ')+(x.kind?' · '+x.kind:''),(x.priceLabel||'분양가')+' '+(priceText(x)||x.priceNote||'공고문 확인'),'접수 '+(x.startUnknown?'시작일 미확인 ~ '+fmtD(x.end):span(x.start,x.end))+(isDate(x.winner)?' · 발표 '+fmtD(x.winner):'')].join('\n');
+ if(navigator.share){try{await navigator.share({title:x.name,text:text,url:url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text+'\n'+url);alertMsg='공고 내용과 주소를 복사했습니다. 카톡이나 문자에 붙여 넣으세요.'}catch(e){alertMsg='복사하지 못했습니다. 이 주소를 직접 보내 주세요: '+url}
+ showAlertMsg()}
+function renderShared(t){const B=$('shared'),id=sharedId();if(!id||rows===null){B.hidden=true;return}B.hidden=false;const x=rows.find(r=>r.id===id),st=x&&stateOf(x,t);
+ $('shared-body').innerHTML=st&&st!=='ended'?card(Object.assign({},x,{_s:st}),t,null):'<div class="note">접수가 끝났거나 목록에서 빠진 공고입니다. 아래에서 다른 공고를 찾아보세요.</div>'}
 function renderGuide(){const G=$('guide');if(S.seenGuide){G.hidden=true;return}const d=[!!(S.gu||S.region!=='seoul'),hasProf(),Object.keys(S.fav).length>0];if(d.every(Boolean)){S.seenGuide=1;save();G.hidden=true;return}G.hidden=false;
  const T=[['관심 지역 고르기','바로 아래에서 서울의 구나 경기·인천을 고르세요.'],['내 조건 저장하기','<a href="#chucheon">맞춤 추천</a>에 예산과 통장 가입 기간 등을 한 번 넣으면, 열 때마다 맞는 공고가 먼저 나옵니다.'],['마음에 드는 공고 찜하기','찜하면 준비부터 발표까지 날짜에 맞춰 할 일을 알려 드립니다.']];
  $('guide-steps').innerHTML=T.map((t,i)=>'<li class="'+(d[i]?'done':'')+'"><b>'+t[0]+(d[i]?' <span class="pill open">완료</span>':'')+'</b><span>'+t[1]+'</span></li>').join('')}
@@ -574,6 +593,7 @@ function stamp(){const el=$('stamp');if(meta&&isDate(meta.updatedAt)){el.textCon
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.parentElement&&b.parentElement.id==='f-region'){S.region=b.dataset.k;save();render()}
  else if(b.parentElement&&b.parentElement.id==='f-status'){S.status=b.dataset.k;save();render()}
+ else if(b.dataset.share){shareIt(b.dataset.share)}
  else if(b.dataset.sum){const k=b.dataset.sum,q=$('f-q');S.budget=0;S.q='';S.kind='';if(q)q.value='';if(k==='seoul'){S.region='seoul';S.status='all'}else{S.region='metro';S.status=k}save();render();if(location.hash&&location.hash!=='#gonggo'){window._keep=1;setTimeout(()=>{window._keep=0},500);location.hash='gonggo';route()}$('f-region').scrollIntoView({block:'start'})}
  else if(b.dataset.unfav){const id=b.dataset.unfav;delete S.fav[id];delete S.todo[id];if(S.keep)delete S.keep[id];save();render()}
  else if(b.dataset.al){toggleAlert(b.dataset.al)}
@@ -667,7 +687,8 @@ $('p-read').addEventListener('click',readText);
 const setBig=()=>{document.documentElement.classList.toggle('big',!!S.big);$('big').setAttribute('aria-pressed',!!S.big)};setBig();
 $('big').addEventListener('click',()=>{S.big=S.big?0:1;save();setBig()});
 // 목록을 다시 그려도 키보드·화면낭독기의 위치를 잃지 않게 합니다.
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#list button,#mine-list button');if(!b)return;const k=Object.keys(b.dataset)[0],v=b.dataset[k],box=b.closest('#list')?'list':'mine-list';setTimeout(()=>{if(document.activeElement&&document.activeElement!==document.body)return;const n=Array.prototype.find.call($(box).querySelectorAll('button'),q=>q.dataset[k]===v);if(n)n.focus({preventScroll:true})},0)},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#list button,#mine-list button,#shared-body button');if(!b)return;const k=Object.keys(b.dataset)[0],v=b.dataset[k],box=b.closest('#list')?'list':b.closest('#shared-body')?'shared-body':'mine-list';setTimeout(()=>{if(document.activeElement&&document.activeElement!==document.body)return;const n=Array.prototype.find.call($(box).querySelectorAll('button'),q=>q.dataset[k]===v);if(n)n.focus({preventScroll:true})},0)},true);
+$('shared-close').addEventListener('click',()=>{location.hash='gonggo'});
 $('guide-close').addEventListener('click',()=>{S.seenGuide=1;save();render()});
 $('f-q').value=S.q||'';$('f-q').addEventListener('input',e=>{S.q=e.target.value.trim();save();render()});
 $('p-eg-use').addEventListener('click',()=>{const t=$('p-text');t.value=$('p-eg').textContent;S.prof.text=t.value;save();t.focus()});
@@ -678,7 +699,7 @@ const VIEWS=['gonggo','iljeong','chucheon','gajeom','bangbeop'];
 function route(){let v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='gonggo';
  VIEWS.forEach(k=>{$('v-'+k).hidden=k!==v});if(v==='chucheon')renderRec();if(v==='iljeong')renderCal();
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
-addEventListener('hashchange',()=>{route();if(window._keep)window._keep=0;else scrollTo(0,0)});
+addEventListener('hashchange',e=>{route();if(/#g-/.test(location.hash)||/#g-/.test(e.oldURL||''))render();if(window._keep)window._keep=0;else scrollTo(0,0)});
 if(['seoul','gi','metro'].indexOf(S.region)<0)S.region='seoul';if(GUS.indexOf(S.gu)<0)S.gu='';$('f-gu').innerHTML='<option value="">서울 전체</option>'+GUS.map(g=>'<option>'+g+'</option>').join('');
 setupCalc();fillProf();$('cal-mine').checked=!!S.calMine;route();render();
 let tick=today()+(nowHM()>='17:30');setInterval(()=>{const k=today()+(nowHM()>='17:30');if(rows&&k!==tick){tick=k;drawAll()}},30000);
