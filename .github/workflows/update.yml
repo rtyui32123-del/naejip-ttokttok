@@ -1,0 +1,38 @@
+name: 공고 갱신
+
+on:
+  schedule:
+    # 한국 시간 07:51, 12:51, 17:51
+    - cron: '51 22,3,8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-listings
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 청약홈 공공데이터에서 공고 받기
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: node scripts/update.mjs
+      - name: 바뀐 데이터 저장
+        run: |
+          if git diff --quiet -- data/listings.json; then
+            echo "변동 없음"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/listings.json
+            git commit -m "공고 갱신 $(TZ=Asia/Seoul date +%F\ %H:%M)"
+            git push
+          fi
