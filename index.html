@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>두껍아 새집다오</title>
 <meta name="description" content="두껍아 새집다오은 서울·수도권 청약 일정, 분양가, 자격 조건을 모아 보여주고 내 조건에 맞는 공고를 추천하는 청약 알리미입니다.">
 <meta property="og:title" content="두껍아 새집다오">
@@ -93,6 +93,7 @@ button,select{font:inherit;color:inherit}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
 .tabs a{padding:7px 16px;text-decoration:none;color:var(--sub);font:400 16px/1.4 var(--display);background:var(--card);border:1px solid var(--line);border-radius:999px}
 .tabs a[aria-current="page"]{color:var(--card);background:var(--accent);border-color:var(--accent)}
+@media (max-width:640px){.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));gap:2px;flex-wrap:nowrap;box-shadow:0 -2px 10px rgba(0,0,0,.06)}.tabs a{flex:1;text-align:center;padding:9px 2px;font-size:14px;border:0;background:none;white-space:nowrap}.tabs a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}}
 </style>
 <nav class="tabs" aria-label="화면">
   <a href="#gonggo" data-v="gonggo" aria-current="page">공고</a>
@@ -556,12 +557,12 @@ $('f-q').value=S.q||'';$('f-q').addEventListener('input',e=>{S.q=e.target.value.
 $('p-eg-use').addEventListener('click',()=>{const t=$('p-text');t.value=$('p-eg').textContent;S.prof.text=t.value;save();t.focus()});
 $('v-chucheon').addEventListener('change',e=>{const el=e.target,P=S.prof;if(el.dataset&&el.dataset.sp){if(el.checked)P.sp[el.dataset.sp]=1;else delete P.sp[el.dataset.sp]}else if(el.id==='p-text')P.text=el.value;else if(el.id==='p-budget')P.budget=el.value;else if(el.id&&el.id.indexOf('p-')===0)P[el.id.slice(2)]=el.value;save();renderRec()});
 $('p-budget').addEventListener('input',e=>{S.prof.budget=e.target.value;save();renderRec()});
-$('rec').addEventListener('click',e=>{const b=e.target.closest('button[data-see]');if(!b)return;const id=b.dataset.see;S.openIds[id]=1;S.region='metro';S.status='all';S.budget=0;save();render();location.hash='gonggo';route();const c=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(c)c.scrollIntoView({block:'start'})});
+$('rec').addEventListener('click',e=>{const b=e.target.closest('button[data-see]');if(!b)return;const id=b.dataset.see;S.openIds[id]=1;S.region='metro';S.status='all';S.budget=0;save();render();window._keep=1;setTimeout(()=>{window._keep=0},500);location.hash='gonggo';route();const c=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(c)c.scrollIntoView({block:'start'})});
 const VIEWS=['gonggo','iljeong','chucheon','gajeom','bangbeop'];
 function route(){let v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='gonggo';
  VIEWS.forEach(k=>{$('v-'+k).hidden=k!==v});if(v==='chucheon')renderRec();if(v==='iljeong')renderCal();
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{route();if(window._keep)window._keep=0;else scrollTo(0,0)});
 if(['seoul','gi','metro'].indexOf(S.region)<0)S.region='seoul';if(GUS.indexOf(S.gu)<0)S.gu='';$('f-gu').innerHTML='<option value="">서울 전체</option>'+GUS.map(g=>'<option>'+g+'</option>').join('');
 setupCalc();fillProf();$('cal-mine').checked=!!S.calMine;route();render();
 setInterval(()=>{if(rows)render()},60000);
