@@ -71,7 +71,8 @@ html.big main>*:not(.tabs){zoom:1.18}
 .h-line{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 @keyframes puff{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-10px);opacity:0}}
 .puff{animation:puff 3.2s ease-out infinite}.puff.b{animation-delay:1.1s}.puff.c{animation-delay:2.1s}
-@media (max-width:420px){.hero h1{font-size:26px}}
+@media (max-width:640px){.hero{align-items:center}.hero>div{flex:1;min-width:0}.hero h1{font-size:25px;white-space:nowrap}.hero p.tag{font-size:14px}.hero p{font-size:13px;margin-top:2px}.hero svg{width:clamp(96px,30%,150px)}.hero .bigbtn{margin-top:4px!important;padding:5px 12px}.sum button{padding-top:6px!important;padding-bottom:6px!important}.sum b{font-size:21px}main:not([data-v=gonggo]) .sum{display:none}}
+@media (max-width:350px){.hero h1{font-size:22px}}
 </style>
 <header class="top">
   <div class="hero">
@@ -160,6 +161,8 @@ html.big main>*:not(.tabs){zoom:1.18}
 .filters select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 8px}
 @media (max-width:640px){.filters>label{flex:1 1 calc(50% - 8px);min-width:0}.filters>label select,.filters>label input{flex:1;min-width:0;width:100%}.filters>label[for=f-q]{flex-basis:100%}}
 .filters>label[hidden]{display:none}
+#f-more{display:none}
+@media (max-width:640px){#f-more{display:block}.filters>label[for=f-q],.filters>label[for=f-gu]{flex:1 1 calc(50% - 8px)}.filters:not(.wide)>label:not([for=f-q]):not([for=f-gu]){display:none}}
 @media (max-width:480px){.card .acts{gap:4px}.card .acts button{padding-left:9px;padding-right:9px;white-space:nowrap}#f-status{gap:4px}#f-status button{padding-left:9px;padding-right:9px}}
 .list{display:flex;flex-direction:column;gap:12px}
 .note{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:14px 16px;color:var(--sub);font-size:14px}
@@ -268,6 +271,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
     <label for="f-gu" id="f-gu-wrap">구
       <select id="f-gu"><option value="">서울 전체</option></select>
     </label>
+    <button type="button" class="fav" id="f-more" aria-expanded="false">유형·예산·면적·순서</button>
     <label for="f-kind">유형
       <select id="f-kind">
         <option value="">전체</option>
@@ -606,6 +610,8 @@ function lateToday(x){if(!x.site||x.site==='applyhome')return nowHM()>='17:30';r
 function opensAt(x,t){const o=!x.site||x.site==='applyhome'?'09:00':(isHM(x.openTime)&&t===x.start?x.openTime:'');return o&&nowHM()<o?o:''}
 function closesAt(x){return !x.site||x.site==='applyhome'?'17:30':(isHM(x.closeTime)?x.closeTime:'')}
 function canToday(x,t){return !offDay(t)&&!lateToday(x)}
+// 마지막 날 접수 시각이 지나 더는 넣을 수 없는 공고
+function doneFor(x,t){const s=stateOf(x,t);return (s==='last'||s==='open')&&!canToday(x,t)&&!nextOpen(t,x.end)}
 function nextOpen(t,end){for(let d=addDay(t,1);d<=end;d=addDay(d,1))if(!offDay(d))return d;return ''}
 function stateOf(x,t){if(!isDate(x.start)||!isDate(x.end))return null;if(x.end<t)return 'ended';if(x.startUnknown)return 'soon';if(x.start<=t)return x.end===t?'last':'open';return 'soon'}
 const GUS=['강남구','강동구','강북구','강서구','관악구','광진구','구로구','금천구','노원구','도봉구','동대문구','동작구','마포구','서대문구','서초구','성동구','성북구','송파구','양천구','영등포구','용산구','은평구','종로구','중구','중랑구'];
@@ -667,18 +673,18 @@ function isNew(x,t){const d=(S.known||{})[x.id];return !!d&&isDate(d)&&diff(t,d)
 function render(){const t=today();markNew();renderShared(t);renderGuide();renderMine();
  document.querySelectorAll('#f-region button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.region));
  document.querySelectorAll('#f-status button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.status));
- $('f-budget').value=String(S.budget||0);$('f-kind').value=S.kind||'';$('f-gu').value=S.gu||'';$('f-gu-wrap').hidden=S.region!=='seoul';$('f-size').value=S.size||'';$('f-sort').value=S.sort||'';$('f-reset').hidden=!(S.budget||S.size||S.kind||S.q||S.gu||S.sort);
+ $('f-budget').value=String(S.budget||0);$('f-kind').value=S.kind||'';$('f-gu').value=S.gu||'';$('f-gu-wrap').hidden=S.region!=='seoul';$('f-size').value=S.size||'';$('f-sort').value=S.sort||'';const nf=[S.kind,S.budget,S.size,S.sort].filter(Boolean).length,wd=!!S.wide,fm=$('f-more');fm.textContent=wd?'조건 접기':nf?'조건 '+nf+'개 적용 중':'유형·예산·면적·순서';fm.setAttribute('aria-expanded',wd);fm.setAttribute('aria-pressed',!wd&&nf>0);fm.parentElement.classList.toggle('wide',wd);$('f-reset').hidden=!(S.budget||S.size||S.kind||S.q||S.gu||S.sort);
  const L=$('list');
  if(rows===null){L.innerHTML='<div class="note">'+(loadFailed?'공고 목록이 비어 있습니다. 위의 <b>다시 불러오기</b>를 누르거나 <a href="https://www.applyhome.co.kr" target="_blank" rel="noopener">청약홈</a>에서 직접 확인하세요.':'공고를 불러오는 중입니다.')+'</div>';return}
  const live=rows.map(x=>Object.assign({},x,{_s:stateOf(x,t)})).filter(x=>x._s&&x._s!=='ended');
  const metro=live.filter(x=>inRegion(x,'metro'));
- $('s-open').textContent=metro.filter(x=>x._s!=='soon').length;
+ $('s-open').textContent=metro.filter(x=>x._s!=='soon'&&!doneFor(x,t)).length;
  $('s-soon').textContent=metro.filter(x=>x._s==='soon').length;
  $('s-songpa').textContent=live.filter(x=>inRegion(x,'seoul',S.gu)).length;$('s-gu-label').textContent=(S.gu||'서울')+' 공고';
  $('s-fav').textContent=live.filter(x=>S.fav[x.id]).length;
  renderCmp(live,t);
  const seen=Array.isArray(S.seen)?S.seen:[],rec=S.status==='recent';let v=rec?live.filter(x=>seen.indexOf(x.id)>=0):live.filter(x=>inRegion(x,S.region,S.gu));
- if(S.status==='open')v=v.filter(x=>x._s!=='soon');
+ if(S.status==='open')v=v.filter(x=>x._s!=='soon'&&!doneFor(x,t));
  if(S.status==='soon')v=v.filter(x=>x._s==='soon');
  if(S.status==='fav')v=v.filter(x=>S.fav[x.id]);
  if(S.budget>0||S.size)v=v.filter(x=>{const q=hitTypes(x,S.size,S.budget);x._hit=q;return !q||q.length});
@@ -688,7 +694,7 @@ function render(){const t=today();markNew();renderShared(t);renderGuide();render
  if(hp)v.forEach(x=>{const j=judge(x,S.prof,g);x._fit=j?j.s:0});
  $('fit-note').innerHTML=rec&&!S.sort?'자세히 펼쳐 본 공고를 지역과 상관없이 최근 순서로 보여 드립니다. 접수가 끝난 공고는 빠집니다.':S.sort==='end'?'마감이 빠른 공고부터 보여 드립니다.':S.sort==='price'?'분양가가 낮은 공고부터 보여 드립니다. 임대처럼 분양가가 없는 공고는 뒤에 나옵니다.':hp?'저장해 둔 내 조건에 잘 맞는 공고부터 보여 드립니다. 로그인 없이 이 기기에 저장되어 다음에 열어도 그대로입니다. <a href="#chucheon">조건 고치기</a>':'내 조건을 한 번 저장해 두면 로그인 없이도 열 때마다 나에게 맞는 공고가 먼저 나옵니다. <a href="#chucheon">내 조건 입력하기</a>';
  const P=x=>{const q=(x._hit||[]).map(k=>k.p).filter(Boolean);return q.length?Math.min(...q):Number(x.priceMin)||1e9};
- v.sort((a,b)=>(rec&&!S.sort?seen.indexOf(a.id)-seen.indexOf(b.id):S.sort==='end'?a.end.localeCompare(b.end):S.sort==='price'?P(a)-P(b):hp?b._fit-a._fit:0)||rank[a._s]-rank[b._s]||(a._s==='soon'?(a.startUnknown?a.end:a.start).localeCompare(b.startUnknown?b.end:b.start):a.end.localeCompare(b.end))||String(a.name).localeCompare(String(b.name)));
+ v.sort((a,b)=>(doneFor(a,t)-doneFor(b,t))||(rec&&!S.sort?seen.indexOf(a.id)-seen.indexOf(b.id):S.sort==='end'?a.end.localeCompare(b.end):S.sort==='price'?P(a)-P(b):hp?b._fit-a._fit:0)||rank[a._s]-rank[b._s]||(a._s==='soon'?(a.startUnknown?a.end:a.start).localeCompare(b.startUnknown?b.end:b.start):a.end.localeCompare(b.end))||String(a.name).localeCompare(String(b.name)));
  const nw=metro.filter(x=>isNew(x,t)).length;if(nw)$('fit-note').innerHTML='<b>새로 올라온 공고가 '+nw+'건 있습니다.</b> '+$('fit-note').innerHTML;
  const unk=S.budget||S.size?v.filter(x=>!x._hit&&!(S.size?/전용 \d+/.test(x.priceNote||''):Number(x.priceMin)>0)).length:0;if(unk)$('fit-note').innerHTML+=' '+(S.size?'면적':'금액')+'을 확인하지 못한 공고 '+unk+'건도 함께 보여 드립니다.';
  document.querySelectorAll('.sum button').forEach(b=>{const k=b.dataset.sum;b.setAttribute('aria-pressed',k==='seoul'?(S.region==='seoul'&&S.status==='all'):(S.region==='metro'&&S.status===k))});
@@ -892,7 +898,7 @@ function judge(x,P,g){let s=50;const ok=[],no=[];
 function fillProf(){const P=S.prof;$('p-text').value=P.text||'';$('p-budget').value=P.budget||'';['want','home','seoul','acct','scope'].forEach(k=>{$('p-'+k).value=P[k]||(k==='want'?'any':k==='scope'?'metro':'')});Object.keys(SPN).forEach(k=>{$('p-sp-'+k).checked=!!P.sp[k]})}
 function renderRec(){const R=$('rec');if(rows===null){R.innerHTML='<div class="note">'+(loadFailed?'공고를 불러오지 못했습니다.':'공고를 불러오는 중입니다.')+'</div>';return}
  const t=today(),P=S.prof,g=gajeom();
- const res=rows.map(x=>Object.assign({},x,{_s:stateOf(x,t)})).filter(x=>x._s&&x._s!=='ended'&&inRegion(x,'metro')).map(x=>({x:x,j:judge(x,P,g)})).filter(r=>r.j).sort((a,b)=>b.j.s-a.j.s||a.x.start.localeCompare(b.x.start));
+ const res=rows.map(x=>Object.assign({},x,{_s:stateOf(x,t)})).filter(x=>x._s&&x._s!=='ended'&&!doneFor(x,t)&&inRegion(x,'metro')).map(x=>({x:x,j:judge(x,P,g)})).filter(r=>r.j).sort((a,b)=>b.j.s-a.j.s||a.x.start.localeCompare(b.x.start));
  const any=P.budget||P.home||P.seoul||P.acct||P.want!=='any'||Object.keys(P.sp).some(k=>P.sp[k]);
  $('rec-note').textContent=(any?'입력한 조건에 잘 맞는 순서입니다.':'조건을 넣으면 순서가 바뀝니다.')+(g==null?' 가점 계산기를 채우면 가점도 반영합니다.':' 가점 '+g+'점을 반영했습니다.');
  if(!any){R.innerHTML='<div class="note">위에서 조건을 하나 이상 넣으면 맞는 공고를 이유와 함께 순서대로 보여 드립니다.</div>';return}
@@ -932,6 +938,7 @@ $('big').addEventListener('click',()=>{S.big=S.big?0:1;save();setBig()});
 // 목록을 다시 그려도 키보드·화면낭독기의 위치를 잃지 않게 합니다.
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#list button,#mine-list button,#shared-body button,#cmp-out button');if(!b)return;const k=Object.keys(b.dataset)[0],v=b.dataset[k],box=b.closest('#list')?'list':b.closest('#shared-body')?'shared-body':'mine-list';setTimeout(()=>{if(document.activeElement&&document.activeElement!==document.body)return;const n=Array.prototype.find.call($(box).querySelectorAll('button'),q=>q.dataset[k]===v);if(n)n.focus({preventScroll:true})},0)},true);
 $('shared-close').addEventListener('click',()=>{location.hash='gonggo'});
+$('f-more').addEventListener('click',()=>{S.wide=S.wide?0:1;save();render()});
 $('f-reset').addEventListener('click',()=>{S.budget=0;S.size='';S.kind='';S.q='';S.gu='';S.sort='';$('f-q').value='';save();render();$('f-region').querySelector('button').focus()});
 if('IntersectionObserver' in window)new IntersectionObserver(r=>{$('cmp-go').style.visibility=r[0].isIntersecting?'hidden':''}).observe($('cmp'));
 $('cmp-clear').addEventListener('click',()=>{S.cmp=[];save();render()});
@@ -944,7 +951,7 @@ $('p-budget').addEventListener('input',e=>{S.prof.budget=e.target.value;save();r
 $('rec').addEventListener('click',e=>{const b=e.target.closest('button[data-see]');if(!b)return;const id=b.dataset.see;S.openIds[id]=1;sawIt(id);S.region='metro';S.status='all';S.budget=0;S.kind='';S.size='';S.q='';$('f-q').value='';save();render();window._keep=1;setTimeout(()=>{window._keep=0},500);location.hash='gonggo';route();const c=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(c)c.scrollIntoView({block:'start'})});
 const VIEWS=['gonggo','iljeong','chucheon','gajeom','bangbeop'];
 function route(){let v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='gonggo';
- VIEWS.forEach(k=>{$('v-'+k).hidden=k!==v});if(v==='chucheon')renderRec();if(v==='iljeong')renderCal();if(v==='gajeom'){showGv();loadPast()}
+ VIEWS.forEach(k=>{$('v-'+k).hidden=k!==v});document.querySelector('main').dataset.v=v;if(v==='chucheon')renderRec();if(v==='iljeong')renderCal();if(v==='gajeom'){showGv();loadPast()}
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 addEventListener('hashchange',e=>{route();if(/#g-/.test(location.hash)||/#g-/.test(e.oldURL||''))render();if(window._keep)window._keep=0;else scrollTo(0,navY())});
 // 뒤로 가기로 돌아오면 보던 자리로, 새로 누른 탭은 맨 위로
