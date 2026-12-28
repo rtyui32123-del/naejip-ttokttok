@@ -257,6 +257,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
         <option value="sale">일반 분양</option>
         <option value="free">무순위·취소분</option>
         <option value="rent">임대·전세</option>
+        <option value="etc">오피스텔 등</option>
       </select>
     </label>
     <label for="f-budget">예산
@@ -496,6 +497,8 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
       <div><dt>특별공급</dt><dd>신혼부부, 생애최초, 다자녀, 신생아, 노부모부양, 기관추천처럼 조건이 맞는 가구에 따로 배정되는 물량입니다. 일반공급보다 하루 먼저 접수합니다.</dd></div>
       <div><dt>1순위와 2순위</dt><dd>통장 가입 기간과 예치금을 채우면 1순위입니다. 규제지역은 세대주 요건과 과거 5년 내 당첨 이력도 봅니다.</dd></div>
       <div><dt>가점제와 추첨제</dt><dd>가점제는 점수가 높은 순서로, 추첨제는 무작위로 뽑습니다. 면적이 작을수록 추첨 비율이 높은 편입니다.</dd></div>
+      <div><dt>임의공급</dt><dd>무순위까지 거친 뒤에도 남은 집을 사업자가 정한 조건으로 파는 물량입니다. 통장 없이 신청하는 경우가 많지만, 미분양이 남은 까닭과 자금 일정을 먼저 살펴보세요.</dd></div>
+      <div><dt>오피스텔·도시형</dt><dd>아파트와 청약 방식이 다릅니다. 통장 대신 청약신청금을 내고 추첨으로 뽑는 경우가 많고, 취득세와 대출 조건도 아파트와 다를 수 있습니다.</dd></div>
       <div><dt>무순위·취소분</dt><dd>계약 취소나 미계약으로 다시 나온 물량입니다. 통장 없이 넣을 수 있는 경우가 많지만 물량이 적고 잔금 기한이 짧습니다.</dd></div>
       <div><dt>장기전세·미리내집</dt><dd>SH가 공급하는 전세형 공공임대입니다. 청약홈이 아니라 SH 인터넷청약시스템에서 신청하고 소득·자산 기준이 있습니다.</dd></div>
     </dl>
@@ -553,7 +556,9 @@ function renderCal(){const C=$('cal');if(rows===null){C.innerHTML='<div class="n
  days.forEach(d=>{const g=[];by[d].forEach(e=>{const lab=String(e.s.label||''),mine=myRows(e.x).some(m=>m.date===e.s.date&&m.label!=='접수일')&&(lab.indexOf('특별공급')>=0?hasSp():lab.indexOf(localHere(e.x)?'해당지역':'기타지역')>=0),en=isDate(e.s.end)?e.s.end:'',o=g.find(q=>q.x.id===e.x.id&&q.end===en);if(o){o.labs.push(lab);o.mine=o.mine||mine}else g.push({x:e.x,labs:[lab],end:en,mine:mine})});by[d]=g});
  const short=a=>{const r=a.filter(l=>/^일반공급 1순위 /.test(l)).map(l=>l.replace('일반공급 1순위 ','')),o=a.filter(l=>!/^일반공급 1순위 /.test(l));if(r.length)o.push('일반공급 1순위 '+r.join('·'));return o.join(', ')};
  C.innerHTML=days.map(d=>{const n=diff(d,t);return '<div class="day'+(n===0?' today':'')+'"><div class="dhead"><b class="num">'+esc(fmtD(d))+'</b><span>'+(n===0?'오늘':n===1?'내일':'D-'+n)+'</span></div><ul>'+by[d].map(e=>'<li'+(e.mine?' class="mine2"':'')+'><span class="nm">'+esc(e.x.name)+((S.fav[e.x.id]||alerts[e.x.id])?' <span class="pill soon">관심</span>':'')+'</span><span class="lb">'+esc(short(e.labs))+(e.end?' (~'+esc(fmtD(e.end))+')':'')+(e.mine?' · <b>내 접수일</b>':'')+'</span></li>').join('')+'</ul></div>'}).join('')}
-function kindOf(x){const k=String(x.kind||''),g=(Array.isArray(x.tags)?x.tags.join(' '):'');if(k.indexOf('임대')>=0)return 'rent';if((k+g).indexOf('무순위')>=0||g.indexOf('취소분')>=0||g.indexOf('재공급')>=0)return 'free';return 'sale'}
+const STEPS_NOACCT=['공고문에서 자격과 금액, 청약신청금이 있는지 확인합니다.','청약홈에 인증서로 로그인합니다.','청약신청 메뉴에서 아파트가 아니라 이 공고의 종류(오피스텔·도시형, 무순위, 임의공급 등)를 고릅니다.','주택형을 고르고 정보를 확인한 뒤 제출합니다.','청약신청 내역에서 접수 여부를 확인합니다.'];
+function noAcct(x){return (!x.site||x.site==='applyhome')&&(kindOf(x)==='etc'||/무순위|민간임대/.test(String(x.kind||'')))}
+function kindOf(x){const k=String(x.kind||''),g=(Array.isArray(x.tags)?x.tags.join(' '):'');if(k.indexOf('임대')>=0)return 'rent';if(/오피스텔|도시형|숙박/.test(k))return 'etc';if((k+g).indexOf('무순위')>=0||g.indexOf('취소분')>=0||g.indexOf('재공급')>=0)return 'free';return 'sale'}
 // 평일에 걸리는 공휴일(2027년 월력요항 기준). 해가 바뀌거나 임시공휴일이 생기면 더합니다.
 const HOLI=['2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-03','2027-05-05','2027-05-13','2027-07-19','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27'];
 const nowHM=()=>new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'});
@@ -600,7 +605,7 @@ function card(x,t,fit){const st=stateOf(x,t),site=SITES[x.site]||SITES.applyhome
  (sc.length?'<div><h4>일정</h4><ul class="sched">'+sc.map(s=>{const d=s&&s.date,e=s&&s.end,c=isDate(d)?((isDate(e)?e:d)<t?'past':(d<=t?'now':'')):'';return '<li class="'+c+'"><time class="num">'+esc(fmtD(d))+(isDate(e)?' ~ '+esc(fmtD(e)):'')+'</time><span>'+esc(s&&s.label)+'</span></li>'}).join('')+'</ul></div>':'')+
  (Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4><ul class="c">'+x.conditions.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>':'')+
  planHTML(x)+
- '<div><h4>'+esc(site.name)+' 신청 순서</h4><ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+site.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div>'+
+ '<div><h4>'+esc(site.name)+' 신청 순서</h4><ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+(noAcct(x)?STEPS_NOACCT:site.steps).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div>'+
  '<div><h4>내 준비 상태</h4><div class="todo">'+TODO.map((l,i)=>'<label for="td-'+esc(x.id)+'-'+i+'"><input type="checkbox" id="td-'+esc(x.id)+'-'+i+'" data-todo="'+esc(x.id)+'" data-i="'+i+'"'+(td[i]?' checked':'')+'><span>'+esc(l)+'</span></label>').join('')+'</div></div>'+
  '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(site.name)+'에서 신청하기</a><small>'+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
  (x.source?'<p class="sub" style="margin:0;font-size:12px">출처: '+esc(x.source)+'</p>':'')+
@@ -699,7 +704,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('change',e=>{const el=e.target;
  if(el.dataset&&el.dataset.plan){const id=el.dataset.plan,x=(rows||[]).find(r=>r.id===id),bx=el.closest('.plan');S.pay=S.pay&&typeof S.pay==='object'?S.pay:{};S.pay[id]=Object.assign({},S.pay[id],{[el.dataset.k]:el.value});save();if(x&&bx){const i=el.id;bx.outerHTML=planHTML(x);const n=$(i);if(n)n.focus({preventScroll:true})}return}
  if(el.id==='f-budget'){S.budget=+el.value;save();render()}
- else if(el.id==='f-kind'){S.kind=['sale','free','rent'].indexOf(el.value)>=0?el.value:'';save();render()}
+ else if(el.id==='f-kind'){S.kind=['sale','free','rent','etc'].indexOf(el.value)>=0?el.value:'';save();render()}
  else if(el.id==='f-size'){S.size=SZ[el.value]?el.value:'';save();render()}
  else if(el.id==='f-sort'){S.sort=['end','price'].indexOf(el.value)>=0?el.value:'';save();render()}
  else if(el.id==='f-gu'){S.gu=GUS.indexOf(el.value)>=0?el.value:'';save();render()}
@@ -787,9 +792,10 @@ const ENUM={want:['any','buy','rent'],home:['','yes','no'],seoul:['','2+','1-2',
 function gajeom(){const v=[S.calc.home,S.calc.fam,S.calc.acc];return v.every(x=>x!==''&&x!=null)?(+v[0])+(+v[1])+accSum():null}
 function judge(x,P,g){let s=50;const ok=[],no=[];
  const kind=String(x.kind||''),tags=Array.isArray(x.tags)?x.tags.join(' '):'',cond=Array.isArray(x.conditions)?x.conditions.join(' '):'';
- const rent=kind.indexOf('임대')>=0,pub=rent||kind.indexOf('공공')>=0,free=(kind+tags).indexOf('무순위')>=0,seoul=x.region==='서울';
+ const rent=kind.indexOf('임대')>=0,etc=kindOf(x)==='etc',pvt=kind.indexOf('민간임대')>=0,pub=(rent&&!pvt)||kind.indexOf('공공 분양')>=0,free=(kind+tags).indexOf('무순위')>=0||etc||pvt,seoul=x.region==='서울';
  if(P.scope==='seoul'&&!seoul)return null;
  if(P.want==='buy'&&rent){s-=40;no.push('분양이 아니라 임대·전세입니다.')}
+ if(etc){s-=8;no.push('아파트가 아니라 '+kind+'입니다.')}
  if(P.want==='rent'&&!rent){s-=40;no.push('임대·전세가 아니라 분양입니다.')}
  if(P.want!=='any'&&((P.want==='rent')===rent)){s+=10;ok.push(rent?'원하시는 임대·전세입니다.':'원하시는 분양 주택입니다.')}
  const B=parseFloat(P.budget)*10000,pm=Number(x.priceMin);
@@ -805,7 +811,7 @@ function judge(x,P,g){let s=50;const ok=[],no=[];
  const mine=Object.keys(SPN).filter(k=>P.sp[k]);
  if(Array.isArray(x.tags)&&x.tags.indexOf('신혼부부')>=0){if(P.sp.newlywed){s+=25;ok.push('신혼부부·예비부부를 위한 모집입니다.')}else{s-=40;no.push('신혼부부·예비부부 중심 모집이라 자격을 먼저 확인하세요.')}}
  else{const m=/특별\s*([\d,]+)/.exec(String(x.unitsNote||''));if(m&&mine.length){s+=10;ok.push('특별공급 '+m[1]+'세대가 있어 '+mine.map(k=>SPN[k]).join('·')+' 유형을 확인해 볼 만합니다.')}}
- if(P.home==='no'){if(pub){s-=60;no.push('무주택 세대만 신청할 수 있습니다.')}else if(free){s-=25;no.push('무순위는 무주택자만 받는 공고가 많습니다. 공고문에서 확인하세요.')}else{s-=10;no.push('주택이 있으면 가점제에서 불리해 추첨제 물량만 기대할 수 있습니다.')}}
+ if(P.home==='no'){if(pub){s-=60;no.push('무주택 세대만 신청할 수 있습니다.')}else if(etc){ok.push('오피스텔·도시형은 집이 있어도 신청할 수 있는 경우가 많습니다.')}else if(pvt){s-=25;no.push('민간임대는 무주택자만 받는 물량이 많습니다. 공고문에서 확인하세요.')}else if(free){s-=25;no.push('무순위는 무주택자만 받는 공고가 많습니다. 공고문에서 확인하세요.')}else{s-=10;no.push('주택이 있으면 가점제에서 불리해 추첨제 물량만 기대할 수 있습니다.')}}
  else if(P.home==='yes'&&pub){s+=5;ok.push('무주택 요건에 맞습니다.')}
  if(g!=null&&!rent&&!free){if(g>=60){s+=8;ok.push('가점 '+g+'점으로 가점제에서도 경쟁해 볼 수 있습니다.')}else if(g<40)no.push('가점 '+g+'점이라 추첨제 물량 중심으로 봐야 합니다.')}
  if(x._s==='last'){s+=3;ok.push('오늘이 접수 마감일입니다.')}else if(x._s==='open')s+=3;

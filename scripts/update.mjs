@@ -15,7 +15,8 @@ const KEY = process.env.DATA_GO_KR_KEY || '';
 
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
 const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
-const day = (s) => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : '');
+// 공고 종류에 따라 2026-12-28 또는 20261228 로 옵니다.
+const day = (s) => { const v = String(s ?? '').trim(); if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10); return /^\d{8}$/.test(v) ? `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6)}` : ''; };
 const pick = (o, ...names) => { for (const n of names) if (o[n] != null && o[n] !== '') return o[n]; return ''; };
 const norm = (s) => String(s || '').replace(/[\s()·,.\-]/g, '').replace(/주택|아파트/g, '').toLowerCase();
 const shift = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
@@ -106,13 +107,48 @@ export function mapApt(d, mdl, kindHint) {
   return o;
 }
 
+const won = (m) => { const e = Math.floor(m / 10000), r = m % 10000; return `${e ? `${e}억` : ''}${r ? `${e ? ' ' : ''}${r.toLocaleString('ko-KR')}만` : ''} 원`; };
+
+// 오피스텔·도시형생활주택·생활숙박시설·민간임대, 공공지원 민간임대. 임대는 금액이 보증금이라 분양가 칸에 넣지 않습니다.
+export function mapOther(d, mdl) {
+  const area = pick(d, 'SUBSCRPT_AREA_CODE_NM'), no = pick(d, 'HOUSE_MANAGE_NO');
+  const kind = String(pick(d, 'HOUSE_DTL_SECD_NM', 'HOUSE_DETAIL_SECD_NM', 'HOUSE_SECD_NM')) || '오피스텔', rent = /임대/.test(kind);
+  const start = day(pick(d, 'SUBSCRPT_RCEPT_BGNDE')), end = day(pick(d, 'SUBSCRPT_RCEPT_ENDDE'));
+  const sched = [];
+  const add = (a, label, b) => { const x = day(a), y = day(b); if (x) sched.push(y && y !== x ? { date: x, end: y, label } : { date: x, label }); };
+  add(pick(d, 'RCRIT_PBLANC_DE'), '모집 공고'); add(start, '접수', end); add(pick(d, 'PRZWNER_PRESNATN_DE'), '당첨자 발표'); add(pick(d, 'CNTRCT_CNCLS_BGNDE'), '계약', pick(d, 'CNTRCT_CNCLS_ENDDE'));
+  sched.sort((a, b) => a.date.localeCompare(b.date));
+  const n = (v) => Number(String(v ?? '').replace(/,/g, '')) || 0;
+  const ar = mdl.map((m) => n(m.EXCLUSE_AR)).filter((v) => v > 0), pr = mdl.map((m) => n(m.SUPLY_AMOUNT)).filter((v) => v > 0), req = mdl.map((m) => n(m.SUBSCRPT_REQST_AMOUNT)).filter((v) => v > 0);
+  const lo = Math.floor(Math.min(...ar)), hi = Math.floor(Math.max(...ar)), size = ar.length ? `전용 ${lo}${hi !== lo ? `~${hi}` : ''}㎡` : '';
+  const mv = String(pick(d, 'MVN_PREARNGE_YM')), conditions = [];
+  if (mv.length >= 6) conditions.push(`입주 예정 ${mv.slice(0, 4)}년 ${Number(mv.slice(4, 6))}월`);
+  if (req.length) conditions.push(`청약신청금 ${won(Math.min(...req))}${Math.min(...req) !== Math.max(...req) ? `~${won(Math.max(...req))}` : ''} 필요`);
+  conditions.push(rent ? '임대 공고의 공급금액은 보통 보증금입니다. 월세, 거주 기간, 무주택·나이 요건은 공고문에서 확인' : '청약통장 없이 신청하며, 거주지 우선 여부와 중복 신청 제한은 공고문에서 확인');
+  const o = { id: `${rent ? 'pr' : 'of'}-${no}`, name: String(pick(d, 'HOUSE_NM')), region: area, district: district(area, pick(d, 'HSSPLY_ADRES')), dong: dong(pick(d, 'HSSPLY_ADRES')), builder: String(pick(d, 'BSNS_MBY_NM')), phone: String(pick(d, 'MDHS_TELNO')), kind, tags: [], site: 'applyhome', start, end, winner: day(pick(d, 'PRZWNER_PRESNATN_DE')), announce: day(pick(d, 'RCRIT_PBLANC_DE')), schedule: sched, conditions, source: '한국부동산원 청약홈 공공데이터' };
+  if (rent) { o.priceLabel = '공급금액'; o.priceNote = [pr.length ? `${won(Math.min(...pr))}${Math.min(...pr) !== Math.max(...pr) ? ` ~ ${won(Math.max(...pr))}` : ''}` : '', size].filter(Boolean).join(' · '); } else {
+    if (pr.length) { o.priceMin = Math.min(...pr); o.priceMax = Math.max(...pr); }
+    if (size) o.priceNote = `${size}${pr.length ? ' · 주택형별 최고가 기준' : ''}`;
+    const types = [];
+    for (const m of mdl) { const p = n(m.SUPLY_AMOUNT), a = n(m.EXCLUSE_AR); if (!p || !a) continue; const name = `전용 ${Math.floor(a)}㎡${String(m.TP || '').trim().replace(/^[\d.\s]+/, '').replace(/^-$/, '')}`; if (!types.some((q) => q.name === name && q.price === p)) types.push({ name, price: p }); }
+    if (types.length > 1) o.types = types.sort((a, b) => a.price - b.price);
+  }
+  const total = n(pick(d, 'TOT_SUPLY_HSHLDCO')) || mdl.reduce((s, m) => s + n(m.SUPLY_HSHLDCO), 0);
+  if (total) o.units = total;
+  const url = String(pick(d, 'PBLANC_URL', 'HMPG_ADRES')); if (/^https:\/\//.test(url)) o.url = url;
+  return o;
+}
+
+// 이름이 같아도 아파트·무순위·오피스텔·민간임대는 서로 다른 공고입니다.
+const group = (x) => { const k = String(x.kind || ''); return /무순위/.test(k) ? 'rm' : /오피스텔|도시형|숙박/.test(k) ? 'of' : /민간임대/.test(k) ? 'pr' : 'apt'; };
+
 export function merge(oldList, fresh, t) {
   const alive = (x) => isDate(x.start) && isDate(x.end) && x.end >= t;
-  const byName = new Map(oldList.map((x) => [norm(x.name), x]));
+  const byName = new Map(oldList.map((x) => [`${group(x)}|${norm(x.name)}`, x]));
   const out = [];
   const used = new Set();
   for (const n of fresh.filter(alive)) {
-    const o = byName.get(norm(n.name));
+    const o = byName.get(`${group(n)}|${norm(n.name)}`);
     if (o && !o.manual) {
       used.add(o.id);
       // 일정·금액은 공식 데이터로 덮고, 사람이 적어 둔 조건과 꼬리표는 살립니다.
@@ -203,6 +239,17 @@ async function main() {
         fresh.push(mapApt(d, mdl, '무순위'));
       }
     } catch (e) { console.log('무순위 공고는 건너뜁니다:', e.message); }
+    for (const [dt, md, label] of [['getUrbtyOfctlLttotPblancDetail', 'getUrbtyOfctlLttotPblancMdl', '오피스텔 등'], ['getPblPvtRentLttotPblancDetail', 'getPblPvtRentLttotPblancMdl', '공공지원 민간임대'], ['getOPTLttotPblancDetail', 'getOPTLttotPblancMdl', '임의공급']]) {
+      try {
+        // 뒤의 두 가지는 날짜가 숫자 8자리라 서버 쪽 기간 조건이 듣지 않아, 받은 뒤 접수 마감일로 거릅니다.
+        const list = (await call(dt, { 'RCRIT_PBLANC_DE::GTE': shift(t, -60) })).filter((d) => AREAS.includes(d.SUBSCRPT_AREA_CODE_NM) && day(pick(d, 'SUBSCRPT_RCEPT_ENDDE')) >= t);
+        for (const d of list) {
+          const mdl = await call(md, { 'HOUSE_MANAGE_NO::EQ': d.HOUSE_MANAGE_NO }).catch(() => []);
+          if (label === '임의공급') { const o = mapApt(d, mdl, '무순위'); o.tags = ['임의공급', ...o.tags]; o.conditions = [...o.conditions.filter((c) => /입주/.test(c)), '청약통장 없이 신청하는 경우가 많고, 자격과 계약금은 공고문에서 확인']; fresh.push(o); } else fresh.push(mapOther(d, mdl));
+        }
+        console.log(`${label} ${list.length}건`);
+      } catch (e) { console.log(`${label} 공고는 건너뜁니다:`, e.message); }
+    }
     console.log(`공식 데이터에서 접수 전·중 공고 ${fresh.length}건`);
   }
   const listings = merge(old, fresh, t);
