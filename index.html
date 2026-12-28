@@ -437,7 +437,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
     <div class="calc"><label for="past-area">지역<select id="past-area"><option value="서울">서울</option><option value="경기">경기</option><option value="인천">인천</option></select></label></div>
     <div id="past-out" class="inc"></div>
     <button type="button" class="fav" id="past-more" style="align-self:flex-start" hidden>더 보기</button>
-    <p class="sub">한국부동산원 청약홈 공공데이터의 1순위 해당지역 결과입니다. 최저 가점은 그 주택형에서 가점으로 당첨된 가장 낮은 점수이고, 다음 청약의 당첨을 뜻하지 않습니다.</p>
+    <p class="sub">한국부동산원 청약홈 공공데이터의 1순위 해당지역 결과입니다. 공급보다 신청이 적었던 주택형은 신청 수를 적었고, 추첨으로만 뽑거나 미달이면 가점이 없습니다. 최저 가점은 그 주택형에서 가점으로 당첨된 가장 낮은 점수이고, 다음 청약의 당첨을 뜻하지 않습니다.</p>
   </div>
   <div class="panel" style="margin-top:16px">
     <h2>소득 기준에 맞을까</h2>
@@ -732,7 +732,7 @@ function incCalc(user){const I={},O=$('inc-out');I.size=+$('inc-size').value||0;
 let past=null,pastN=5,pastAt=0;
 async function loadPast(){if(pastAt&&Date.now()-pastAt<600000)return;pastAt=Date.now();try{const r=await fetch('data/results.json');if(!r.ok)return;const j=await r.json();past=Array.isArray(j.results)?j.results.filter(x=>x&&x.name&&Array.isArray(x.types)):null;renderPast()}catch(e){}}
 function renderPast(){const B=$('past');B.hidden=!(past&&past.length);if(B.hidden)return;const A=$('past-area').value,L=past.filter(x=>x.region===A),done=[S.calc.home,S.calc.fam,S.calc.acc].every(v=>v!==''&&v!=null),me=done?+S.calc.home+ +S.calc.fam+accSum():null,n1=v=>Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
- $('past-out').innerHTML=(me==null?'<p>위에서 세 항목을 채우면 내 점수와 비교해 드려요.</p>':'')+(L.length?L.slice(0,pastN).map(x=>'<div><h3>'+esc(x.name)+'</h3><p>'+esc([x.region,x.district].filter(Boolean).join(' '))+(isDate(x.winner)?' · '+esc(fmtD(x.winner))+' 발표':'')+'</p>'+x.types.map(t=>'<p><b>'+esc(t.name)+'</b> '+esc([t.rate!=null?'경쟁률 '+n1(t.rate)+' 대 1':(t.units>t.req?'신청이 공급보다 적음':''),t.low?'최저 가점 '+n1(t.low)+'점':(isDate(x.winner)&&x.winner>=today()?'가점은 발표 뒤 표시':'')].filter(Boolean).join(' · '))+(me!=null&&t.low?' <span class="pill '+(me>=t.low?'open':'')+'">'+(me>t.low?'내 점수가 '+n1(me-t.low)+'점 높음':me===t.low?'내 점수와 같음':'내 점수가 '+n1(t.low-me)+'점 낮음')+'</span>':'')+'</p>').join('')+'</div>').join(''):'<p>이 지역의 최근 결과가 없습니다.</p>');
+ $('past-out').innerHTML=(me==null?'<p>위에서 세 항목을 채우면 내 점수와 비교해 드려요.</p>':'')+(L.length?L.slice(0,pastN).map(x=>'<div><h3>'+esc(x.name)+'</h3><p>'+esc([x.region,x.district].filter(Boolean).join(' '))+(isDate(x.winner)?' · '+esc(fmtD(x.winner))+' 발표':'')+'</p>'+x.types.map(t=>'<p><b>'+esc(t.name)+'</b> '+esc([t.rate!=null?'경쟁률 '+n1(t.rate)+' 대 1':(t.req!=null?'신청 '+n1(t.req)+'건'+(t.units?' / 공급 '+n1(t.units)+'세대':''):''),t.low?'최저 가점 '+n1(t.low)+'점':(isDate(x.winner)&&x.winner>=today()?'가점은 발표 뒤 표시':'가점 자료 없음')].filter(Boolean).join(' · '))+(me!=null&&t.low?' <span class="pill '+(me>=t.low?'open':'')+'">'+(me>t.low?'내 점수가 '+n1(me-t.low)+'점 높음':me===t.low?'내 점수와 같음':'내 점수가 '+n1(t.low-me)+'점 낮음')+'</span>':'')+'</p>').join('')+'</div>').join(''):'<p>이 지역의 최근 결과가 없습니다.</p>');
  $('past-more').hidden=L.length<=pastN}
 $('past-area').addEventListener('change',()=>{pastN=5;renderPast()});$('past-more').addEventListener('click',()=>{pastN+=10;renderPast()});
 function setupInc(){const I=S.inc||{};$('inc-size').value=I.size?String(I.size):'';$('inc-dual').checked=!!I.dual;['pay','asset','land','car'].forEach(k=>$('inc-'+k).value=I[k]==null?'':I[k]);incCalc(false);
