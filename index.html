@@ -334,6 +334,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .calc input[type=date]{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px;color:var(--ink);font:inherit;width:100%;min-height:40px}
 .inc{display:flex;flex-direction:column;gap:10px}
 .inc>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#mv-code{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font:inherit;resize:vertical}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .inc>details{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .inc>details>summary{color:var(--ink);font-size:15px;line-height:1.7}
@@ -451,6 +452,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
     <h2>어떤 청약을 노려 볼까</h2>
     <p class="sub">여기와 <a href="#gajeom" data-togv="calc">내 가점</a>, <a href="#gajeom" data-togv="inc">소득 기준</a>에 넣은 값으로 청약 종류마다 가능성을 살펴봅니다.</p>
     <div id="dg-out" class="inc"></div>
+    <button type="button" class="fav" id="dg-share" style="align-self:flex-start" hidden>결과만 공유하기</button>
     <p class="sub">큰 요건만 살펴본 참고 결과입니다. 재당첨 제한, 세대원의 주택과 당첨 이력, 예치금은 보지 않으니 신청 전에 공고문과 청약홈의 청약자격 확인을 꼭 이용하세요.</p>
   </div>
   <div class="panel" style="margin-top:16px">
@@ -562,6 +564,16 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
   <div class="panel" style="margin-top:16px">
     <h2>신청 버튼은 직접 눌러야 합니다</h2>
     <p class="sub">청약 접수는 본인 인증서로 로그인해 본인이 제출해야 효력이 있어 이 앱이 대신 넣지 않습니다. 대신 공고마다 내 접수일, 준비 체크리스트, 신청 사이트 바로가기를 붙여 두었습니다.</p>
+  </div>
+  <div class="panel" id="mv" style="margin-top:16px">
+    <h2>다른 기기로 옮기기</h2>
+    <p class="sub">찜, 준비 상태, 내 조건과 가점은 이 기기에만 저장됩니다. 휴대폰을 바꾸거나 카카오톡 안에서 쓰던 내용을 브라우저로 옮길 때 쓰세요.</p>
+    <button type="button" class="btn2" id="mv-out" style="align-self:flex-start">옮길 코드 복사하기</button>
+    <p class="sub">코드에는 생년월일과 소득처럼 내가 넣은 값이 들어 있습니다. 나에게만 보내고 다른 사람에게는 주지 마세요.</p>
+    <label for="mv-code" class="sub">받은 코드를 붙여 넣기</label>
+    <textarea id="mv-code" rows="3" autocomplete="off" spellcheck="false"></textarea>
+    <button type="button" class="fav" id="mv-in" style="align-self:flex-start">이 기기로 가져오기</button>
+    <p class="sub" id="mv-msg" role="status"></p>
   </div>
 </section>
 
@@ -910,9 +922,19 @@ function diagRows(n){const t=today(),sp=/특별공급/.test(n),k=/무순위/.tes
  return {k:k,L:(rows||[]).filter(x=>{const s=stateOf(x,t);return s&&s!=='ended'&&!doneFor(x,t)&&kindOf(x)===k&&inRegion(x,(S.prof||{}).scope==='seoul'?'seoul':'metro')&&(k!=='sale'||(sp?/특별\s*[\d,]+/.test(String(x.unitsNote||'')):x.kind==='민영 분양'&&isReg(x)))}).map(x=>{const w=k!=='sale'?null:rowOf(x,sp?'특별공급':localHere(x)?'1순위 해당지역':'1순위 기타지역'),d=k!=='sale'?{a:myDate(x),b:myEnd(x)}:w?{a:w.date,b:endOf(w)}:null;return {x:x,d:d}}).filter(q=>q.d&&q.d.b>=t&&!(q.d.b===t&&!canToday(q.x,t))).sort((a,b)=>a.d.a.localeCompare(b.d.a))}}
 function diagLinks(r){if(r.s==='no')return '';const q=diagRows(r.n);return q.L.length?'<p>지금 공고 '+q.L.length+'건'+(q.L.length>3?' 중 접수일이 빠른 3건':'')+q.L.slice(0,3).map(({x,d})=>'<a href="#g-'+esc(x.id)+'">'+esc(x.name)+' · '+(d.a<=today()?esc(d.b===today()?'오늘':fmtD(d.b)+'까지'):esc(fmtD(d.a)))+'</a>').join('')+'</p>'+(q.L.length>3?'<button type="button" class="fav" data-dgk="'+q.k+'" aria-label="'+esc(r.n)+' 공고 목록 보기">목록에서 보기</button>':''):'<p>지금은 맞는 공고가 없습니다.</p>'}
 function renderDiag(){const T={ok:['open','노려 볼 만함'],chk:['soon','확인 필요'],need:['','정보 필요'],no:['last','어려움']},O=['ok','chk','need','no'],L=diagnose(),M={ok:'✓',chk:'!',need:'?',no:'✕'},W={ok:'맞음',chk:'확인',need:'입력 필요',no:'안 맞음'};
- if(!hasProf()&&myScore()==null&&!(S.inc&&S.inc.size)){$('dg-out').innerHTML='<p>위에서 주택 보유와 청약통장만 골라도 볼 수 있습니다.</p>';return}
+ if(!hasProf()&&myScore()==null&&!(S.inc&&S.inc.size)){$('dg-share').hidden=true;$('dg-out').innerHTML='<p>위에서 주택 보유와 청약통장만 골라도 볼 수 있습니다.</p>';return}
+ $('dg-share').hidden=!L.some(r=>r.s==='ok'||r.s==='chk');
  const op=[...document.querySelectorAll('#dg-out details[open]')].map(d=>d.dataset.n);
  $('dg-out').innerHTML=L.sort((a,b)=>O.indexOf(a.s)-O.indexOf(b.s)).map(r=>'<details data-n="'+esc(r.n)+'"'+(op.indexOf(r.n)>=0?' open':'')+'><summary><span class="pill '+T[r.s][0]+'">'+T[r.s][1]+'</span> '+esc(r.n)+'</summary>'+r.L.map(v=>'<p><b aria-hidden="true">'+M[v[0]]+'</b> <span class="vh">'+W[v[0]]+': </span>'+esc(v[1])+'</p>').join('')+diagLinks(r)+'</details>').join('')}
+// 옮기기 코드: DK1. + 저장값. 정해 둔 항목만 내보내고 가져옵니다.
+const MV={o:['fav','todo','calc','dates','fam','inc','prof','pay'],a:['cmp','seen'],s:['region','gu']};
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+function mvPack(){const o={};MV.o.forEach(k=>{if(isObj(S[k]))o[k]=S[k]});MV.a.forEach(k=>{if(Array.isArray(S[k]))o[k]=S[k]});MV.s.forEach(k=>{if(typeof S[k]==='string')o[k]=S[k]});const b=new TextEncoder().encode(JSON.stringify(o));let t='';b.forEach(c=>{t+=String.fromCharCode(c)});return 'DK1.'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function mvRead(c){c=String(c||'').replace(/\s/g,'');const m=/^DK1\.([A-Za-z0-9_-]{4,200000})$/.exec(c);if(!m)return null;try{const t=atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),r=JSON.parse(new TextDecoder().decode(Uint8Array.from(t,q=>q.charCodeAt(0)))),o={};if(!isObj(r))return null;
+ MV.o.forEach(k=>{if(isObj(r[k]))o[k]=r[k]});MV.a.forEach(k=>{if(Array.isArray(r[k]))o[k]=r[k].filter(v=>typeof v==='string').slice(0,12)});MV.s.forEach(k=>{if(typeof r[k]==='string')o[k]=r[k].slice(0,20)});
+ if(o.calc)Object.keys(o.calc).forEach(k=>{if(!/^\d{0,2}$/.test(String(o.calc[k])))delete o.calc[k]});if(o.calc)o.calc=Object.assign({},DEF.calc,o.calc);if(o.todo)Object.keys(o.todo).forEach(k=>{if(!isObj(o.todo[k]))delete o.todo[k]});
+ if(o.prof){if(!isObj(o.prof.sp))o.prof.sp={};Object.keys(ENUM).forEach(k=>{if(ENUM[k].indexOf(o.prof[k])<0)delete o.prof[k]});o.prof.text=typeof o.prof.text==='string'?o.prof.text.slice(0,1000):''}
+ return Object.keys(o).length?o:null}catch(e){return null}}
 const GV=['calc','past','inc'];
 function showGv(){const g=GV.indexOf(S.gv)>=0?S.gv:'calc';document.querySelectorAll('#gv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gv===g));$('gp-calc').hidden=g!=='calc';$('past').hidden=g!=='past';$('gp-inc').hidden=g!=='inc'}
 function renderPast(){if(!(past&&past.length)){$('past-out').innerHTML='<p>'+(past?'아직 받은 지난 결과가 없습니다.':'지난 결과를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.')+'</p>';$('past-more').hidden=true;return}const A=$('past-area').value,L=past.filter(x=>x.region===A),me=myScore(),n1=v=>Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
@@ -1014,6 +1036,13 @@ $('shared').addEventListener('click',e=>{if(e.target.id!=='cmp-take')return;S.cm
 $('cmp-clear').addEventListener('click',()=>{S.cmp=[];save();render()});
 $('cmp-go').addEventListener('click',()=>{$('cmp').scrollIntoView({block:'start'});$('cmp-h').focus({preventScroll:true})});
 $('cal').addEventListener('click',e=>{if(e.target.id!=='cal-more')return;const n=$('cal').querySelectorAll('.day').length;calAll=true;renderCal();const d=$('cal').querySelectorAll('.day')[n],a=d&&d.querySelector('a');if(a)a.focus({preventScroll:true})});
+let mvReady=null;
+$('mv-out').addEventListener('click',async()=>{const c=mvPack();try{await navigator.clipboard.writeText(c);$('mv-msg').textContent='코드를 복사했습니다. 내 카톡이나 메모에 붙여 넣어 옮기세요.'}catch(e){$('mv-code').value=c;$('mv-code').select();$('mv-msg').textContent='자동으로 복사하지 못했습니다. 위 칸의 코드를 길게 눌러 복사하세요.'}});
+$('mv-code').addEventListener('input',()=>{mvReady=null;$('mv-in').textContent='이 기기로 가져오기';$('mv-msg').textContent=''});
+$('mv-in').addEventListener('click',()=>{const o=mvReady||mvRead($('mv-code').value);if(!o){$('mv-msg').textContent='코드를 읽지 못했습니다. DK1.로 시작하는 코드를 빠짐없이 붙여 넣었는지 확인하세요.';return}
+ if(!mvReady){mvReady=o;$('mv-in').textContent='바꾸고 가져오기';$('mv-msg').textContent='찜 '+Object.keys(o.fav||{}).length+'건과 저장한 조건을 가져옵니다. 이 기기에 있던 내용은 바뀝니다. 한 번 더 누르면 가져옵니다.';return}
+ S=Object.assign({},S,o,{seenGuide:1});delete S.keep;save();location.hash='gonggo';location.reload()});
+$('dg-share').addEventListener('click',()=>{const L=diagnose(),g=s=>L.filter(r=>r.s===s).map(r=>r.n).join(', '),a=g('ok'),b=g('chk');sendShare('청약 진단 결과','[청약 진단]'+(a?'\n노려 볼 만함: '+a:'')+(b?'\n확인 필요: '+b:'')+'\n큰 요건만 살펴본 참고 결과입니다.',HOME+'#chucheon')});
 $('guide-close').addEventListener('click',()=>{S.seenGuide=1;save();render();renderInst()});
 $('f-q').value=S.q||'';$('f-q').addEventListener('input',e=>{S.q=e.target.value.trim();save();render()});
 $('p-eg-use').addEventListener('click',()=>{const t=$('p-text');t.value=$('p-eg').textContent;S.prof.text=t.value;save();t.focus()});
@@ -1035,8 +1064,8 @@ try{history.replaceState({n:0},'')}catch(e){}
 // 홈 화면에 추가 안내: 휴대폰 브라우저에서, 한 번이라도 써 본 사람에게만
 let instEv=null;
 function instHow(){const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),and=/Android/.test(u);if(!ios&&!and)return '';
- if(/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(u))return '지금은 다른 앱 안에서 열려 있어요. 메뉴에서 "다른 브라우저로 열기"를 누른 뒤 홈 화면에 추가할 수 있습니다. 여기서 찜한 공고와 조건은 옮겨지지 않으니 그 브라우저에서 다시 골라 주세요.';
- if(ios)return '화면의 공유 버튼을 누르고 "홈 화면에 추가"를 고르세요. 버튼이 안 보이면 메뉴(점 세 개) 안에 있습니다. 홈 화면 앱은 저장 공간이 따로라서 찜과 조건을 한 번 더 골라야 할 수 있습니다.';
+ if(/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(u))return '지금은 다른 앱 안에서 열려 있어요. 메뉴에서 "다른 브라우저로 열기"를 누른 뒤 홈 화면에 추가할 수 있습니다. 여기서 찜한 공고와 조건은 저절로 옮겨지지 않습니다. 신청 방법 탭의 “다른 기기로 옮기기”로 가져갈 수 있습니다.';
+ if(ios)return '화면의 공유 버튼을 누르고 "홈 화면에 추가"를 고르세요. 버튼이 안 보이면 메뉴(점 세 개) 안에 있습니다. 홈 화면 앱은 저장 공간이 따로라서 찜과 조건이 비어 있을 수 있습니다. 신청 방법 탭의 “다른 기기로 옮기기”로 가져오세요.';
  return instEv?'주소를 찾을 필요 없이 아이콘을 눌러 바로 열 수 있습니다.':'브라우저 메뉴를 열고 "홈 화면에 추가"나 "앱 설치"를 고르세요.'}
 function renderInst(){const B=$('inst');let app=false;try{app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||document.referrer.indexOf('android-app://')===0||window.top!==window}catch(e){app=true}
  if(!S.firstDay){S.firstDay=today();save()}
