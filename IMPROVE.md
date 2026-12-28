@@ -15,7 +15,7 @@
 ### 매일 한 번 하는 일 (하루 첫 회차)
 
 - 깃헙 자동 수집(`.github/workflows/update.yml`)이 지난 24시간 안에 돌았는지 `git log --author=github-actions`로 확인한다. 안 돌았으면 보고한다.
-- 깃헙 예약 실행은 몇 시간씩 늦거나 빠진다(12/28 여섯 번 중 두 번만 실행). 매 회차에 `listings.json`의 마지막 갱신 커밋이 6시간 넘게 지났으면 `gh api -X POST repos/<저장소>/actions/workflows/update.yml/dispatches -f ref=main`으로 직접 실행한다.
+- 깃헙 예약 실행은 몇 시간씩 늦거나 빠진다(12/28 여섯 번 중 두 번만 실행). 바뀐 것이 없으면 커밋도 없으니 커밋이 아니라 실행 기록(`actions/workflows/update.yml/runs`)을 보고, 마지막 성공 실행이 6시간 넘게 지났으면 `gh api -X POST repos/<저장소>/actions/workflows/update.yml/dispatches -f ref=main`으로 직접 실행한다.
 - 공공데이터에 없는 SH·LH 공고를 검색해 `data/listings.json`에 `"manual": true`로 추가하거나 고친다. 검색어 예: "SH 장기전세 미리내집 행복주택 모집", "LH청약플러스 서울 경기 인천 공고". 접수 시작일·금액처럼 비어 있던 값이 확정됐으면 채운다. 확인하지 못한 값은 지어내지 않는다.
 - Claude 안의 버전(artifact 317f04fc-69af-4951-93d8-b0712993f99f)을 깃헙 최신판과 맞춘다. 이것은 매 회차 push 뒤에도 한다.
 
