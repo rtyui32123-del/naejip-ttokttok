@@ -640,6 +640,51 @@
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000613&pblancNo=2026000613"
   },
   {
+   "id": "local-gwangmyeong-soha",
+   "name": "광명소하 행복주택 THE+광명 (일자리연계형 추가모집)",
+   "region": "경기",
+   "district": "광명시",
+   "builder": "광명도시공사",
+   "phone": "02-2610-2035",
+   "kind": "공공임대 행복주택",
+   "tags": [
+    "광명도시공사"
+   ],
+   "site": "local",
+   "manual": true,
+   "priceLabel": "보증금·월세",
+   "priceNote": "보증금 4,556만 원, 월 10만 원대부터 (서로 전환 가능)",
+   "units": 8,
+   "unitsNote": "일자리연계형 5 · 주거약자형 3",
+   "start": "2027-01-04",
+   "end": "2027-01-06",
+   "winner": "2027-04-02",
+   "announce": "2026-12-23",
+   "schedule": [
+    {
+     "date": "2026-12-23",
+     "label": "모집 공고"
+    },
+    {
+     "date": "2027-01-04",
+     "end": "2027-01-06",
+     "label": "인터넷 접수 (광명도시공사 청약센터)"
+    },
+    {
+     "date": "2027-04-02",
+     "label": "당첨자 발표"
+    }
+   ],
+   "conditions": [
+    "일자리연계형: 직업, 신분, 무주택, 소득·자산 네 가지 요건을 모두 갖춰야 함",
+    "경쟁하면 광명시에 있거나 들어올 사업장에서 일하는 사람을 먼저 선정",
+    "주거약자형: 법에서 정한 주거약자만 신청 가능",
+    "임대료는 주변 시세의 60~80%"
+   ],
+   "url": "https://www.myhome.go.kr/hws/portal/sch/selectRsdtRcritNtcDetailView.do?pblancId=21700",
+   "source": "마이홈포털, 광명도시공사 보도자료"
+  },
+  {
    "id": "the-h-banpo-124",
    "name": "디에이치 반포124",
    "region": "서울",
@@ -1099,6 +1144,53 @@
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000651&pblancNo=2026000651"
   },
   {
+   "id": "rm-2026910322",
+   "name": "청계 노르웨이숲(15차)",
+   "region": "서울",
+   "district": "중구",
+   "dong": "황학동",
+   "builder": "황학동청계지역주택조합",
+   "phone": "15550807",
+   "kind": "무순위",
+   "tags": [],
+   "site": "applyhome",
+   "start": "2027-01-04",
+   "end": "2027-01-05",
+   "winner": "2027-01-08",
+   "announce": "2026-12-28",
+   "schedule": [
+    {
+     "date": "2026-12-28",
+     "label": "입주자모집공고"
+    },
+    {
+     "date": "2027-01-04",
+     "end": "2027-01-05",
+     "label": "접수"
+    },
+    {
+     "date": "2027-01-08",
+     "label": "당첨자 발표"
+    },
+    {
+     "date": "2027-01-14",
+     "end": "2027-01-17",
+     "label": "계약"
+    }
+   ],
+   "conditions": [
+    "입주 예정 2028년 7월",
+    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
+   ],
+   "source": "한국부동산원 청약홈 공공데이터",
+   "priceMin": 74826,
+   "priceMax": 74826,
+   "priceNote": "전용 39㎡ · 주택형별 최고가 기준",
+   "units": 10,
+   "unitsNote": "일반공급만",
+   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026910322&pblancNo=2026910322"
+  },
+  {
    "region": "경기",
    "builder": "LH",
    "kind": "공공임대 행복주택",
@@ -1145,6 +1237,102 @@
    "winner": "2027-04-15",
    "units": 120,
    "unitsNote": "예비입주자, 이 중 80명은 주거약자용"
+  },
+  {
+   "id": "apt-2026000636",
+   "name": "진위역 서희스타힐스 더 파크뷰(조합원 취소분)",
+   "region": "경기",
+   "district": "평택시",
+   "dong": "진위면",
+   "builder": "(주)서희건설",
+   "phone": "18006366",
+   "kind": "민영 분양",
+   "tags": [],
+   "site": "applyhome",
+   "start": "2027-01-07",
+   "end": "2027-01-11",
+   "winner": "2027-01-18",
+   "announce": "2026-12-28",
+   "schedule": [
+    {
+     "date": "2026-12-28",
+     "label": "입주자모집공고"
+    },
+    {
+     "date": "2027-01-07",
+     "label": "특별공급"
+    },
+    {
+     "date": "2027-01-08",
+     "label": "일반공급 1순위 해당지역"
+    },
+    {
+     "date": "2027-01-08",
+     "label": "일반공급 1순위 기타지역"
+    },
+    {
+     "date": "2027-01-11",
+     "label": "일반공급 2순위"
+    },
+    {
+     "date": "2027-01-18",
+     "label": "당첨자 발표"
+    },
+    {
+     "date": "2027-02-04",
+     "end": "2027-02-06",
+     "label": "계약"
+    }
+   ],
+   "conditions": [
+    "입주 예정 2027년 2월",
+    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
+   ],
+   "source": "한국부동산원 청약홈 공공데이터",
+   "priceMin": 49300,
+   "priceMax": 66000,
+   "types": [
+    {
+     "name": "전용 59㎡B",
+     "price": 49300
+    },
+    {
+     "name": "전용 59㎡A",
+     "price": 49400
+    },
+    {
+     "name": "전용 71㎡A",
+     "price": 53100
+    },
+    {
+     "name": "전용 71㎡D",
+     "price": 57800
+    },
+    {
+     "name": "전용 71㎡B",
+     "price": 58500
+    },
+    {
+     "name": "전용 71㎡C",
+     "price": 58600
+    },
+    {
+     "name": "전용 84㎡C",
+     "price": 62700
+    },
+    {
+     "name": "전용 84㎡A",
+     "price": 64100
+    },
+    {
+     "name": "전용 84㎡B",
+     "price": 66000
+    }
+   ],
+   "priceNote": "전용 59~84㎡ · 주택형별 최고가 기준",
+   "units": 52,
+   "unitsNote": "특별 25 · 일반 27",
+   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000636&pblancNo=2026000636"
   },
   {
    "id": "sh-happy-2027-01",
@@ -1297,51 +1485,6 @@
     "입주는 2027년 6월부터 차례로"
    ],
    "source": "SH 발표 보도(12/24), 서울주거포털 공고 목록"
-  },
-  {
-   "id": "local-gwangmyeong-soha",
-   "name": "광명소하 행복주택 THE+광명 (일자리연계형 추가모집)",
-   "region": "경기",
-   "district": "광명시",
-   "builder": "광명도시공사",
-   "phone": "02-2610-2035",
-   "kind": "공공임대 행복주택",
-   "tags": [
-    "광명도시공사"
-   ],
-   "site": "local",
-   "manual": true,
-   "priceLabel": "보증금·월세",
-   "priceNote": "보증금 4,556만 원, 월 10만 원대부터 (서로 전환 가능)",
-   "units": 8,
-   "unitsNote": "일자리연계형 5 · 주거약자형 3",
-   "start": "2027-01-04",
-   "end": "2027-01-06",
-   "winner": "2027-04-02",
-   "announce": "2026-12-23",
-   "schedule": [
-    {
-     "date": "2026-12-23",
-     "label": "모집 공고"
-    },
-    {
-     "date": "2027-01-04",
-     "end": "2027-01-06",
-     "label": "인터넷 접수 (광명도시공사 청약센터)"
-    },
-    {
-     "date": "2027-04-02",
-     "label": "당첨자 발표"
-    }
-   ],
-   "conditions": [
-    "일자리연계형: 직업, 신분, 무주택, 소득·자산 네 가지 요건을 모두 갖춰야 함",
-    "경쟁하면 광명시에 있거나 들어올 사업장에서 일하는 사람을 먼저 선정",
-    "주거약자형: 법에서 정한 주거약자만 신청 가능",
-    "임대료는 주변 시세의 60~80%"
-   ],
-   "url": "https://www.myhome.go.kr/hws/portal/sch/selectRsdtRcritNtcDetailView.do?pblancId=21700",
-   "source": "마이홈포털, 광명도시공사 보도자료"
   }
  ]
 }
