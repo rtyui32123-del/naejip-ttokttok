@@ -115,7 +115,7 @@ export function merge(oldList, fresh, t) {
       // 일정·금액은 공식 데이터로 덮고, 사람이 적어 둔 조건과 꼬리표는 살립니다.
       if (n.priceMin && Array.isArray(o.conditions)) o.conditions = o.conditions.filter((c) => !/분양가.*공고문에서 확인/.test(c));
       const keepCond = Array.isArray(o.conditions) && o.conditions.length > n.conditions.length;
-      out.push({ ...n, id: o.id, conditions: keepCond ? o.conditions : n.conditions, tags: [...new Set([...(o.tags || []), ...n.tags])], source: keepCond ? `${n.source}, ${o.source || ''}`.replace(/, $/, '') : n.source });
+      out.push({ ...n, id: o.id, conditions: keepCond ? o.conditions : n.conditions, tags: [...new Set([...(o.tags || []), ...n.tags])], source: keepCond ? [...new Set(`${n.source}, ${o.source || ''}`.split(',').map(s => s.trim()).filter(Boolean))].join(', ') : n.source });
     } else if (!o) out.push(n);
   }
   for (const o of oldList) if (o.manual && alive(o)) out.push(o);
