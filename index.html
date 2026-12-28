@@ -394,6 +394,19 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
       <label for="d-own" class="chk"><input type="checkbox" id="d-own">나, 배우자 또는 세대원이 지금 집을 갖고 있어요</label>
       <p class="sub" id="d-msg" role="status">생년월일과 통장 가입일만 넣어도 계산됩니다. 날짜를 모르면 아래에서 직접 고르세요.</p>
     </div>
+    <div class="auto">
+      <h3>부양가족, 몇 명인지 세어 드려요</h3>
+      <p class="sub">나는 빼고 셉니다. 형제자매는 함께 살아도 들어가지 않아요.</p>
+      <label for="q-spouse" class="chk"><input type="checkbox" id="q-spouse">혼인신고한 배우자가 있어요 (주소가 달라도 1명)</label>
+      <div class="calc">
+        <label for="q-kid">만 30세 미만 미혼 자녀 (같은 등본)<select id="q-kid"><option value="0">0명</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option><option value="6">6명 이상</option></select></label>
+        <label for="q-kid3">만 30세 이상 미혼 자녀 (같은 등본 3년 이상)<select id="q-kid3"><option value="0">0명</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option><option value="6">6명 이상</option></select></label>
+        <label for="q-kid1">만 30세 이상 미혼 자녀 (같은 등본 1년 이상 3년 미만)<select id="q-kid1"><option value="0">0명</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option><option value="6">6명 이상</option></select></label>
+        <label for="q-par">부모·조부모 (배우자 쪽 포함, 같은 등본 3년 이상 계속, 그 부부 모두 집 없음)<select id="q-par"><option value="0">0명</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option><option value="6">6명 이상</option></select></label>
+      </div>
+      <label for="q-head" class="chk"><input type="checkbox" id="q-head">내가 세대주예요 (부모님을 세려면 필요)</label>
+      <p class="sub" id="q-msg" role="status"></p>
+    </div>
     <div class="calc">
       <label for="c-home">무주택 기간 (최대 32점)<select id="c-home"></select></label>
       <label for="c-fam">부양가족 수 (최대 35점)<select id="c-fam"></select></label>
@@ -405,7 +418,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
       <div class="bar" aria-hidden="true"><i id="c-bar"></i></div>
     </div>
     <p class="sub" id="c-hint">세 항목을 고르면 점수가 계산됩니다.</p>
-    <p class="sub">무주택 기간은 만 30세가 된 날과 혼인신고일 중 빠른 날부터 셉니다. 배우자의 통장 가입 기간은 절반까지 인정되어 최대 3점을 더하지만, 통장 항목 합계는 17점을 넘지 못합니다. 집을 팔았던 적이 있으면 그날과 위 날짜 중 늦은 날부터 셉니다. 실제 점수는 오늘이 아니라 입주자모집공고일을 기준으로 하니, 신청할 때 청약홈에서 다시 확인하세요. 가점이 낮아도 추첨제 물량과 특별공급은 신청할 수 있습니다.</p>
+    <p class="sub">무주택 기간은 만 30세가 된 날과 혼인신고일 중 빠른 날부터 셉니다. 배우자의 통장 가입 기간은 절반까지 인정되어 최대 3점을 더하지만, 통장 항목 합계는 17점을 넘지 못합니다. 집을 팔았던 적이 있으면 그날과 위 날짜 중 늦은 날부터 셉니다. 실제 점수는 오늘이 아니라 입주자모집공고일을 기준으로 하니, 신청할 때 청약홈에서 다시 확인하세요. 부양가족은 뱃속 아기, 결혼한 적이 있는 자녀, 해외에 오래 머무는 가족을 빼고 세며, 부모가 모두 사망한 손자녀는 자녀처럼 셉니다. 가점이 낮아도 추첨제 물량과 특별공급은 신청할 수 있습니다.</p>
   </div>
 </section>
 
@@ -627,14 +640,26 @@ document.addEventListener('change',e=>{const el=e.target;
  else if(el.id==='f-gu'){S.gu=GUS.indexOf(el.value)>=0?el.value:'';save();render()}
  else if(el.id==='cal-mine'){S.calMine=el.checked;save();renderCal()}
  else if(el.dataset&&el.dataset.todo){const id=el.dataset.todo;S.todo[id]=S.todo[id]||{};S.todo[id][el.dataset.i]=el.checked?1:0;save();renderMine()}
- else if(el.id&&el.id.indexOf('c-')===0){S.calc={home:$('c-home').value,fam:$('c-fam').value,acc:$('c-acc').value,sp:$('c-sp').value};save();calc();render()}
- else if(el.id&&el.id.indexOf('d-')===0){autoCalc(true)}});
+ else if(el.id&&el.id.indexOf('c-')===0){S.calc={home:$('c-home').value,fam:$('c-fam').value,acc:$('c-acc').value,sp:$('c-sp').value};save();calc();famCalc(false);render()}
+ else if(el.id&&el.id.indexOf('q-')===0)famCalc(true);
+ else if(el.id&&el.id.indexOf('d-')===0){if(el.id==='d-wed'&&!S.fam)$('q-spouse').checked=!!el.value;autoCalc(true)}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.d){if(d.open)S.openIds[d.dataset.d]=1;else delete S.openIds[d.dataset.d];save()}},true);
 function opt(sel,list){sel.innerHTML='<option value="">선택</option>'+list.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+' ('+o[0]+'점)</option>').join('')}
 function setupCalc(){const h=[[0,'유주택 또는 만 30세 미만 미혼'],[2,'1년 미만']];for(let y=1;y<15;y++)h.push([2+2*y,y+'년 이상 '+(y+1)+'년 미만']);h.push([32,'15년 이상']);
  const f=[];for(let n=0;n<6;n++)f.push([5+5*n,n+'명']);f.push([35,'6명 이상']);
  const a=[[1,'6개월 미만'],[2,'6개월 이상 1년 미만']];for(let y=1;y<15;y++)a.push([y+2,y+'년 이상 '+(y+1)+'년 미만']);a.push([17,'15년 이상']);
- opt($('c-home'),h);opt($('c-fam'),f);opt($('c-acc'),a);$('c-home').value=S.calc.home||'';$('c-fam').value=S.calc.fam||'';$('c-acc').value=S.calc.acc||'';$('c-sp').value=S.calc.sp||'0';const D=S.dates||{};['birth','wed','sold','join'].forEach(k=>{$('d-'+k).value=D[k]||'';$('d-'+k).max=today()});$('d-own').checked=!!D.own;calc();autoCalc(false)}
+ opt($('c-home'),h);opt($('c-fam'),f);opt($('c-acc'),a);$('c-home').value=S.calc.home||'';$('c-fam').value=S.calc.fam||'';$('c-acc').value=S.calc.acc||'';$('c-sp').value=S.calc.sp||'0';const D=S.dates||{};['birth','wed','sold','join'].forEach(k=>{$('d-'+k).value=D[k]||'';$('d-'+k).max=today()});$('d-own').checked=!!D.own;
+ const F=S.fam||{spouse:D.wed?1:0};['spouse','head'].forEach(k=>$('q-'+k).checked=!!F[k]);['kid','kid3','kid1','par'].forEach(k=>$('q-'+k).value=String(Math.max(0,Math.min(6,Math.floor(+F[k])||0))));calc();autoCalc(false);famCalc(false)}
+// 부양가족: 배우자 + 미혼 자녀(30세 이상은 등본 1년 이상, 3년으로 강화하는 개정안이 2026-04에 예고됨) + 세대주일 때만 3년 이상 함께 등재된 무주택 직계존속
+function famCount(F){const par=F.head?F.par:0;return{n:F.spouse+F.kid+F.kid3+F.kid1+par,lost:F.par-par}}
+function famCalc(user){const F={},M=$('q-msg');['spouse','head'].forEach(k=>F[k]=$('q-'+k).checked?1:0);['kid','kid3','kid1','par'].forEach(k=>F[k]=+$('q-'+k).value||0);
+ const r=famCount(F),p=n=>5+5*Math.min(6,n);if(user){S.fam=F;S.calc.fam=String(p(r.n));$('c-fam').value=S.calc.fam;save();calc();render()}
+ if(!S.fam){M.textContent='해당하는 칸만 고르면 아래 부양가족 점수가 채워집니다.';return}
+ if(S.calc.fam!==String(p(r.n))){M.textContent='아래에서 직접 고른 부양가족 수를 쓰고 있습니다. 위 칸을 바꾸면 다시 세어 드려요.';return}
+ const m=['부양가족은 '+(r.n>=6?'6명 이상':r.n+'명')+', '+p(r.n)+'점입니다.'];
+ if(r.lost)m.push('부모·조부모는 내가 세대주일 때만 셀 수 있어 뺐습니다.');
+ if(F.kid1)m.push('만 30세 이상 자녀의 등본 기간을 1년에서 3년으로 늘리는 개정안이 2026년 4월에 예고됐습니다. 시행됐다면 '+(r.n-F.kid1>=6?'6명 이상':(r.n-F.kid1)+'명')+', '+p(r.n-F.kid1)+'점이니 공고문을 꼭 확인하세요.');
+ M.textContent=m.join(' ')}
 function addY(s,n){const p=s.split('-').map(Number),d=new Date(Date.UTC(p[0]+n,p[1]-1,p[2]));return d.toISOString().slice(0,10)}
 function fullY(a,b){let n=+b.slice(0,4)-+a.slice(0,4);return b.slice(5)<a.slice(5)?n-1:n}
 // 만 19세 전 가입 기간은 5년까지, 그중 2023년까지의 기간은 2년까지만 인정합니다.
