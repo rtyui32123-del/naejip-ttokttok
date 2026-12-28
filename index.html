@@ -277,6 +277,11 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .auto{background:var(--accent-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .auto h3{font-size:16px}
 .calc input[type=date]{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px;color:var(--ink);font:inherit;width:100%;min-height:40px}
+.inc{display:flex;flex-direction:column;gap:10px}
+.inc>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.inc h3{font-size:15px;margin:6px 0 4px}
+.inc p{font-size:13px;color:var(--sub);margin:2px 0 0}
+.inc a{color:var(--accent);display:block;padding:4px 0}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto;margin:2px 0 0}
 .score{display:flex;align-items:baseline;gap:8px}
@@ -419,6 +424,20 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
     </div>
     <p class="sub" id="c-hint">세 항목을 고르면 점수가 계산됩니다.</p>
     <p class="sub">무주택 기간은 만 30세가 된 날과 혼인신고일 중 빠른 날부터 셉니다. 배우자의 통장 가입 기간은 절반까지 인정되어 최대 3점을 더하지만, 통장 항목 합계는 17점을 넘지 못합니다. 집을 팔았던 적이 있으면 그날과 위 날짜 중 늦은 날부터 셉니다. 실제 점수는 오늘이 아니라 입주자모집공고일을 기준으로 하니, 신청할 때 청약홈에서 다시 확인하세요. 부양가족은 뱃속 아기, 결혼한 적이 있는 자녀, 해외에 오래 머무는 가족을 빼고 세며, 부모가 모두 사망한 손자녀는 자녀처럼 셉니다. 가점이 낮아도 추첨제 물량과 특별공급은 신청할 수 있습니다.</p>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h2>임대·공공분양, 소득 기준에 맞을까</h2>
+    <p class="sub">세금 떼기 전 금액으로 넣어 주세요. 아는 칸만 채워도 되고, 입력한 값은 이 기기에만 저장됩니다.</p>
+    <div class="calc">
+      <label for="inc-size">가구원 수 (나와 뱃속 아기 포함)<select id="inc-size"><option value="">선택</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option><option value="6">6명</option><option value="7">7명</option><option value="8">8명 이상</option></select></label>
+      <label for="inc-pay">우리 집 월 소득 합계 (만 원)<input type="number" id="inc-pay" min="0" step="10" inputmode="numeric" placeholder="예: 650"></label>
+      <label for="inc-asset">총자산에서 빚을 뺀 금액 (만 원)<input type="number" id="inc-asset" min="0" step="100" inputmode="numeric" placeholder="예: 20000"></label>
+      <label for="inc-land">그중 땅·건물 (만 원, 없으면 0)<input type="number" id="inc-land" min="0" step="100" inputmode="numeric" placeholder="예: 0"></label>
+      <label for="inc-car">가장 비싼 차의 현재 가액 (만 원, 없으면 0)<input type="number" id="inc-car" min="0" step="100" inputmode="numeric" placeholder="예: 1500"></label>
+    </div>
+    <label for="inc-dual" class="chk"><input type="checkbox" id="inc-dual">부부 둘 다 소득이 있어요</label>
+    <div id="inc-out" class="inc"></div>
+    <p class="sub">2026년 공고에 쓰는 도시근로자 월평균 소득(LH청약플러스)으로 비교한 참고 결과입니다. 무주택, 나이, 혼인 기간 같은 다른 자격은 따지지 않습니다. 기준 금액은 해마다 봄에 바뀌고 공고마다 다를 수 있으니 공고문을 확인하세요.</p>
   </div>
 </section>
 
@@ -649,7 +668,7 @@ function setupCalc(){const h=[[0,'유주택 또는 만 30세 미만 미혼'],[2,
  const f=[];for(let n=0;n<6;n++)f.push([5+5*n,n+'명']);f.push([35,'6명 이상']);
  const a=[[1,'6개월 미만'],[2,'6개월 이상 1년 미만']];for(let y=1;y<15;y++)a.push([y+2,y+'년 이상 '+(y+1)+'년 미만']);a.push([17,'15년 이상']);
  opt($('c-home'),h);opt($('c-fam'),f);opt($('c-acc'),a);$('c-home').value=S.calc.home||'';$('c-fam').value=S.calc.fam||'';$('c-acc').value=S.calc.acc||'';$('c-sp').value=S.calc.sp||'0';const D=S.dates||{};['birth','wed','sold','join'].forEach(k=>{$('d-'+k).value=D[k]||'';$('d-'+k).max=today()});$('d-own').checked=!!D.own;
- const F=S.fam||{spouse:D.wed?1:0};['spouse','head'].forEach(k=>$('q-'+k).checked=!!F[k]);['kid','kid3','kid1','par'].forEach(k=>$('q-'+k).value=String(Math.max(0,Math.min(6,Math.floor(+F[k])||0))));calc();autoCalc(false);famCalc(false)}
+ const F=S.fam||{spouse:D.wed?1:0};['spouse','head'].forEach(k=>$('q-'+k).checked=!!F[k]);['kid','kid3','kid1','par'].forEach(k=>$('q-'+k).value=String(Math.max(0,Math.min(6,Math.floor(+F[k])||0))));calc();autoCalc(false);famCalc(false);setupInc()}
 // 부양가족: 배우자 + 미혼 자녀(30세 이상은 등본 1년 이상, 3년으로 강화하는 개정안이 2026-04에 예고됨) + 세대주일 때만 3년 이상 함께 등재된 무주택 직계존속
 function famCount(F){const par=F.head?F.par:0;return{n:F.spouse+F.kid+F.kid3+F.kid1+par,lost:F.par-par}}
 function famCalc(user){const F={},M=$('q-msg');['spouse','head'].forEach(k=>F[k]=$('q-'+k).checked?1:0);['kid','kid3','kid1','par'].forEach(k=>F[k]=+$('q-'+k).value||0);
@@ -668,6 +687,31 @@ function scoreBy(D,t){const o={};
  if(D.own)o.home=0;else if(D.birth){const a30=addY(D.birth,30);let st=D.wed&&D.wed<a30?D.wed:a30;if(D.sold&&D.sold>st)st=D.sold;if(a30>t&&!D.wed)o.home=0,o.homeUp=a30;else{const y=Math.max(0,fullY(st,t));o.home=Math.min(32,2+2*y);if(o.home<32)o.homeUp=addY(st,y+1)}o.st=st}
  if(D.join){const js=joinStart(D.birth,D.join),y=fullY(js,t);o.acc=y<1?(addDay(js,183)<=t?2:1):Math.min(17,y+2);o.minor=js!==D.join;if(o.acc<17)o.accUp=y<1&&o.acc===1?addDay(js,183):addY(js,Math.max(1,y+1))}
  return o}
+// 소득·자산 확인. 2025년도 도시근로자 월평균소득(원, 2026년 공고 적용, 출처 LH청약플러스). 새 표가 나오면 INC와 RULES를 함께 고칩니다.
+const INC=[0,3813363,5866270,8168429,8802202,9326985,9906263,10485541,11064819],INC3=7533763;
+// p·d: 외벌이·맞벌이 비율, add: 1인 +20%p·2인 +10%p, sale: 3인 이하를 한 금액으로 보는 공공분양 표, max/dmax: 주택형에 따라 여기까지 가능
+const RULES=[
+{n:'행복주택 · 신혼부부, 한부모, 고령자',p:100,d:120,add:1,asset:34500,car:4542,m:x=>/행복주택/.test(x.kind)},
+{n:'행복주택 · 청년(만 19~39세 미혼)',p:100,add:1,asset:25100,car:4542,m:x=>/행복주택/.test(x.kind)&&!(x.tags||[]).includes('신혼부부')},
+{n:'국민임대',p:70,add:1,asset:34500,car:4542,m:x=>/국민임대/.test(x.kind)},
+{n:'SH 일반주택형 미리내집',p:130,d:200,small:1,asset:36200,m:x=>/^sh-mirinae-general/.test(x.id)},
+{n:'SH 장기전세',p:105,d:140,max:150,dmax:200,asset:66200,car:4542,m:x=>/^sh-jangjeon/.test(x.id)},
+{n:'공공분양 일반공급 · 전용 60㎡ 이하',p:100,d:200,sale:1,land:21550,car:4542,m:x=>x.kind==='공공 분양'}];
+function incJudge(r,I){const n=I.size,over=[],may=[],lim=[],w=v=>{v=Math.floor(v);const e=Math.floor(v/10000),m=v%10000;return (e?e+"억 ":"")+(m||!e?m.toLocaleString("ko-KR")+"만 원":"원").trim()};let seen=0,miss=[];
+ const base=r.sale&&n<=3?INC3:INC[n]||0,dual=I.dual&&n>1&&r.d,plus=r.add?(n===1?20:n===2?10:0):0,pc=(dual?r.d:r.p)+plus,mx=dual?r.dmax:r.max;
+ if(n){const L=base*pc/1e6;lim.push('소득 월 '+w(L)+' 이하 ('+pc+'%)');
+  if(I.pay==null)miss.push('소득');else{seen++;if(I.pay>L){if(mx&&I.pay<=base*mx/1e6)may.push('소득이 '+pc+'%를 넘지만 주택형에 따라 '+mx+'%까지 가능합니다.');else if(r.small&&n<3)may.push('소득이 표 금액을 넘습니다. 1~2인 가구는 한도를 더해 주는 공고가 있어 확인이 필요합니다.');else over.push('소득')}}}else miss.push('가구원 수');
+ [['asset','총자산'],['land','땅·건물'],['car','자동차']].forEach(k=>{if(!r[k[0]])return;lim.push(k[1]+' '+w(r[k[0]])+' 이하');if(I[k[0]]==null)miss.push(k[1]);else{seen++;if(I[k[0]]>r[k[0]])over.push(k[1])}});
+ return{over,may,miss,lim,st:over.length?'over':may.length?'may':!seen?'none':miss.length?'part':'ok'}}
+function incCalc(user){const I={},O=$('inc-out');I.size=+$('inc-size').value||0;I.dual=$('inc-dual').checked?1:0;['pay','asset','land','car'].forEach(k=>{const v=$('inc-'+k).value;I[k]=v===''||!(+v>=0)?null:+v});if(user){S.inc=I;save()}
+ if(!I.size&&['pay','asset','land','car'].every(k=>I[k]==null)){O.innerHTML='<p>가구원 수와 월 소득만 넣어도 비교해 드려요.</p>';return}
+ const T={over:['last','기준 넘음'],may:['soon','공고문 확인'],part:['soon','넣은 것만 보면 기준 안'],ok:['open','소득·자산 기준 안'],none:['','입력 필요']},t=today();
+ const ord=['ok','part','may','none','over'];
+ O.innerHTML=RULES.map(r=>({r,v:incJudge(r,I)})).sort((a,b)=>ord.indexOf(a.v.st)-ord.indexOf(b.v.st)).map(({r,v})=>{const L=(rows||[]).filter(x=>r.m(x)&&stateOf(x,t)&&stateOf(x,t)!=='ended');
+  return '<div><span class="pill '+T[v.st][0]+'">'+T[v.st][1]+'</span><h3>'+esc(r.n)+'</h3><p>'+esc(v.lim.join(' · '))+'</p>'+(v.over.length?'<p><b>'+esc(v.over.join(', '))+'</b> 기준을 넘습니다. 2023년 3월 28일 이후 태어난 자녀가 있으면 한도를 더해 주기도 합니다.</p>':'')+v.may.map(s=>'<p>'+esc(s)+'</p>').join('')+(v.miss.length&&v.st!=='over'?'<p>아직 안 본 것: '+esc(v.miss.join(', '))+'</p>':'')+
+  (L.length?'<p>지금 공고: '+L.map(x=>'<a href="#g-'+esc(x.id)+'">'+esc(x.name)+'</a>').join('')+'</p>':'<p>지금 올라온 공고는 없습니다.</p>')+'</div>'}).join('')}
+function setupInc(){const I=S.inc||{};$('inc-size').value=I.size?String(I.size):'';$('inc-dual').checked=!!I.dual;['pay','asset','land','car'].forEach(k=>$('inc-'+k).value=I[k]==null?'':I[k]);incCalc(false);
+ $('v-gajeom').addEventListener('input',e=>{if(e.target.id.indexOf('inc-')===0)incCalc(true)})}
 function autoCalc(user){const D={},t=today(),M=$('d-msg');['birth','wed','sold','join'].forEach(k=>{const v=$('d-'+k).value;D[k]=isDate(v)&&v<=t&&v>='1930-01-01'?v:''});D.own=$('d-own').checked?1:0;
  if(user){S.dates=D;save()}if(!D.birth&&!D.join&&!D.own)return;
  if(D.birth&&[D.wed,D.join,D.sold].some(v=>v&&v<D.birth)){M.textContent='생년월일보다 앞선 날짜가 있습니다. 날짜를 확인해 주세요.';return}
@@ -773,7 +817,7 @@ function netState(){const N=$('net'),old=meta&&isDate(meta.updatedAt)?diff(today
  else if(rows!==null&&old>=2)m='공고가 '+old+'일째 갱신되지 않았습니다. 새 공고나 바뀐 일정이 빠졌을 수 있으니 청약홈에서 함께 확인하세요.';
  else if(rows!==null&&failNow)m='새 공고를 확인하지 못해 앞서 받은 공고를 보여 드립니다.';
  N.hidden=!m;N.classList.toggle('err',err);if($('net-msg').textContent!==m)$('net-msg').textContent=m;$('net-retry').disabled=busy;$('net-retry').textContent=busy?'불러오는 중':'다시 불러오기'}
-function drawAll(){render();renderRec();renderCal();stamp();netState()}
+function drawAll(){render();incCalc(false);renderRec();renderCal();stamp();netState()}
 async function load(){if(busy)return;busy=true;lastTry=Date.now();if(rows===null&&loadFailed){loadFailed=false;drawAll()}netState();
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);let changed=false;
  try{const r=await fetch('data/listings.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});if(!r.ok)throw new Error(r.status);const raw=await r.text(),j=JSON.parse(raw);if(!Array.isArray(j.listings))throw new Error('형식');
