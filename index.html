@@ -120,12 +120,20 @@ html.big main>*:not(.tabs){zoom:1.18}
 <div class="net" id="net" role="status" hidden><span id="net-msg"></span><button type="button" id="net-retry">다시 불러오기</button></div>
 
 <style>
+#urge{background:var(--last-soft);border:2px solid var(--last);border-radius:16px;padding:12px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+#urge[hidden]{display:none}
+#urge.calm{background:var(--soon-soft);border-color:var(--soon)}
+#urge b{display:block;font-size:17px;line-height:1.4}
+#urge span{font-size:14px}
+#urge button{background:var(--card);border-color:var(--ink)}
+#urge .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
 .tabs a{padding:7px 16px;text-decoration:none;color:var(--sub);font:400 16px/1.4 var(--display);background:var(--card);border:1px solid var(--line);border-radius:999px}
 .tabs svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current="page"]{color:var(--card);background:var(--accent);border-color:var(--accent)}
 @media (max-width:640px){.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));gap:2px;flex-wrap:nowrap;box-shadow:0 -2px 10px rgba(0,0,0,.06)}.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 4px;font-size:13px;border:0;border-radius:14px;background:none;white-space:nowrap}.tabs svg{display:block}.tabs a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}}
 </style>
+<section id="urge" aria-label="놓치면 안 되는 일정" hidden></section>
 <nav class="tabs" aria-label="화면">
   <a href="#gonggo" data-v="gonggo" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v9h12v-9M10 19v-5h4v5"/></svg><span>공고</span></a>
   <a href="#iljeong" data-v="iljeong"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16M8 3v5M16 3v5"/></svg><span>일정</span></a>
@@ -716,7 +724,19 @@ function stage(x,t){const td=S.todo[x.id]||{},applied=!!td[4],md=myDate(x),site=
  const shut=!canToday(x,t);if(shut&&!nextOpen(t,x.end))return {n:1,msg:'접수가 끝났습니다. 신청하셨다면 아래 버튼을 눌러 주세요.',act:''};
  const nx=(Array.isArray(x.schedule)?x.schedule:[]).find(s=>s&&isDate(s.date)&&(shut?s.date>t:s.date>=t)&&s.date<=x.end&&/순위|접수/.test(String(s.label||'')));
  return {n:1,msg:'접수 기간입니다 ('+fmtD(x.end)+'까지).'+(nx?' 남은 접수: '+fmtD(nx.date)+' '+nx.label+'.':''),act:site.name+'에서 신청하기'}}
-function renderMine(){const M=$('mine'),t=today();if(rows===null){M.hidden=true;return}syncKeep(t);
+// 찜한 공고 가운데 오늘 해야 하거나 바로 다음 접수일인 것만 맨 위에. h: 오늘 꼭 할 일
+function urgeOf(x,t){const td=S.todo[x.id]||{},site=SITES[x.site]||SITES.applyhome;
+ if(td[4])return x.winner===t?{h:0,k:'2',m:'오늘 당첨자 발표',s:site.name+'에서 결과를 확인하세요.',act:'결과 확인하러 가기'}:null;
+ if(x.startUnknown){const d=diff(x.end,t);return d>=0&&d<=1?{h:1,k:'0',m:(d?'내일':'오늘')+' 접수 마감',s:'접수 시각을 확인하지 못했습니다. '+site.name+'에서 바로 확인하세요.',act:'확인하러 가기'}:null}
+ const a=myDate(x),b=myEnd(x);
+ if(t>=a&&t<=b&&canToday(x,t)){const n=nextOpen(t,b),o=opensAt(x,t),c=closesAt(x);if(n&&!o&&t!==a)return null;return n?{h:0,k:'1',m:(o?'오늘 '+o+'부터 접수 시작':'오늘 접수 시작'),s:fmtD(b)+'까지 신청할 수 있습니다.',act:'신청하러 가기'}:{h:1,k:'0',m:'오늘'+(c?' '+c+'까지':'')+' 신청해야 해요',s:(o?o+'부터 접수합니다. ':'')+'내 접수일이 오늘로 끝납니다.',act:'신청하러 가기'}}
+ const nx=t<a?a:(t<=b?nextOpen(t,b):'');if(nx&&nx===nextOpen(t,nx)){const last=!nextOpen(nx,b),w=diff(nx,t)===1?'내일 '+fmtD(nx):fmtD(nx);return t<a||last?{h:0,k:'1',m:w+(last?(t<a&&a===b?' 하루만 접수':' 접수 마지막 날'):' 접수 시작'),s:'인증서 로그인이 되는지 오늘 미리 확인해 두세요.',act:'공고 보러 가기'}:null}
+ return null}
+function renderUrge(){const U=$('urge'),t=today(),L=rows===null?[]:Object.keys(S.fav).map(i=>rows.find(r=>r.id===i)||(S.keep||{})[i]).filter(x=>x&&isDate(x.end)).map(x=>({x:x,u:urgeOf(x,t)})).filter(r=>r.u).sort((a,b)=>a.u.k.localeCompare(b.u.k)||myDate(a.x).localeCompare(myDate(b.x)));
+ U.hidden=!L.length;U.classList.toggle('calm',!L.some(r=>r.u.h));
+ const H=L.slice(0,3).map(r=>{const site=SITES[r.x.site]||SITES.applyhome,url=typeof r.x.url==='string'&&r.x.url.indexOf('https://')===0?r.x.url:site.url;return '<div><b>'+esc(r.u.m)+'</b><span>'+esc(r.x.name)+' · '+esc(r.u.s)+'</span><div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="'+esc(r.x.name)+' '+esc(r.u.act)+'">'+esc(r.u.act)+'</a>'+(r.u.k!=='2'&&r.x.start<=t?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'" aria-label="'+esc(r.x.name)+' 신청했어요">신청했어요</button>':'')+'</div></div>'}).join('')+(L.length>3?'<span>이 밖에 '+(L.length-3)+'건은 아래 내 청약 진행에서 볼 수 있습니다.</span>':'');
+ if(U.innerHTML!==H)U.innerHTML=H;try{const n=L.filter(r=>r.u.h).length;if(navigator.setAppBadge)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
+function renderMine(){renderUrge();const M=$('mine'),t=today();if(rows===null){M.hidden=true;return}syncKeep(t);
  const list=Object.keys(S.keep).map(i=>rows.find(r=>r.id===i)||S.keep[i]).map(x=>({x:x,g:stage(x,t)})).filter(r=>r.g).sort((a,b)=>myDate(a.x).localeCompare(myDate(b.x)));
  if(!list.length){M.hidden=true;return}M.hidden=false;const names=['준비','신청','발표 대기','결과·계약'];
  $('mine-list').innerHTML=list.map(r=>{const site=SITES[r.x.site]||SITES.applyhome,url=typeof r.x.url==='string'&&r.x.url.indexOf('https://')===0?r.x.url:site.url;
