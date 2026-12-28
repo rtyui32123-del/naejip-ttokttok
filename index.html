@@ -431,6 +431,13 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
     <p class="sub" id="c-hint">세 항목을 고르면 점수가 계산됩니다.</p>
     <p class="sub">무주택 기간은 만 30세가 된 날과 혼인신고일 중 빠른 날부터 셉니다. 배우자의 통장 가입 기간은 절반까지 인정되어 최대 3점을 더하지만, 통장 항목 합계는 17점을 넘지 못합니다. 집을 팔았던 적이 있으면 그날과 위 날짜 중 늦은 날부터 셉니다. 실제 점수는 오늘이 아니라 입주자모집공고일을 기준으로 하니, 신청할 때 청약홈에서 다시 확인하세요. 부양가족은 뱃속 아기, 결혼한 적이 있는 자녀, 해외에 오래 머무는 가족을 빼고 세며, 부모가 모두 사망한 손자녀는 자녀처럼 셉니다. 가점이 낮아도 추첨제 물량과 특별공급은 신청할 수 있습니다.</p>
   </div>
+  <div class="panel" id="past" hidden style="margin-top:16px">
+    <h2>지난 청약의 당첨 가점과 내 점수</h2>
+    <div class="calc"><label for="past-area">지역<select id="past-area"><option value="서울">서울</option><option value="경기">경기</option><option value="인천">인천</option></select></label></div>
+    <div id="past-out" class="inc"></div>
+    <button type="button" class="fav" id="past-more" style="align-self:flex-start" hidden>더 보기</button>
+    <p class="sub">한국부동산원 청약홈 공공데이터의 1순위 해당지역 결과입니다. 최저 가점은 그 주택형에서 가점으로 당첨된 가장 낮은 점수이고, 다음 청약의 당첨을 뜻하지 않습니다.</p>
+  </div>
   <div class="panel" style="margin-top:16px">
     <h2>소득 기준에 맞을까</h2>
     <p class="sub">세금 떼기 전 금액으로 넣어 주세요. 아는 칸만 채워도 되고, 입력한 값은 이 기기에만 저장됩니다.</p>
@@ -721,6 +728,12 @@ function incCalc(user){const I={},O=$('inc-out');I.size=+$('inc-size').value||0;
  O.innerHTML=RULES.map(r=>({r,v:incJudge(r,I)})).sort((a,b)=>ord.indexOf(a.v.st)-ord.indexOf(b.v.st)).map(({r,v})=>{const L=(rows||[]).filter(x=>r.m(x)&&stateOf(x,t)&&stateOf(x,t)!=='ended');
   return '<div><span class="pill '+T[v.st][0]+'">'+T[v.st][1]+'</span><h3>'+esc(r.n)+'</h3><p>'+esc(v.lim.join(' · '))+'</p>'+(v.over.length?'<p><b>'+esc(v.over.join(', '))+'</b> 기준을 넘습니다. 2023년 3월 28일 이후 태어난 자녀가 있으면 한도를 더해 주기도 합니다.</p>':'')+v.may.concat(v.tip||[]).map(s=>'<p>'+esc(s)+'</p>').join('')+(v.miss.length&&v.st!=='over'?'<p>아직 안 본 것: '+esc(v.miss.join(', '))+'</p>':'')+
   (L.length?'<p>지금 공고: '+(L.length>3?L.length+'건 중 마감이 빠른 3건':'')+L.sort((a,b)=>a.end<b.end?-1:1).slice(0,3).map(x=>'<a href="#g-'+esc(x.id)+'">'+esc(x.name)+'</a>').join('')+'</p>':'<p>지금 올라온 공고는 없습니다.</p>')+'</div>'}).join('')}
+let past=null,pastN=5,pastAt=0;
+async function loadPast(){if(pastAt&&Date.now()-pastAt<600000)return;pastAt=Date.now();try{const r=await fetch('data/results.json');if(!r.ok)return;const j=await r.json();past=Array.isArray(j.results)?j.results.filter(x=>x&&x.name&&Array.isArray(x.types)):null;renderPast()}catch(e){}}
+function renderPast(){const B=$('past');B.hidden=!(past&&past.length);if(B.hidden)return;const A=$('past-area').value,L=past.filter(x=>x.region===A),done=[S.calc.home,S.calc.fam,S.calc.acc].every(v=>v!==''&&v!=null),me=done?+S.calc.home+ +S.calc.fam+accSum():null,n1=v=>Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
+ $('past-out').innerHTML=(me==null?'<p>위에서 세 항목을 채우면 내 점수와 비교해 드려요.</p>':'')+(L.length?L.slice(0,pastN).map(x=>'<div><h3>'+esc(x.name)+'</h3><p>'+esc([x.region,x.district].filter(Boolean).join(' '))+(isDate(x.winner)?' · '+esc(fmtD(x.winner))+' 발표':'')+'</p>'+x.types.map(t=>'<p><b>'+esc(t.name)+'</b> '+esc([t.rate!=null?'경쟁률 '+n1(t.rate)+' 대 1':(t.units>t.req?'신청이 공급보다 적음':''),t.low?'최저 가점 '+n1(t.low)+'점':(isDate(x.winner)&&x.winner>=today()?'가점은 발표 뒤 표시':'')].filter(Boolean).join(' · '))+(me!=null&&t.low?' <span class="pill '+(me>=t.low?'open':'')+'">'+(me>t.low?'내 점수가 '+n1(me-t.low)+'점 높음':me===t.low?'내 점수와 같음':'내 점수가 '+n1(t.low-me)+'점 낮음')+'</span>':'')+'</p>').join('')+'</div>').join(''):'<p>이 지역의 최근 결과가 없습니다.</p>');
+ $('past-more').hidden=L.length<=pastN}
+$('past-area').addEventListener('change',()=>{pastN=5;renderPast()});$('past-more').addEventListener('click',()=>{pastN+=10;renderPast()});
 function setupInc(){const I=S.inc||{};$('inc-size').value=I.size?String(I.size):'';$('inc-dual').checked=!!I.dual;['pay','asset','land','car'].forEach(k=>$('inc-'+k).value=I[k]==null?'':I[k]);incCalc(false);
  $('v-gajeom').addEventListener('input',e=>{if(e.target.id.indexOf('inc-')===0)incCalc(true)})}
 function autoCalc(user){const D={},t=today(),M=$('d-msg');['birth','wed','sold','join'].forEach(k=>{const v=$('d-'+k).value;D[k]=isDate(v)&&v<=t&&v>='1930-01-01'?v:''});D.own=$('d-own').checked?1:0;
@@ -731,7 +744,7 @@ function autoCalc(user){const D={},t=today(),M=$('d-msg');['birth','wed','sold',
  if(o.acc!=null)m.push('통장은 '+o.acc+'점입니다.'+(o.minor?' 만 19세 전 가입 기간은 일부만 인정했습니다.':'')+(o.accUp?' '+kd(o.accUp)+'에 1점 오릅니다.':''));
  M.textContent=m.join(' ')}
 const accSum=()=>Math.min(17,(+S.calc.acc||0)+(+S.calc.sp||0));
-function calc(){const v=[S.calc.home,S.calc.fam,S.calc.acc],done=v.every(x=>x!==''&&x!=null),sum=(+v[0]||0)+(+v[1]||0)+(v[2]?accSum():0);
+function calc(){setTimeout(renderPast,0);const v=[S.calc.home,S.calc.fam,S.calc.acc],done=v.every(x=>x!==''&&x!=null),sum=(+v[0]||0)+(+v[1]||0)+(v[2]?accSum():0);
  $('c-total').textContent=sum;$('c-bar').style.width=Math.round(sum/84*100)+'%';
  $('c-hint').textContent=!done?'세 항목을 고르면 점수가 계산됩니다.':sum>=65?'가점제에서 경쟁력이 있는 점수입니다. 인기 단지의 당첨 가점은 단지마다 크게 다르니 최근 당첨 가점을 함께 보세요.':sum>=45?'중간 점수대입니다. 가점제와 함께 추첨제 비율이 높은 주택형, 조건이 맞는 특별공급을 같이 노려 보세요.':'가점제 당첨은 어려운 점수대입니다. 추첨제 물량(전용 59㎡ 이하에 많음)과 특별공급을 중심으로 보세요.'}
 const PDEF={budget:'',want:'any',home:'',seoul:'',acct:'',scope:'metro',sp:{},text:''};
@@ -815,7 +828,7 @@ $('p-budget').addEventListener('input',e=>{S.prof.budget=e.target.value;save();r
 $('rec').addEventListener('click',e=>{const b=e.target.closest('button[data-see]');if(!b)return;const id=b.dataset.see;S.openIds[id]=1;S.region='metro';S.status='all';S.budget=0;S.kind='';S.q='';$('f-q').value='';save();render();window._keep=1;setTimeout(()=>{window._keep=0},500);location.hash='gonggo';route();const c=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(c)c.scrollIntoView({block:'start'})});
 const VIEWS=['gonggo','iljeong','chucheon','gajeom','bangbeop'];
 function route(){let v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='gonggo';
- VIEWS.forEach(k=>{$('v-'+k).hidden=k!==v});if(v==='chucheon')renderRec();if(v==='iljeong')renderCal();
+ VIEWS.forEach(k=>{$('v-'+k).hidden=k!==v});if(v==='chucheon')renderRec();if(v==='iljeong')renderCal();if(v==='gajeom')loadPast();
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 addEventListener('hashchange',e=>{route();if(/#g-/.test(location.hash)||/#g-/.test(e.oldURL||''))render();if(window._keep)window._keep=0;else scrollTo(0,navY())});
 // 뒤로 가기로 돌아오면 보던 자리로, 새로 누른 탭은 맨 위로
