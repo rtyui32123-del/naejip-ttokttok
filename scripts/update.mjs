@@ -6,7 +6,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const FILE = new URL('../data/listings.json', import.meta.url);
+const RESULTS = new URL('../data/results.json', import.meta.url);
 const BASE = 'https://api.odcloud.kr/api/ApplyhomeInfoDetailSvc/v1';
+// 경쟁률·당첨 가점은 따로 활용신청해야 하는 서비스입니다(공공데이터포털 15098905). 신청 전이면 건너뜁니다.
+const CMPET = 'https://api.odcloud.kr/api/ApplyhomeInfoCmpetRtSvc/v1';
 const AREAS = ['서울', '경기', '인천'];
 const KEY = process.env.DATA_GO_KR_KEY || '';
 
@@ -17,10 +20,10 @@ const pick = (o, ...names) => { for (const n of names) if (o[n] != null && o[n] 
 const norm = (s) => String(s || '').replace(/[\s()·,.\-]/g, '').replace(/주택|아파트/g, '').toLowerCase();
 const shift = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
-async function call(op, cond) {
+async function call(op, cond, base = BASE) {
   const out = [];
   for (let page = 1; page <= 20; page++) {
-    const u = new URL(`${BASE}/${op}`);
+    const u = new URL(`${base}/${op}`);
     u.searchParams.set('page', page);
     u.searchParams.set('perPage', 200);
     u.searchParams.set('serviceKey', KEY);
@@ -124,6 +127,56 @@ export function merge(oldList, fresh, t) {
   return out.sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
 }
 
+const typeName = (ty) => { const s = String(ty || '').trim(), a = parseFloat(s); return a > 0 ? `전용 ${Math.floor(a)}㎡${s.replace(/^[\d.\s]+/, '')}` : ''; };
+const num = (v) => { const s = String(v ?? '').replace(/,/g, '').trim(); return /^\d+(\.\d+)?$/.test(s) ? Number(s) : null; };
+const local = (r) => /해당/.test(String(r.RESIDE_SENM || '')) || (!r.RESIDE_SENM && String(r.RESIDE_SECD) === '01');
+
+// 주택형별 1순위 해당지역 경쟁률과 당첨 가점(해당지역). 값은 공식 데이터 그대로이고 없는 값은 넣지 않습니다.
+export function mapResult(d, comp, score) {
+  const types = new Map();
+  const at = (r) => { const k = String(r.MODEL_NO || r.HOUSE_TY || ''); const n = typeName(r.HOUSE_TY); if (!k || !n) return null; if (!types.has(k)) types.set(k, { name: n }); return types.get(k); };
+  for (const r of comp) {
+    if (String(r.SUBSCRPT_RANK_CODE) !== '1' || !local(r)) continue;
+    const x = at(r); if (!x) continue;
+    const u = num(r.SUPLY_HSHLDCO), q = num(r.REQ_CNT), c = num(r.CMPET_RATE);
+    if (u != null) x.units = u;
+    if (q != null) x.req = q;
+    if (c != null) x.rate = c;
+  }
+  for (const r of score) {
+    if (!local(r)) continue;
+    const lo = num(r.LWET_SCORE), av = num(r.AVRG_SCORE), hi = num(r.TOP_SCORE);
+    if (!(lo > 0)) continue;
+    const x = at(r); if (!x) continue;
+    x.low = lo; if (av > 0) x.avg = av; if (hi > 0) x.high = hi;
+  }
+  const list = [...types.values()].filter((x) => x.rate != null || x.req != null || x.low != null);
+  if (!list.length) return null;
+  const area = pick(d, 'SUBSCRPT_AREA_CODE_NM');
+  return { id: `apt-${pick(d, 'HOUSE_MANAGE_NO')}`, name: String(pick(d, 'HOUSE_NM')), region: area, district: district(area, pick(d, 'HSSPLY_ADRES')), end: day(pick(d, 'RCEPT_ENDDE')), winner: day(pick(d, 'PRZWNER_PRESNATN_DE')), types: list };
+}
+
+async function updateResults(details, t) {
+  let old = [];
+  try { old = JSON.parse(await readFile(RESULTS, 'utf8')).results || []; } catch { /* 처음이면 파일이 없음 */ }
+  const kept = new Map(old.filter((x) => isDate(x.end) && x.end >= shift(t, -180)).map((x) => [x.id, x]));
+  const todo = details.filter((d) => { const e = day(pick(d, 'RCEPT_ENDDE')); return e && e < t; });
+  let got = 0;
+  for (const d of todo) {
+    const o = kept.get(`apt-${pick(d, 'HOUSE_MANAGE_NO')}`), w = day(pick(d, 'PRZWNER_PRESNATN_DE'));
+    // 발표 뒤 일주일이 지나고 가점까지 받은 공고는 다시 묻지 않습니다.
+    if (o && o.types.some((x) => x.low) && w && shift(w, 7) < t) continue;
+    const cond = { 'HOUSE_MANAGE_NO::EQ': d.HOUSE_MANAGE_NO };
+    const comp = await call('getAPTLttotPblancCmpet', cond, CMPET);
+    const score = w && w <= t ? await call('getAptLttotPblancScore', cond, CMPET) : [];
+    const r = mapResult(d, comp, score);
+    if (r) { kept.set(r.id, r); got++; }
+  }
+  const results = [...kept.values()].sort((a, b) => b.end.localeCompare(a.end) || a.name.localeCompare(b.name));
+  if (JSON.stringify(results) !== JSON.stringify(old)) await writeFile(RESULTS, JSON.stringify({ updatedAt: t, results }, null, 1) + '\n');
+  console.log(`청약 결과: 새로 확인 ${got}건, 전체 ${results.length}건`);
+}
+
 async function main() {
   const t = today();
   const cur = JSON.parse(await readFile(FILE, 'utf8'));
@@ -138,6 +191,9 @@ async function main() {
       if (day(pick(d, 'RCEPT_ENDDE')) < t) continue;
       const mdl = await call('getAPTLttotPblancMdl', { 'HOUSE_MANAGE_NO::EQ': d.HOUSE_MANAGE_NO }).catch(() => []);
       fresh.push(mapApt(d, mdl));
+    }
+    try { await updateResults(details, t); } catch (e) {
+      console.log(/ (401|403) /.test(e.message) ? '경쟁률·당첨 가점은 활용신청 전이라 건너뜁니다 (공공데이터포털 15098905).' : `경쟁률·당첨 가점은 건너뜁니다: ${e.message}`);
     }
     try {
       const rem = (await call('getRemndrLttotPblancDetail', { 'RCRIT_PBLANC_DE::GTE': shift(t, -30) })).filter((d) => AREAS.includes(d.SUBSCRPT_AREA_CODE_NM));
