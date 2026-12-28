@@ -145,6 +145,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 .filters select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 8px}
 @media (max-width:640px){.filters>label{flex:1 1 calc(50% - 8px);min-width:0}.filters>label select,.filters>label input{flex:1;min-width:0;width:100%}.filters>label[for=f-q]{flex-basis:100%}}
 .filters>label[hidden]{display:none}
+@media (max-width:480px){#f-status{gap:4px}#f-status button{padding-left:9px;padding-right:9px}}
 .list{display:flex;flex-direction:column;gap:12px}
 .note{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:14px 16px;color:var(--sub);font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--soon);border-radius:18px;box-shadow:0 2px 0 var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
@@ -246,6 +247,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
       <button type="button" data-k="open">접수 중</button>
       <button type="button" data-k="soon">접수 예정</button>
       <button type="button" data-k="fav">찜</button>
+      <button type="button" data-k="recent">최근 본</button>
     </div>
     <label for="f-q">검색<input type="search" id="f-q" placeholder="단지·동 이름" autocomplete="off"></label>
     <label for="f-gu" id="f-gu-wrap">구
@@ -468,7 +470,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
       <label for="inc-size">가구원 수 (나와 뱃속 아기 포함)<select id="inc-size"><option value="">선택</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option><option value="6">6명</option><option value="7">7명</option><option value="8">8명 이상</option></select></label>
       <label for="inc-pay">우리 집 월 소득 합계 (만 원)<input type="number" id="inc-pay" min="0" step="10" inputmode="numeric" placeholder="예: 650"></label>
       <label for="inc-asset">총자산에서 빚을 뺀 금액 (만 원)<input type="number" id="inc-asset" min="0" step="100" inputmode="numeric" placeholder="예: 20000"></label>
-      <label for="inc-land">그중 땅·건물 (만 원, 없으면 0)<input type="number" id="inc-land" min="0" step="100" inputmode="numeric" placeholder="예: 0"></label>
+      <label for="inc-land">그중 땅·건물 공시가격 (만 원, 없으면 0)<input type="number" id="inc-land" min="0" step="100" inputmode="numeric" placeholder="예: 0"></label>
       <label for="inc-car">가장 비싼 차의 현재 가액 (만 원, 없으면 0)<input type="number" id="inc-car" min="0" step="100" inputmode="numeric" placeholder="예: 1500"></label>
     </div>
     <label for="inc-dual" class="chk"><input type="checkbox" id="inc-dual">부부 둘 다 소득이 있어요</label>
@@ -596,7 +598,7 @@ function card(x,t,fit){const st=stateOf(x,t),site=SITES[x.site]||SITES.applyhome
  '<div class="acts"><button type="button" class="fav" data-fav="'+esc(x.id)+'" aria-pressed="'+fav+'" aria-label="'+esc(x.name)+(fav?' 찜 취소':' 찜하기')+'">'+(fav?'찜 취소':'찜하기')+'</button>'+
  '<button type="button" class="fav bell" data-al="'+esc(x.id)+'" aria-label="'+esc(x.name)+' 일정을 캘린더에 추가">캘린더에 추가</button>'+
  '<button type="button" class="fav" data-share="'+esc(x.id)+'" aria-label="'+esc(x.name)+' 공유">공유</button></div></div>'+
- '<div class="pills">'+stPill+(fit!=null?'<span class="pill '+(fit>=70?'open':fit<45?'plain':'soon')+' num">내 조건 '+(fit>=70?'잘 맞음':fit<45?'맞지 않음':'조건부')+'</span>':'')+(x.kind?'<span class="pill">'+esc(x.kind)+'</span>':'')+(Array.isArray(x.tags)?x.tags.map(g=>'<span class="pill plain">'+esc(g)+'</span>').join(''):'')+'</div>'+
+ '<div class="pills">'+stPill+(isNew(x,t)?'<span class="pill open">새 공고</span>':'')+(fit!=null?'<span class="pill '+(fit>=70?'open':fit<45?'plain':'soon')+' num">내 조건 '+(fit>=70?'잘 맞음':fit<45?'맞지 않음':'조건부')+'</span>':'')+(x.kind?'<span class="pill">'+esc(x.kind)+'</span>':'')+(Array.isArray(x.tags)?x.tags.map(g=>'<span class="pill plain">'+esc(g)+'</span>').join(''):'')+'</div>'+
  '<dl class="facts"><div><dt>'+esc(x.priceLabel||'분양가')+'</dt><dd class="num">'+esc(priceText(x))+(x.priceNote?' <span class="sub" style="font-weight:400">'+esc(x.priceNote)+'</span>':'')+(x._hit&&x._hit.length&&x._hit.length<(x.types||[]).length?'<span class="hit">고른 조건에 맞는 주택형 '+x._hit.length+'개: '+esc(x._hit.slice(0,3).map(q=>q.n.replace('전용 ','')+' '+won(q.p)).join(', '))+(x._hit.length>3?' 등':'')+'</span>':'')+'</dd></div>'+
  '<div><dt>공급</dt><dd class="num">'+esc(x.units?Number(x.units).toLocaleString('ko-KR')+'세대':'공고문 확인')+(x.unitsNote?' <span class="sub" style="font-weight:400">'+esc(x.unitsNote)+'</span>':'')+'</dd></div>'+
  '<div><dt>접수 기간</dt><dd class="num">'+(x.startUnknown?'시작일 미확인 ~ '+esc(fmtD(x.end)):esc(span(x.start,x.end)))+'</dd></div>'+
@@ -618,7 +620,11 @@ function hitTypes(x,size,budget){const z=SZ[size],T=(x.types||[]).map(q=>({n:q.n
  if(budget&&Number(x.priceMin)>budget)return [];
  const m=/전용 (\d+)(?:~(\d+))?㎡/.exec(x.priceNote||'');if(z&&m&&(+m[1]>z[1]||+(m[2]||m[1])<z[0]))return [];
  return null}
-function render(){const t=today();renderShared(t);renderGuide();renderMine();
+// 최근 본 공고 12개까지. 새 공고 표시는 이 기기에서 처음 보인 날부터 3일, 첫 방문 때의 공고는 표시하지 않습니다.
+function sawIt(id){S.seen=[id].concat((Array.isArray(S.seen)?S.seen:[]).filter(i=>i!==id)).slice(0,12)}
+function markNew(){if(!rows||!rows.length)return;const t=today(),first=!S.known||typeof S.known!=='object',K=first?{}:S.known,o={};rows.forEach(x=>{o[x.id]=K[x.id]!=null?K[x.id]:(first?'':t)});if(JSON.stringify(o)!==JSON.stringify(S.known)){S.known=o;save()}}
+function isNew(x,t){const d=(S.known||{})[x.id];return !!d&&isDate(d)&&diff(t,d)<3}
+function render(){const t=today();markNew();renderShared(t);renderGuide();renderMine();
  document.querySelectorAll('#f-region button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.region));
  document.querySelectorAll('#f-status button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.status));
  $('f-budget').value=String(S.budget||0);$('f-kind').value=S.kind||'';$('f-gu').value=S.gu||'';$('f-gu-wrap').hidden=S.region!=='seoul';$('f-size').value=S.size||'';$('f-sort').value=S.sort||'';$('f-reset').hidden=!(S.budget||S.size||S.kind||S.q||S.gu||S.sort);
@@ -630,7 +636,7 @@ function render(){const t=today();renderShared(t);renderGuide();renderMine();
  $('s-soon').textContent=metro.filter(x=>x._s==='soon').length;
  $('s-songpa').textContent=live.filter(x=>inRegion(x,'seoul',S.gu)).length;$('s-gu-label').textContent=(S.gu||'서울')+' 공고';
  $('s-fav').textContent=live.filter(x=>S.fav[x.id]).length;
- let v=live.filter(x=>inRegion(x,S.region,S.gu));
+ const seen=Array.isArray(S.seen)?S.seen:[],rec=S.status==='recent';let v=rec?live.filter(x=>seen.indexOf(x.id)>=0):live.filter(x=>inRegion(x,S.region,S.gu));
  if(S.status==='open')v=v.filter(x=>x._s!=='soon');
  if(S.status==='soon')v=v.filter(x=>x._s==='soon');
  if(S.status==='fav')v=v.filter(x=>S.fav[x.id]);
@@ -639,12 +645,13 @@ function render(){const t=today();renderShared(t);renderGuide();renderMine();
  if(S.q){const q=String(S.q).replace(/\s/g,'').toLowerCase();v=v.filter(x=>[x.name,x.district,x.dong,x.builder,x.kind].join('').replace(/\s/g,'').toLowerCase().indexOf(q)>=0)}
  const rank={last:0,open:1,soon:2},hp=hasProf(),g=gajeom();
  if(hp)v.forEach(x=>{const j=judge(x,S.prof,g);x._fit=j?j.s:0});
- $('fit-note').innerHTML=S.sort==='end'?'마감이 빠른 공고부터 보여 드립니다.':S.sort==='price'?'분양가가 낮은 공고부터 보여 드립니다. 임대처럼 분양가가 없는 공고는 뒤에 나옵니다.':hp?'저장해 둔 내 조건에 잘 맞는 공고부터 보여 드립니다. 로그인 없이 이 기기에 저장되어 다음에 열어도 그대로입니다. <a href="#chucheon">조건 고치기</a>':'내 조건을 한 번 저장해 두면 로그인 없이도 열 때마다 나에게 맞는 공고가 먼저 나옵니다. <a href="#chucheon">내 조건 입력하기</a>';
+ $('fit-note').innerHTML=rec&&!S.sort?'자세히 펼쳐 본 공고를 지역과 상관없이 최근 순서로 보여 드립니다. 접수가 끝난 공고는 빠집니다.':S.sort==='end'?'마감이 빠른 공고부터 보여 드립니다.':S.sort==='price'?'분양가가 낮은 공고부터 보여 드립니다. 임대처럼 분양가가 없는 공고는 뒤에 나옵니다.':hp?'저장해 둔 내 조건에 잘 맞는 공고부터 보여 드립니다. 로그인 없이 이 기기에 저장되어 다음에 열어도 그대로입니다. <a href="#chucheon">조건 고치기</a>':'내 조건을 한 번 저장해 두면 로그인 없이도 열 때마다 나에게 맞는 공고가 먼저 나옵니다. <a href="#chucheon">내 조건 입력하기</a>';
  const P=x=>{const q=(x._hit||[]).map(k=>k.p).filter(Boolean);return q.length?Math.min(...q):Number(x.priceMin)||1e9};
- v.sort((a,b)=>(S.sort==='end'?a.end.localeCompare(b.end):S.sort==='price'?P(a)-P(b):hp?b._fit-a._fit:0)||rank[a._s]-rank[b._s]||(a._s==='soon'?(a.startUnknown?a.end:a.start).localeCompare(b.startUnknown?b.end:b.start):a.end.localeCompare(b.end))||String(a.name).localeCompare(String(b.name)));
+ v.sort((a,b)=>(rec&&!S.sort?seen.indexOf(a.id)-seen.indexOf(b.id):S.sort==='end'?a.end.localeCompare(b.end):S.sort==='price'?P(a)-P(b):hp?b._fit-a._fit:0)||rank[a._s]-rank[b._s]||(a._s==='soon'?(a.startUnknown?a.end:a.start).localeCompare(b.startUnknown?b.end:b.start):a.end.localeCompare(b.end))||String(a.name).localeCompare(String(b.name)));
+ const nw=metro.filter(x=>isNew(x,t)).length;if(nw)$('fit-note').innerHTML='<b>새로 올라온 공고가 '+nw+'건 있습니다.</b> '+$('fit-note').innerHTML;
  const unk=S.budget||S.size?v.filter(x=>!x._hit&&!(S.size?/전용 \d+/.test(x.priceNote||''):Number(x.priceMin)>0)).length:0;if(unk)$('fit-note').innerHTML+=' '+(S.size?'면적':'금액')+'을 확인하지 못한 공고 '+unk+'건도 함께 보여 드립니다.';
  document.querySelectorAll('.sum button').forEach(b=>{const k=b.dataset.sum;b.setAttribute('aria-pressed',k==='seoul'?(S.region==='seoul'&&S.status==='all'):(S.region==='metro'&&S.status===k))});
- if(!v.length){L.innerHTML='<div class="note">'+(S.status==='fav'?'찜한 공고가 없습니다. 공고 카드의 <b>찜하기</b>를 누르면 여기에 모입니다.':S.region==='seoul'&&S.gu&&S.status==='all'&&!S.budget&&!S.q&&!S.kind&&!S.size?'지금 '+esc(S.gu)+'에는 접수 중이거나 예정된 공고가 없습니다. 새 공고가 올라오면 이 목록에 나타납니다. 구를 <b>서울 전체</b>로 바꾸면 다른 구의 공고가 보입니다. 서울 거주자는 서울 어느 구의 단지든 해당지역으로 신청할 수 있습니다.':(S.q?'검색어에 맞는 공고가 없습니다. 검색어를 지우거나 지역을 넓혀 보세요.':'조건에 맞는 공고가 없습니다. 지역, 유형, 예산, 면적을 넓혀 보세요.'))+'</div>';return}
+ if(!v.length){L.innerHTML='<div class="note">'+(S.status==='fav'?'찜한 공고가 없습니다. 공고 카드의 <b>찜하기</b>를 누르면 여기에 모입니다.':rec?(seen.some(i=>live.some(x=>x.id===i))?'최근 본 공고 중 고른 조건에 맞는 것이 없습니다. 유형, 예산, 면적을 넓혀 보세요.':'최근 본 공고가 없습니다. 카드의 <b>조건·일정·신청 순서 보기</b>를 펼치면 여기에 모입니다.'):S.region==='seoul'&&S.gu&&S.status==='all'&&!S.budget&&!S.q&&!S.kind&&!S.size?'지금 '+esc(S.gu)+'에는 접수 중이거나 예정된 공고가 없습니다. 새 공고가 올라오면 이 목록에 나타납니다. 구를 <b>서울 전체</b>로 바꾸면 다른 구의 공고가 보입니다. 서울 거주자는 서울 어느 구의 단지든 해당지역으로 신청할 수 있습니다.':(S.q?'검색어에 맞는 공고가 없습니다. 검색어를 지우거나 지역을 넓혀 보세요.':'조건에 맞는 공고가 없습니다. 지역, 유형, 예산, 면적을 넓혀 보세요.'))+'</div>';return}
  const sid=sharedId();if(sid)v=v.filter(x=>x.id!==sid);
  L.innerHTML=v.length?v.map(x=>card(x,t,hp?x._fit:null)).join(''):'<div class="note">이 조건에 맞는 공고는 위의 공유받은 공고뿐입니다.</div>'}
 function toggleAlert(id){const x=(rows||[]).find(r=>r.id===id);if(!x)return;const t=today(),z=s=>s.replace(/-/g,''),next=s=>new Date(utc(s)+864e5).toISOString().slice(0,10),ic=s=>String(s==null?'':s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
@@ -714,7 +721,7 @@ document.addEventListener('change',e=>{const el=e.target;
  else if(el.id&&el.id.indexOf('c-')===0){S.calc={home:$('c-home').value,fam:$('c-fam').value,acc:$('c-acc').value,sp:$('c-sp').value};save();calc();famCalc(false);render()}
  else if(el.id&&el.id.indexOf('q-')===0)famCalc(true);
  else if(el.id&&el.id.indexOf('d-')===0){if(el.id==='d-wed'&&!S.fam)$('q-spouse').checked=!!el.value;autoCalc(true)}});
-document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.d){if(d.open)S.openIds[d.dataset.d]=1;else delete S.openIds[d.dataset.d];save()}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.d){if(d.open){if(!S.openIds[d.dataset.d])sawIt(d.dataset.d);S.openIds[d.dataset.d]=1}else delete S.openIds[d.dataset.d];save()}},true);
 function opt(sel,list){sel.innerHTML='<option value="">선택</option>'+list.map(o=>'<option value="'+o[0]+'">'+esc(o[1])+' ('+o[0]+'점)</option>').join('')}
 function setupCalc(){const h=[[0,'유주택 또는 만 30세 미만 미혼'],[2,'1년 미만']];for(let y=1;y<15;y++)h.push([2+2*y,y+'년 이상 '+(y+1)+'년 미만']);h.push([32,'15년 이상']);
  const f=[];for(let n=0;n<6;n++)f.push([5+5*n,n+'명']);f.push([35,'6명 이상']);
@@ -753,7 +760,8 @@ const RULES=[
 {n:'공공분양 신혼부부·생애최초 특별공급',p:130,d:200,sale:1,first:[100,120],land:21550,car:4542,m:x=>x.kind==='공공 분양'},
 {n:'공공분양 신생아 특별공급',p:140,d:200,sale:1,first:[100,120],land:21550,car:4542,m:x=>x.kind==='공공 분양'},
 {n:'민영 분양 신혼부부 특별공급',p:140,d:160,sale:1,first:[100,120],draw:33100,m:x=>x.kind==='민영 분양'},
-{n:'민영 분양 생애최초 특별공급',p:160,sale:1,first:[130,130],draw:33100,m:x=>x.kind==='민영 분양'}];
+{n:'민영 분양 생애최초 특별공급',p:160,sale:1,first:[130,130],draw:33100,m:x=>x.kind==='민영 분양'},
+{n:'민영 분양 신생아 특별공급 · 2세 미만 자녀, 전용 85㎡ 이하',p:160,sale:1,first:[130,130],draw:33100,m:x=>x.kind==='민영 분양'}];
 function incJudge(r,I){const n=I.size,over=[],may=[],lim=[],w=v=>{v=Math.floor(v);const e=Math.floor(v/10000),m=v%10000;return (e?e+"억 ":"")+(m||!e?m.toLocaleString("ko-KR")+"만 원":"원").trim()};let seen=0,miss=[],tip='';
  const base=r.sale&&n<=3?INC3:INC[n]||0,dual=I.dual&&n>1&&r.d,plus=r.add?(n===1?20:n===2?10:0):0,pc=(dual?r.d:r.p)+plus,mx=dual?r.dmax:r.max;
  if(n){const L=base*pc/1e6;lim.push('소득 월 '+w(L)+' 이하 ('+pc+'%)');
@@ -866,7 +874,7 @@ $('f-q').value=S.q||'';$('f-q').addEventListener('input',e=>{S.q=e.target.value.
 $('p-eg-use').addEventListener('click',()=>{const t=$('p-text');t.value=$('p-eg').textContent;S.prof.text=t.value;save();t.focus()});
 $('v-chucheon').addEventListener('change',e=>{const el=e.target,P=S.prof;if(el.dataset&&el.dataset.sp){if(el.checked)P.sp[el.dataset.sp]=1;else delete P.sp[el.dataset.sp]}else if(el.id==='p-text')P.text=el.value;else if(el.id==='p-budget')P.budget=el.value;else if(el.id&&el.id.indexOf('p-')===0)P[el.id.slice(2)]=el.value;save();renderRec()});
 $('p-budget').addEventListener('input',e=>{S.prof.budget=e.target.value;save();renderRec()});
-$('rec').addEventListener('click',e=>{const b=e.target.closest('button[data-see]');if(!b)return;const id=b.dataset.see;S.openIds[id]=1;S.region='metro';S.status='all';S.budget=0;S.kind='';S.size='';S.q='';$('f-q').value='';save();render();window._keep=1;setTimeout(()=>{window._keep=0},500);location.hash='gonggo';route();const c=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(c)c.scrollIntoView({block:'start'})});
+$('rec').addEventListener('click',e=>{const b=e.target.closest('button[data-see]');if(!b)return;const id=b.dataset.see;S.openIds[id]=1;sawIt(id);S.region='metro';S.status='all';S.budget=0;S.kind='';S.size='';S.q='';$('f-q').value='';save();render();window._keep=1;setTimeout(()=>{window._keep=0},500);location.hash='gonggo';route();const c=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(c)c.scrollIntoView({block:'start'})});
 const VIEWS=['gonggo','iljeong','chucheon','gajeom','bangbeop'];
 function route(){let v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='gonggo';
  VIEWS.forEach(k=>{$('v-'+k).hidden=k!==v});if(v==='chucheon')renderRec();if(v==='iljeong')renderCal();if(v==='gajeom')loadPast();
