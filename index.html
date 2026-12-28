@@ -335,6 +335,9 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .inc .pill{display:inline-block;white-space:nowrap}
 .inc p{font-size:13px;color:var(--sub);margin:2px 0 0}
 .inc a{color:var(--accent);display:block;padding:4px 0}
+.auto>summary,.more>summary{cursor:pointer;font-family:var(--display);font-size:16px;padding:4px 0}
+.more>summary{font-size:15px;color:var(--accent)}
+.auto[open]>*+*{margin-top:10px}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto;margin:2px 0 0}
 .score{display:flex;align-items:baseline;gap:8px}
@@ -438,9 +441,19 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 </section>
 
 <section id="v-gajeom" aria-label="내 가점" hidden>
-  <div class="panel">
+  <div class="seg" role="group" aria-label="내 가점 안에서 고르기" id="gv">
+    <button type="button" data-gv="calc" aria-pressed="true">가점 계산</button>
+    <button type="button" data-gv="past" aria-pressed="false">지난 당첨 가점</button>
+    <button type="button" data-gv="inc" aria-pressed="false">소득 기준</button>
+  </div>
+  <div class="panel" id="gp-calc" style="margin-top:14px">
     <h2>청약 가점 계산기</h2>
     <p class="sub">민영주택 일반공급 가점제 기준입니다. 만점은 84점이고, 입력한 값은 이 기기에만 저장됩니다.</p>
+    <div>
+      <div class="score"><b class="num" id="c-total">0</b><span>점 / 84점</span></div>
+      <div class="bar" aria-hidden="true"><i id="c-bar"></i></div>
+    </div>
+    <p class="sub" id="c-hint">세 항목을 고르면 점수가 계산됩니다.</p>
     <div class="auto">
       <h3>날짜를 넣으면 알아서 계산해 드려요</h3>
       <div class="calc">
@@ -452,8 +465,8 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
       <label for="d-own" class="chk"><input type="checkbox" id="d-own">나, 배우자 또는 세대원이 지금 집을 갖고 있어요</label>
       <p class="sub" id="d-msg" role="status">생년월일과 통장 가입일만 넣어도 계산됩니다. 날짜를 모르면 아래에서 직접 고르세요.</p>
     </div>
-    <div class="auto">
-      <h3>부양가족, 몇 명인지 세어 드려요</h3>
+    <details class="auto" id="fam-box">
+      <summary>부양가족, 몇 명인지 세어 드려요</summary>
       <p class="sub">나는 빼고 셉니다. 형제자매는 함께 살아도 들어가지 않아요.</p>
       <label for="q-spouse" class="chk"><input type="checkbox" id="q-spouse">혼인신고한 배우자가 있어요 (주소가 달라도 1명)</label>
       <div class="calc">
@@ -464,28 +477,26 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
       </div>
       <label for="q-head" class="chk"><input type="checkbox" id="q-head">내가 세대주예요 (부모님을 세려면 필요)</label>
       <p class="sub" id="q-msg" role="status"></p>
-    </div>
+    </details>
     <div class="calc">
       <label for="c-home">무주택 기간 (최대 32점)<select id="c-home"></select></label>
       <label for="c-fam">부양가족 수 (최대 35점)<select id="c-fam"></select></label>
       <label for="c-acc">청약통장 가입 기간 (최대 17점)<select id="c-acc"></select></label>
       <label for="c-sp">배우자 통장 (통장 점수에 더함)<select id="c-sp"><option value="0">없음 또는 미혼</option><option value="1">1년 미만 (+1점)</option><option value="2">1년 이상 2년 미만 (+2점)</option><option value="3">2년 이상 (+3점)</option></select></label>
     </div>
-    <div>
-      <div class="score"><b class="num" id="c-total">0</b><span>점 / 84점</span></div>
-      <div class="bar" aria-hidden="true"><i id="c-bar"></i></div>
-    </div>
-    <p class="sub" id="c-hint">세 항목을 고르면 점수가 계산됩니다.</p>
-    <p class="sub">무주택 기간은 만 30세가 된 날과 혼인신고일 중 빠른 날부터 셉니다. 배우자의 통장 가입 기간은 절반까지 인정되어 최대 3점을 더하지만, 통장 항목 합계는 17점을 넘지 못합니다. 집을 팔았던 적이 있으면 그날과 위 날짜 중 늦은 날부터 셉니다. 실제 점수는 오늘이 아니라 입주자모집공고일을 기준으로 하니, 신청할 때 청약홈에서 다시 확인하세요. 부양가족은 뱃속 아기, 결혼한 적이 있는 자녀, 해외에 오래 머무는 가족을 빼고 세며, 부모가 모두 사망한 손자녀는 자녀처럼 셉니다. 가점이 낮아도 추첨제 물량과 특별공급은 신청할 수 있습니다.</p>
+    <details class="more"><summary>어떻게 세나요</summary>
+    <p class="sub" style="margin-top:6px">무주택 기간은 만 30세가 된 날과 혼인신고일 중 빠른 날부터 셉니다. 배우자의 통장 가입 기간은 절반까지 인정되어 최대 3점을 더하지만, 통장 항목 합계는 17점을 넘지 못합니다. 집을 팔았던 적이 있으면 그날과 위 날짜 중 늦은 날부터 셉니다. 실제 점수는 오늘이 아니라 입주자모집공고일을 기준으로 하니, 신청할 때 청약홈에서 다시 확인하세요. 부양가족은 뱃속 아기, 결혼한 적이 있는 자녀, 해외에 오래 머무는 가족을 빼고 세며, 부모가 모두 사망한 손자녀는 자녀처럼 셉니다. 가점이 낮아도 추첨제 물량과 특별공급은 신청할 수 있습니다.</p>
+    </details>
+    <button type="button" class="btn2" data-gv="past" style="align-self:flex-start">지난 당첨 가점과 비교하기</button>
   </div>
-  <div class="panel" id="past" hidden style="margin-top:16px">
+  <div class="panel" id="past" hidden style="margin-top:14px">
     <h2>지난 청약의 당첨 가점과 내 점수</h2>
     <div class="calc"><label for="past-area">지역<select id="past-area"><option value="서울">서울</option><option value="경기">경기</option><option value="인천">인천</option></select></label></div>
     <div id="past-out" class="inc"></div>
     <button type="button" class="fav" id="past-more" style="align-self:flex-start" hidden>더 보기</button>
     <p class="sub">한국부동산원 청약홈 공공데이터의 1순위 해당지역 결과입니다. 공급보다 신청이 적었던 주택형은 신청 수를 적었고, 추첨으로만 뽑거나 미달이면 가점이 없습니다. 최저 가점은 그 주택형에서 가점으로 당첨된 가장 낮은 점수이고, 다음 청약의 당첨을 뜻하지 않습니다.</p>
   </div>
-  <div class="panel" style="margin-top:16px">
+  <div class="panel" id="gp-inc" hidden style="margin-top:14px">
     <h2>소득 기준에 맞을까</h2>
     <p class="sub">세금 떼기 전 금액으로 넣어 주세요. 아는 칸만 채워도 되고, 입력한 값은 이 기기에만 저장됩니다.</p>
     <div class="calc">
@@ -742,6 +753,7 @@ function renderMine(){renderUrge();const M=$('mine'),t=today();if(rows===null){M
  $('mine-list').innerHTML=list.map(r=>{const site=SITES[r.x.site]||SITES.applyhome,url=typeof r.x.url==='string'&&r.x.url.indexOf('https://')===0?r.x.url:site.url;
   return '<div class="mrow"><div class="mname">'+esc(r.x.name)+'</div><ol class="stepper">'+names.map((nm,i)=>'<li class="'+(i<r.g.n?'done':i===r.g.n?'now':'')+'">'+nm+'</li>').join('')+'</ol><p>'+esc(r.g.msg)+'</p><div class="go">'+(r.g.act?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r.g.act)+'</a>':'')+(r.g.n<=1?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'">신청했어요</button>':'')+(r.g.n===2?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'">신청 표시 취소</button>':'')+'<button type="button" class="fav" data-unfav="'+esc(r.x.id)+'">찜 취소</button>'+'</div></div>'}).join('')}
 function stamp(){const el=$('stamp');if(meta&&isDate(meta.updatedAt)){el.textContent='서울 거주자 기준 · '+fmtD(meta.updatedAt)+' 갱신'}else if(rows===null&&loadFailed){el.textContent='공고를 불러오지 못했습니다.'}else if(rows){el.textContent='서울 거주자 기준 · 하루 여러 번 새 공고를 찾아 갱신합니다.'}}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-togv]');if(a){S.gv=a.dataset.togv;save();showGv()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.parentElement&&b.parentElement.id==='f-region'){S.region=b.dataset.k;save();render()}
  else if(b.parentElement&&b.parentElement.id==='f-status'){S.status=b.dataset.k;save();render()}
@@ -750,6 +762,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.unfav){const id=b.dataset.unfav;delete S.fav[id];delete S.todo[id];if(S.keep)delete S.keep[id];save();render()}
  else if(b.dataset.al){toggleAlert(b.dataset.al)}
  else if(b.dataset.applied){const id=b.dataset.applied;S.todo[id]=S.todo[id]||{};S.todo[id][4]=S.todo[id][4]?0:1;save();render()}
+ else if(b.dataset.gv){S.gv=b.dataset.gv;save();showGv();if(S.gv==='past')loadPast();if(!b.closest('#gv')){$('v-gajeom').scrollIntoView({block:'start'});$('gv').querySelector('[aria-pressed=true]').focus({preventScroll:true})}}
  else if(b.dataset.cmp){const id=b.dataset.cmp,C=Array.isArray(S.cmp)?S.cmp.filter(i=>(rows||[]).some(x=>x.id===i&&stateOf(x,today())!=='ended')):[];if(C.indexOf(id)>=0)S.cmp=C.filter(i=>i!==id);else S.cmp=C.concat(id).slice(-3);const cd=b.closest('#list')&&b.closest('.card'),y=cd?cd.getBoundingClientRect().top:0;save();render();if(cd){const n=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(n)scrollBy(0,n.getBoundingClientRect().top-y)}}
  else if(b.dataset.fav){const id=b.dataset.fav;if(S.fav[id])delete S.fav[id];else S.fav[id]=1;save();render()}});
 document.addEventListener('change',e=>{const el=e.target;
@@ -822,12 +835,14 @@ function myScore(){return [S.calc.home,S.calc.fam,S.calc.acc].every(v=>v!==''&&v
 // 공고 카드 안: 같은 구(시)의 지난 당첨 가점을 먼저, 모자라면 같은 시·도의 최근 단지로 채워 세 곳까지
 function pastIn(x){if(!past)return '';const D=String(x.district||''),L=past.filter(r=>r.region===x.region&&r.id!==x.id&&r.types.some(t=>t.low)),A=L.filter(r=>D&&r.district===D),B=L.filter(r=>A.indexOf(r)<0),R=A.concat(B).slice(0,3),me=myScore(),rg=(a,u)=>{const m=Math.min(...a),M=Math.max(...a),f=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:1});return (m===M?f(m):f(m)+'~'+f(M))+u};if(!R.length)return '';
  return '<h4>지난 청약의 당첨 가점</h4>'+(A.length?'':'<p class="sub">최근 '+esc(D||'이 지역')+' 결과가 없어 '+esc(x.region)+'의 다른 단지를 보여 드립니다.</p>')+'<ul class="c">'+R.map(r=>{const T=r.types.filter(t=>t.low),lo=T.map(t=>t.low),ra=T.map(t=>t.rate).filter(v=>v!=null),k=me==null?0:T.filter(t=>me>=t.low).length;
-  return '<li><b>'+esc(r.name)+'</b> <span class="sub">'+esc(r.district||'')+(isDate(r.winner)?' · '+esc(fmtD(r.winner))+' 발표':'')+'</span><br>최저 가점 '+rg(lo,'점')+(ra.length?' · 경쟁률 '+rg(ra,' 대 1'):'')+(me!=null?'<br><span class="sub">내 점수 '+me+'점이면 주택형 '+T.length+'개 중 '+k+'개에서 최저 가점 이상</span>':'')+'</li>'}).join('')+'</ul><p class="sub">'+(me==null?'<a href="#gajeom">내 가점</a>을 계산해 두면 비교해 드립니다. ':'')+'지난 결과이며 이 단지의 당첨을 뜻하지 않습니다.</p>'}
+  return '<li><b>'+esc(r.name)+'</b> <span class="sub">'+esc(r.district||'')+(isDate(r.winner)?' · '+esc(fmtD(r.winner))+' 발표':'')+'</span><br>최저 가점 '+rg(lo,'점')+(ra.length?' · 경쟁률 '+rg(ra,' 대 1'):'')+(me!=null?'<br><span class="sub">내 점수 '+me+'점이면 주택형 '+T.length+'개 중 '+k+'개에서 최저 가점 이상</span>':'')+'</li>'}).join('')+'</ul><p class="sub">'+(me==null?'<a href="#gajeom" data-togv="calc">내 가점</a>을 계산해 두면 비교해 드립니다. ':'')+'지난 결과이며 이 단지의 당첨을 뜻하지 않습니다.</p>'}
 function fillPast(){document.querySelectorAll('.pastin').forEach(d=>{const x=(rows||[]).find(r=>r.id===d.dataset.p);if(x)d.innerHTML=pastIn(x)})}
 let past=null,pastN=5,pastAt=0;
 async function loadPast(){if(pastAt&&Date.now()-pastAt<600000)return;pastAt=Date.now();try{const r=await fetch('data/results.json');if(!r.ok)return;const j=await r.json();past=Array.isArray(j.results)?j.results.filter(x=>x&&x.name&&Array.isArray(x.types)):null;renderPast();fillPast()}catch(e){}}
-function renderPast(){const B=$('past');B.hidden=!(past&&past.length);if(B.hidden)return;const A=$('past-area').value,L=past.filter(x=>x.region===A),me=myScore(),n1=v=>Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
- $('past-out').innerHTML=(me==null?'<p>위에서 세 항목을 채우면 내 점수와 비교해 드려요.</p>':'')+(L.length?L.slice(0,pastN).map(x=>'<div><h3>'+esc(x.name)+'</h3><p>'+esc([x.region,x.district].filter(Boolean).join(' '))+(isDate(x.winner)?' · '+esc(fmtD(x.winner))+' 발표':'')+'</p>'+x.types.map(t=>'<p><b>'+esc(t.name)+'</b> '+esc([t.rate!=null?'경쟁률 '+n1(t.rate)+' 대 1':(t.req!=null?'신청 '+n1(t.req)+'건'+(t.units?' / 공급 '+n1(t.units)+'세대':''):''),t.low?'최저 가점 '+n1(t.low)+'점':(isDate(x.winner)&&x.winner>=today()?'가점은 발표 뒤 표시':'가점 자료 없음')].filter(Boolean).join(' · '))+(me!=null&&t.low?' <span class="pill '+(me>=t.low?'open':'')+'">'+(me>t.low?'내 점수가 '+n1(me-t.low)+'점 높음':me===t.low?'내 점수와 같음':'내 점수가 '+n1(t.low-me)+'점 낮음')+'</span>':'')+'</p>').join('')+'</div>').join(''):'<p>이 지역의 최근 결과가 없습니다.</p>');
+const GV=['calc','past','inc'];
+function showGv(){const g=GV.indexOf(S.gv)>=0?S.gv:'calc';document.querySelectorAll('#gv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gv===g));$('gp-calc').hidden=g!=='calc';$('past').hidden=g!=='past';$('gp-inc').hidden=g!=='inc'}
+function renderPast(){if(!(past&&past.length)){$('past-out').innerHTML='<p>'+(past?'아직 받은 지난 결과가 없습니다.':'지난 결과를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.')+'</p>';$('past-more').hidden=true;return}const A=$('past-area').value,L=past.filter(x=>x.region===A),me=myScore(),n1=v=>Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
+ $('past-out').innerHTML=(me==null?'<p><a href="#gajeom" data-togv="calc">가점 계산</a>에서 세 항목을 채우면 내 점수와 비교해 드려요.</p>':'')+(L.length?L.slice(0,pastN).map(x=>'<div><h3>'+esc(x.name)+'</h3><p>'+esc([x.region,x.district].filter(Boolean).join(' '))+(isDate(x.winner)?' · '+esc(fmtD(x.winner))+' 발표':'')+'</p>'+x.types.map(t=>'<p><b>'+esc(t.name)+'</b> '+esc([t.rate!=null?'경쟁률 '+n1(t.rate)+' 대 1':(t.req!=null?'신청 '+n1(t.req)+'건'+(t.units?' / 공급 '+n1(t.units)+'세대':''):''),t.low?'최저 가점 '+n1(t.low)+'점':(isDate(x.winner)&&x.winner>=today()?'가점은 발표 뒤 표시':'가점 자료 없음')].filter(Boolean).join(' · '))+(me!=null&&t.low?' <span class="pill '+(me>=t.low?'open':'')+'">'+(me>t.low?'내 점수가 '+n1(me-t.low)+'점 높음':me===t.low?'내 점수와 같음':'내 점수가 '+n1(t.low-me)+'점 낮음')+'</span>':'')+'</p>').join('')+'</div>').join(''):'<p>이 지역의 최근 결과가 없습니다.</p>');
  $('past-more').hidden=L.length<=pastN}
 $('past-area').addEventListener('change',()=>{pastN=5;renderPast()});$('past-more').addEventListener('click',()=>{pastN+=10;renderPast()});
 function setupInc(){const I=S.inc||{};$('inc-size').value=I.size?String(I.size):'';$('inc-dual').checked=!!I.dual;['pay','asset','land','car'].forEach(k=>$('inc-'+k).value=I[k]==null?'':I[k]);incCalc(false);
@@ -929,7 +944,7 @@ $('p-budget').addEventListener('input',e=>{S.prof.budget=e.target.value;save();r
 $('rec').addEventListener('click',e=>{const b=e.target.closest('button[data-see]');if(!b)return;const id=b.dataset.see;S.openIds[id]=1;sawIt(id);S.region='metro';S.status='all';S.budget=0;S.kind='';S.size='';S.q='';$('f-q').value='';save();render();window._keep=1;setTimeout(()=>{window._keep=0},500);location.hash='gonggo';route();const c=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(c)c.scrollIntoView({block:'start'})});
 const VIEWS=['gonggo','iljeong','chucheon','gajeom','bangbeop'];
 function route(){let v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='gonggo';
- VIEWS.forEach(k=>{$('v-'+k).hidden=k!==v});if(v==='chucheon')renderRec();if(v==='iljeong')renderCal();if(v==='gajeom')loadPast();
+ VIEWS.forEach(k=>{$('v-'+k).hidden=k!==v});if(v==='chucheon')renderRec();if(v==='iljeong')renderCal();if(v==='gajeom'){showGv();loadPast()}
  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 addEventListener('hashchange',e=>{route();if(/#g-/.test(location.hash)||/#g-/.test(e.oldURL||''))render();if(window._keep)window._keep=0;else scrollTo(0,navY())});
 // 뒤로 가기로 돌아오면 보던 자리로, 새로 누른 탭은 맨 위로
