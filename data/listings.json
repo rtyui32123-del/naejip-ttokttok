@@ -292,53 +292,6 @@
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000648&pblancNo=2026000648"
   },
   {
-   "id": "rm-armuse-xi",
-   "name": "아르뮤제자이",
-   "region": "경기",
-   "district": "안산시",
-   "dong": "성포동",
-   "builder": "우리자산신탁 주식회사",
-   "phone": "18333367",
-   "kind": "무순위",
-   "tags": [
-    "무순위(사후)"
-   ],
-   "site": "applyhome",
-   "start": "2026-12-28",
-   "end": "2026-12-28",
-   "winner": "2027-01-04",
-   "announce": "2026-12-21",
-   "schedule": [
-    {
-     "date": "2026-12-21",
-     "label": "입주자모집공고"
-    },
-    {
-     "date": "2026-12-28",
-     "label": "접수"
-    },
-    {
-     "date": "2027-01-04",
-     "label": "당첨자 발표"
-    },
-    {
-     "date": "2027-01-05",
-     "label": "계약"
-    }
-   ],
-   "conditions": [
-    "입주 예정 2031년 3월",
-    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
-   ],
-   "source": "한국부동산원 청약홈 공공데이터",
-   "priceMin": 110500,
-   "priceMax": 110500,
-   "priceNote": "전용 84㎡ · 주택형별 최고가 기준",
-   "units": 156,
-   "unitsNote": "일반공급만",
-   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026910326&pblancNo=2026910326"
-  },
-  {
    "id": "yeongjong-ether-xi",
    "name": "영종에테르자이르네",
    "region": "인천",
@@ -477,118 +430,6 @@
    "units": 240,
    "unitsNote": "특별 132 · 일반 108",
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000642&pblancNo=2026000642"
-  },
-  {
-   "id": "rm-pyeongtaek-jije-xi",
-   "name": "평택지제역자이",
-   "region": "경기",
-   "district": "평택시",
-   "dong": "",
-   "builder": "교보자산신탁(주)",
-   "phone": "07071328174",
-   "kind": "무순위",
-   "tags": [
-    "불법행위 재공급"
-   ],
-   "site": "applyhome",
-   "start": "2026-12-28",
-   "end": "2026-12-28",
-   "winner": "2027-01-04",
-   "announce": "2026-12-23",
-   "schedule": [
-    {
-     "date": "2026-12-23",
-     "label": "입주자모집공고"
-    },
-    {
-     "date": "2026-12-28",
-     "label": "특별공급"
-    },
-    {
-     "date": "2026-12-28",
-     "label": "접수"
-    },
-    {
-     "date": "2027-01-04",
-     "label": "당첨자 발표"
-    },
-    {
-     "date": "2027-01-12",
-     "label": "계약"
-    }
-   ],
-   "conditions": [
-    "입주 예정 2027년 3월",
-    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
-   ],
-   "source": "한국부동산원 청약홈 공공데이터",
-   "priceMin": 48680,
-   "priceMax": 48680,
-   "priceNote": "전용 84㎡ · 주택형별 최고가 기준",
-   "units": 1,
-   "unitsNote": "특별공급 1",
-   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026930052&pblancNo=2026930052"
-  },
-  {
-   "id": "rm-harrington-mullae",
-   "name": "해링턴 플레이스 문래",
-   "region": "서울",
-   "district": "영등포구",
-   "dong": "문래동3가",
-   "builder": "우리자산신탁 주식회사",
-   "phone": "0234637774",
-   "kind": "무순위",
-   "tags": [
-    "무순위(사후)"
-   ],
-   "site": "applyhome",
-   "start": "2026-12-28",
-   "end": "2026-12-28",
-   "winner": "2027-01-04",
-   "announce": "2026-12-23",
-   "schedule": [
-    {
-     "date": "2026-12-23",
-     "label": "입주자모집공고"
-    },
-    {
-     "date": "2026-12-28",
-     "label": "접수"
-    },
-    {
-     "date": "2027-01-04",
-     "label": "당첨자 발표"
-    },
-    {
-     "date": "2027-01-09",
-     "label": "계약"
-    }
-   ],
-   "conditions": [
-    "입주 예정 2030년 3월",
-    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
-   ],
-   "source": "한국부동산원 청약홈 공공데이터",
-   "priceMin": 177500,
-   "priceMax": 182700,
-   "types": [
-    {
-     "name": "전용 84㎡C",
-     "price": 177500
-    },
-    {
-     "name": "전용 84㎡B",
-     "price": 178500
-    },
-    {
-     "name": "전용 84㎡A",
-     "price": 182700
-    }
-   ],
-   "priceNote": "전용 84㎡ · 주택형별 최고가 기준",
-   "units": 128,
-   "unitsNote": "일반공급만",
-   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026910327&pblancNo=2026910327"
   },
   {
    "id": "rm-boramae-precent",
@@ -923,17 +764,21 @@
   {
    "builder": "SH",
    "conditions": [
-    "서울 거주 무주택 신혼부부 또는 예비 신혼부부",
+    "서울 거주 무주택 세대의 혼인 7년 이내 신혼부부 또는 예비신혼부부",
+    "신청자와 배우자가 최근 5년 동안 집(분양권·입주권 포함)을 가진 적이 없어야 함",
+    "소득: 전용 60㎡ 이하 120%(맞벌이 180%), 60㎡ 초과 150%(맞벌이 200%) 이하",
+    "총자산 6억 6,200만 원 이하, 자동차 4,542만 원 이하 (공고일 이후 자녀가 태어나면 더 높아짐)",
     "신규 6개 단지 387세대, 기존 81개 단지 재공급 436세대",
+    "보증금의 70%만 내고 입주하고 30%는 퇴거 때까지 미룰 수 있음",
     "기본 거주 최장 10년, 공고일 이후 출산 시 최장 20년",
-    "소득·자산 기준과 단지별 보증금은 SH 모집공고문에서 확인"
+    "신규 단지 입주는 2027년 8월부터"
    ],
    "district": "강서구 마곡·서초구 방배 등",
    "end": "2027-01-06",
    "kind": "공공임대 전세",
    "name": "미리내집 9차 (신혼부부 장기전세)",
-   "priceLabel": "보증금",
-   "priceNote": "단지별 상이, 공고문 확인",
+   "priceLabel": "전세보증금",
+   "priceNote": "마곡엠밸리16단지 기준 전용 51㎡ 4억 2,666만 원, 59㎡ 4억 8,360만 원, 84㎡ 6억 1,932만 원. 다른 단지는 공고문 확인",
    "region": "서울",
    "schedule": [
     {
@@ -950,7 +795,7 @@
     }
    ],
    "site": "sh",
-   "source": "데일리팝 12/22 보도 (서울시 발표)",
+   "source": "서울시 발표(내 손안에 서울), 공고문을 정리한 자료",
    "start": "2027-01-04",
    "tags": [
     "신혼부부",
@@ -960,7 +805,9 @@
    "unitsNote": "87개 단지",
    "winner": "2027-05-31",
    "id": "sh-mirinae-9",
-   "manual": true
+   "manual": true,
+   "openTime": "10:00",
+   "closeTime": "17:00"
   },
   {
    "id": "seodaemun-foresthill",
@@ -1083,8 +930,8 @@
     "예비입주자"
    ],
    "site": "lh",
-   "priceLabel": "임대료",
-   "priceNote": "공고문 확인",
+   "priceLabel": "보증금·월세",
+   "priceNote": "보증금 3,365만 원, 월 13만 원대부터 (주택형·계층별로 다름)",
    "start": "2027-01-04",
    "end": "2027-01-06",
    "announce": "2026-12-22",
@@ -1139,8 +986,8 @@
     "예비입주자"
    ],
    "site": "lh",
-   "priceLabel": "임대료",
-   "priceNote": "공고문 확인",
+   "priceLabel": "보증금·월세",
+   "priceNote": "보증금 약 1억 2,000만 원, 월 47만 원대부터 (정확한 금액은 공고문 확인)",
    "start": "2027-01-04",
    "end": "2027-01-06",
    "announce": "2026-12-22",
@@ -1154,6 +1001,10 @@
      "date": "2027-01-04",
      "end": "2027-01-06",
      "label": "인터넷 접수 (4일 10:00 ~ 6일 17:00)"
+    },
+    {
+     "date": "2027-05-27",
+     "label": "당첨자 발표"
     }
    ],
    "conditions": [
@@ -1165,7 +1016,8 @@
    "openTime": "10:00",
    "closeTime": "17:00",
    "units": 11,
-   "unitsNote": "예비입주자"
+   "unitsNote": "예비입주자",
+   "winner": "2027-05-27"
   },
   {
    "id": "yeongdeungpo-xi-dignity-cancel",
@@ -1324,6 +1176,11 @@
      "date": "2027-01-11",
      "end": "2027-01-13",
      "label": "인터넷 접수"
+    },
+    {
+     "date": "2027-01-12",
+     "end": "2027-01-13",
+     "label": "방문 접수 (고령자·장애인)"
     },
     {
      "date": "2027-01-26",
