@@ -213,6 +213,55 @@ async function updateResults(details, t) {
   console.log(`청약 결과: 새로 확인 ${got}건, 전체 ${results.length}건`);
 }
 
+// 마이홈포털 공공임대 모집공고(LH·SH·지방공사). 따로 활용신청해야 하는 서비스입니다(공공데이터포털 15108420).
+const MYHOME = 'https://apis.data.go.kr/1613000/HWSPR02/rsdtRcritNtcList';
+const REGION = { 서울특별시: '서울', 경기도: '경기', 인천광역시: '인천' };
+async function callMyhome() {
+  const out = [];
+  for (let page = 1; page <= 20; page++) {
+    const u = new URL(MYHOME);
+    for (const [k, v] of Object.entries({ serviceKey: KEY, pageNo: page, numOfRows: 100 })) u.searchParams.set(k, v);
+    const r = await fetch(u, { signal: AbortSignal.timeout(30000) });
+    const text = await r.text();
+    let b; try { b = JSON.parse(text).response; } catch { throw new Error(`마이홈 ${r.status} ${/<returnAuthMsg>([^<]*)/.exec(text)?.[1] || text.slice(0, 60)}`); }
+    if (!b?.body || String(b.header?.resultCode) !== '00') throw new Error(`마이홈 ${r.status} ${b?.header?.resultMsg || '형식 오류'}`);
+    const it = [].concat(b.body.item || b.body.items?.item || []);
+    out.push(...it);
+    if (!it.length || out.length >= Number(b.body.totalCount || 0)) break;
+  }
+  return out;
+}
+
+export function mapMyhome(items, t) {
+  const by = new Map();
+  for (const i of items) { const id = String(i.pblancId || ''); if (/^\d+$/.test(id) && REGION[i.brtcNm]) (by.get(id) || by.set(id, []).get(id)).push(i); }
+  const out = [];
+  for (const [id, L] of by) {
+    const a = L[0], start = day(a.beginDe), end = day(a.endDe), type = String(a.suplyTyNm || '').trim();
+    // 한 해 내내 받는 상시 모집과 전세임대는 접수일 안내에 맞지 않아 뺍니다.
+    if (!start || !end || end < t || /전세임대/.test(type + a.pblancNm) || Date.parse(end) - Date.parse(start) > 60 * 864e5) continue;
+    const org = String(a.suplyInsttNm || ''), site = /LH|한국토지주택/i.test(org) ? 'lh' : /SH|서울주택/i.test(org) ? 'sh' : 'local';
+    // 금액은 원 단위로 옵니다.
+    const range = (k) => { const v = L.map((i) => Number(String(i[k] ?? '').replace(/,/g, ''))).filter((n) => n > 0); return v.length ? [Math.min(...v), Math.max(...v)] : null; };
+    const w = (n) => won(Math.round(n / 10000)), g = range('rentGtn'), m = range('mtRntchrg'), show = (r) => w(r[0]) + (w(r[0]) !== w(r[1]) ? ` ~ ${w(r[1])}` : '');
+    const units = L.reduce((s, i) => s + (Number(i.sumSuplyCo) || 0), 0), full = String(a.pblancNm || '').replace(/\s+/g, ' ').trim(), short = full.replace(/\s*(최초\s*|추가\s*)?(예비\s*)?(입주자\s*)?(추가\s*)?모집(\s*공고(문)?)?.*$/, '').trim(), name = short.length > 3 ? short + (/예비/.test(full) ? ' (예비입주자)' : '') : full;
+    const sched = []; const add = (d, label, e) => { if (d) sched.push(e && e !== d ? { date: d, end: e, label } : { date: d, label }); };
+    const win = day(a.przwnerPresnatnDe); add(day(a.rcritPblancDe), '모집 공고'); add(start, '접수', end); add(win, '당첨자 발표');
+    const o = { id: `mh-${id}`, name, region: REGION[a.brtcNm], district: [...new Set(L.map((i) => String(i.signguNm || '').trim()).filter(Boolean))].slice(0, 3).join('·'), builder: org, kind: `공공임대 ${type}`.trim(), tags: [site === 'local' ? org : site.toUpperCase(), ...(/신혼/.test(name) ? ['신혼부부'] : [])], site, start, end, winner: win, announce: day(a.rcritPblancDe), schedule: sched.sort((x, y) => x.date.localeCompare(y.date)), priceLabel: '보증금·월세', priceNote: [g && `보증금 ${show(g)}`, m && `월 약 ${show(m)}`].filter(Boolean).join(', ') || '공고문 확인', conditions: ['소득·자산 기준, 나이와 가족 요건은 공고문에서 확인'], source: '마이홈포털 공공데이터' };
+    if (units) o.units = units;
+    const url = [a.pcUrl, a.url].map(String).find((s) => /^https:\/\//.test(s)); if (url) o.url = url;
+    out.push(o);
+  }
+  return out;
+}
+// 사람이 이미 자세히 넣은 공고와 같은 것인지: 신청처와 접수 기간이 같고 이름이 비슷하면 같은 공고로 봅니다.
+export function sameNotice(a, b) {
+  if (a.site !== b.site || a.start !== b.start || a.end !== b.end) return false;
+  const g = (s) => { const v = norm(s).replace(/입주자|모집|공고|블록|bl|예비/g, ''); return new Set([...v].slice(0, -1).map((c, i) => c + v[i + 1])); };
+  const x = g(a.name), y = g(b.name), k = [...x].filter((c) => y.has(c)).length;
+  return k / Math.max(1, Math.min(x.size, y.size)) >= 0.35;
+}
+
 async function main() {
   const t = today();
   const cur = JSON.parse(await readFile(FILE, 'utf8'));
@@ -250,6 +299,11 @@ async function main() {
         console.log(`${label} ${list.length}건`);
       } catch (e) { console.log(`${label} 공고는 건너뜁니다:`, e.message); }
     }
+    try {
+      const list = mapMyhome(await callMyhome(), t), fresh2 = list.filter((n) => !old.some((o) => o.manual && sameNotice(o, n)));
+      console.log(`마이홈 임대 공고 ${list.length}건, 손으로 넣은 것과 겹치지 않는 ${fresh2.length}건`);
+      fresh.push(...fresh2);
+    } catch (e) { console.log('마이홈 임대 공고는 건너뜁니다:', e.message.split(KEY).join('***')); }
     console.log(`공식 데이터에서 접수 전·중 공고 ${fresh.length}건`);
   }
   const listings = merge(old, fresh, t);

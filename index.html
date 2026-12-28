@@ -575,7 +575,10 @@ function won(m){m=Number(m);if(!isFinite(m)||m<=0)return '';const e=Math.floor(m
 function priceText(x){const a=won(x.priceMin),b=won(x.priceMax);if(a&&b&&a!==b)return a.replace(' 원','')+' ~ '+b;return a||b||(x.priceNote?'':'공고문 확인')}
 const SITES={applyhome:{name:'청약홈',url:'https://www.applyhome.co.kr',hours:'접수 09:00~17:30',steps:['공고문에서 자격과 분양가를 확인합니다.','청약홈에 인증서로 로그인합니다.','청약신청 메뉴에서 이 단지와 주택형을 고릅니다.','거주지, 무주택 기간, 부양가족 수를 입력하고 제출합니다.','청약신청 내역에서 접수 여부를 확인합니다.']},
 sh:{name:'SH 인터넷청약',url:'https://www.i-sh.co.kr',hours:'',steps:['SH 누리집에서 모집공고문과 단지별 물량을 확인합니다.','SH 인터넷청약시스템에 인증서로 로그인합니다.','단지와 면적을 고르고 세대 구성, 소득, 자산을 입력합니다.','제출 후 접수 내역을 확인하고 서류심사 대상자 발표를 기다립니다.']},
-lh:{name:'LH청약플러스',url:'https://apply.lh.or.kr',hours:'',steps:['LH청약플러스에서 공고문을 확인합니다.','인증서로 로그인해 단지와 주택형을 고릅니다.','자격 정보를 입력하고 제출한 뒤 접수 내역을 확인합니다.']}};
+lh:{name:'LH청약플러스',url:'https://apply.lh.or.kr',hours:'',steps:['LH청약플러스에서 공고문을 확인합니다.','인증서로 로그인해 단지와 주택형을 고릅니다.','자격 정보를 입력하고 제출한 뒤 접수 내역을 확인합니다.']},
+local:{name:'공급 기관',go:'공고 보고 신청하기',url:'https://www.myhome.go.kr',hours:'',steps:['공고문에서 자격과 신청 방법(인터넷, 방문, 우편)을 확인합니다.','공고문에 적힌 기관의 청약센터에 회원가입하거나 로그인합니다.','단지와 유형을 고르고 자격 정보를 입력합니다.','접수 기간이 끝나기 전에 접수 내역을 확인합니다.']}};
+const goText=s=>s.go||s.name+'에서 신청하기';
+const isRentSite=x=>x.site==='sh'||x.site==='lh'||x.site==='local';
 const TODO=['공고문 원문 읽기','통장 가입 기간·예치금 확인','인증서 로그인 확인','계약금 자금 계획','신청 완료'];
 function todoName(x,i){return i!==1?TODO[i]:noAcct(x)?'신청 자격·청약신청금 확인':kindOf(x)==='rent'?'신청 자격·소득 기준 확인':TODO[i]}
 function planOf(x){const c=Array.isArray(x.conditions)?x.conditions.join(' / '):'',g=k=>{const m=new RegExp(k+'\\s*(\\d{1,3})\\s*%').exec(c);return m?+m[1]:null},a=g('계약금'),b=g('중도금'),z=g('잔금');
@@ -654,7 +657,7 @@ function card(x,t,fit){const st=stateOf(x,t),site=SITES[x.site]||SITES.applyhome
  planHTML(x)+(x.kind==='민영 분양'&&isReg(x)?'<div class="pastin" data-p="'+esc(x.id)+'">'+pastIn(x)+'</div>':'')+
  '<div><h4>'+esc(site.name)+' 신청 순서</h4><ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+(noAcct(x)?STEPS_NOACCT:site.steps).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div>'+
  '<div><h4>내 준비 상태</h4><div class="todo">'+TODO.map((l,i)=>'<label for="td-'+esc(x.id)+'-'+i+'"><input type="checkbox" id="td-'+esc(x.id)+'-'+i+'" data-todo="'+esc(x.id)+'" data-i="'+i+'"'+(td[i]?' checked':'')+'><span>'+esc(todoName(x,i))+'</span></label>').join('')+'</div></div>'+
- '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(site.name)+'에서 신청하기</a><small>'+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
+ '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(goText(site))+'</a><small>'+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
  (x.source?'<p class="sub" style="margin:0;font-size:12px">출처: '+esc(x.source)+'</p>':'')+
  '</div></details></article>'}
 // 면적 구간. 자료의 전용면적은 소수점을 버린 값이라 60은 60㎡ 초과, 85는 85㎡ 초과로 봅니다.
@@ -751,10 +754,10 @@ function stage(x,t){const td=S.todo[x.id]||{},applied=!!td[4],md=myDate(x),site=
  if(t<md&&!x.startUnknown){const i=[0,1,2,3].find(k=>!td[k]);return {n:0,msg:'내 접수일 '+fmtD(md)+'까지 D-'+diff(md,t)+'. '+(i==null?'준비를 마쳤습니다. 접수일에 신청만 하면 됩니다.':'지금 할 일: '+todoName(x,i)+'.'),act:i===0?'공고 보러 가기':''}}
  if(x.startUnknown)return {n:0,msg:'접수 시작일이 확인되지 않은 공고입니다. '+fmtD(x.end)+' 마감이니 '+site.name+'에서 접수 기간을 먼저 확인하세요.',act:'접수 기간 확인하기'};
  if(t>=md&&t<=myEnd(x)&&!canToday(x,t)){const n=nextOpen(t,myEnd(x)),n2=n||nextOpen(t,x.end);return n?{n:1,msg:(offDay(t)?'오늘은 주말·공휴일이라 보통 접수하지 않습니다. ':'오늘 접수 시간은 끝났습니다. ')+(n===myEnd(x)?'마지막 접수일은 '+fmtD(n)+'입니다.':'다음 접수일은 '+fmtD(n)+'이고 '+fmtD(myEnd(x))+'까지입니다.'),act:''}:{n:1,msg:'내 접수일의 접수 시간이 끝났습니다. 신청하셨다면 아래 버튼을 눌러 주세요.'+(n2?' 신청하지 못했다면 '+fmtD(n2)+' 이후 접수 대상인지 공고문에서 확인하세요.':''),act:''}}
- if(t>=md&&t<=myEnd(x))return {n:1,msg:(md===myEnd(x)?'오늘이 내 접수일입니다. ':'지금이 내 접수 기간입니다 ('+fmtD(myEnd(x))+'까지). ')+(site.hours?site.hours.replace('접수 ','')+' 사이에 ':'')+'신청하세요.',act:site.name+'에서 신청하기'};
+ if(t>=md&&t<=myEnd(x))return {n:1,msg:(md===myEnd(x)?'오늘이 내 접수일입니다. ':'지금이 내 접수 기간입니다 ('+fmtD(myEnd(x))+'까지). ')+(site.hours?site.hours.replace('접수 ','')+' 사이에 ':'')+'신청하세요.',act:goText(site)};
  const shut=!canToday(x,t);if(shut&&!nextOpen(t,x.end))return {n:1,msg:'접수가 끝났습니다. 신청하셨다면 아래 버튼을 눌러 주세요.',act:''};
  const nx=(Array.isArray(x.schedule)?x.schedule:[]).find(s=>s&&isDate(s.date)&&(shut?s.date>t:s.date>=t)&&s.date<=x.end&&/순위|접수/.test(String(s.label||'')));
- return {n:1,msg:'접수 기간입니다 ('+fmtD(x.end)+'까지).'+(nx?' 남은 접수: '+fmtD(nx.date)+' '+nx.label+'.':''),act:site.name+'에서 신청하기'}}
+ return {n:1,msg:'접수 기간입니다 ('+fmtD(x.end)+'까지).'+(nx?' 남은 접수: '+fmtD(nx.date)+' '+nx.label+'.':''),act:goText(site)}}
 // 찜한 공고 가운데 오늘 해야 하거나 바로 다음 접수일인 것만 맨 위에. h: 오늘 꼭 할 일
 function urgeOf(x,t){const td=S.todo[x.id]||{},site=SITES[x.site]||SITES.applyhome;
  if(td[4])return x.winner===t?{h:0,k:'2',m:'오늘 당첨자 발표',s:site.name+'에서 결과를 확인하세요.',act:'결과 확인하러 가기'}:null;
@@ -902,7 +905,7 @@ function judge(x,P,g){let s=50;const ok=[],no=[];
  else if(!rent&&!free){s-=5;no.push('서울 거주자는 기타지역이라 배정 순서에서 밀릴 수 있습니다.')}
  else{s-=5;no.push('해당 지역 거주자만 받는지 공고문에서 확인하세요.')}
  if(need2(x)&&P.seoul&&P.seoul!=='2+'){s-=15;no.push('서울 2년 이상 거주자를 먼저 뽑는 지역이라 기타지역으로 밀릴 수 있습니다.')}
- if(x.site!=='sh'&&x.site!=='lh'&&!free){
+ if(!isRentSite(x)&&!free){
   if(P.acct==='none'){s-=40;no.push('청약통장이 있어야 신청할 수 있습니다.')}
   else if(/24개월/.test(cond)&&(P.acct==='<6'||P.acct==='6-24')){s-=20;no.push('일반공급 1순위는 통장 가입 24개월이 필요합니다.')}
   else if(P.acct==='24+'){s+=5;ok.push('통장 가입 기간 요건을 채웠을 가능성이 높습니다.')}}
@@ -927,7 +930,7 @@ function renderRec(){const R=$('rec');if(rows===null){R.innerHTML='<div class="n
   '<div class="where">'+esc([r.x.region,r.x.district].filter(Boolean).join(' '))+' · '+esc(priceText(r.x)||r.x.priceNote||'')+' · 접수 '+(r.x.startUnknown?'시작일 미확인 ~ '+esc(fmtD(r.x.end)):esc(span(r.x.start,r.x.end)))+'</div>'+
   '<ul class="why">'+r.j.ok.map(w=>'<li class="y">'+esc(w)+'</li>').join('')+r.j.no.map(w=>'<li class="n">'+esc(w)+'</li>').join('')+'</ul>'+
   '<button type="button" data-see="'+esc(r.x.id)+'">일정과 신청 순서 보기</button></div>'}).join('');
- const byW={};res.filter(r=>r.j.s>=45&&r.x.site!=='sh'&&r.x.site!=='lh'&&isDate(r.x.winner)).forEach(r=>{(byW[r.x.winner]=byW[r.x.winner]||[]).push(r.x.name)});
+ const byW={};res.filter(r=>r.j.s>=45&&!isRentSite(r.x)&&isDate(r.x.winner)).forEach(r=>{(byW[r.x.winner]=byW[r.x.winner]||[]).push(r.x.name)});
  Object.keys(byW).forEach(w=>{if(byW[w].length>1)h+='<div class="note">'+esc(byW[w].join(', '))+'은(는) 당첨자 발표일('+esc(fmtD(w))+')이 같아 한 곳만 신청할 수 있습니다.</div>'});
  R.innerHTML=h}
 function localParse(tx){const o={sp:{}};let m,mx=0;const re=/(\d+(?:\.\d+)?)\s*억(?:\s*(\d)\s*천)?/g;while((m=re.exec(tx))){const v=parseFloat(m[1])+(m[2]?+m[2]/10:0);if(v>mx)mx=v}if(mx)o.budget=String(mx);
