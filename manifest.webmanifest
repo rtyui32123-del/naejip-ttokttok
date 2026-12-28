@@ -67,6 +67,27 @@
       "type": "image/png",
       "form_factor": "narrow",
       "label": "청약 가점 계산기"
+    },
+    {
+      "src": "store/shot-6-%EC%86%8C%EB%93%9D%EA%B8%B0%EC%A4%80.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "소득·자산 기준 비교"
+    },
+    {
+      "src": "store/shot-7-%EB%B9%84%EA%B5%90.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "공고 나란히 비교"
+    },
+    {
+      "src": "store/shot-8-%EC%A7%80%EB%82%9C%EA%B0%80%EC%A0%90.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "지난 당첨 가점과 내 점수"
     }
   ]
 }

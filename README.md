@@ -24,7 +24,7 @@
 | `about.html`, `privacy.html` | 이용 안내, 개인정보 처리방침 |
 | `data/listings.json` | 공고 데이터 |
 | `scripts/update.mjs` | 공공데이터포털에서 공고를 받아 `listings.json`을 갱신 |
-| `.github/workflows/update.yml` | 하루 세 번(07:51, 12:51, 17:51 KST) 자동 갱신 |
+| `.github/workflows/update.yml` | 하루 여러 번(07:51, 12:51, 17:51 KST) 자동 갱신 |
 
 ## 처음 한 번 설정
 
