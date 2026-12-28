@@ -214,3 +214,11 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) main().catch((e) => { console.error(e); process.exit(1); });
+if (KEY) for (const [a, b] of [['getUrbtyOfctlLttotPblancDetail', 'getUrbtyOfctlLttotPblancMdl'], ['getPblPvtRentLttotPblancDetail', 'getPblPvtRentLttotPblancMdl'], ['getOPTLttotPblancDetail', 'getOPTLttotPblancMdl']]) {
+  try {
+    const l = (await call(a, { 'RCRIT_PBLANC_DE::GTE': shift(today(), -60) })).filter((d) => AREAS.includes(d.SUBSCRPT_AREA_CODE_NM));
+    console.log('PROBE', a, l.length, JSON.stringify(l.map((d) => [d.HOUSE_NM, d.HOUSE_SECD_NM, d.HOUSE_DTL_SECD_NM, d.SEARCH_HOUSE_SECD, d.SUBSCRPT_RCEPT_BGNDE, d.SUBSCRPT_RCEPT_ENDDE])));
+    const s = l.find((d) => d.SUBSCRPT_RCEPT_ENDDE >= today()) || l[0];
+    if (s) console.log('PROBE1', JSON.stringify(s), JSON.stringify((await call(b, { 'HOUSE_MANAGE_NO::EQ': s.HOUSE_MANAGE_NO })).slice(0, 3)));
+  } catch (e) { console.log('PROBE ERR', a, e.message); }
+}
