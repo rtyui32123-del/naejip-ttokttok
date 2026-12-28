@@ -508,7 +508,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
       <label for="c-sp">배우자 통장 (통장 점수에 더함)<select id="c-sp"><option value="0">없음 또는 미혼</option><option value="1">1년 미만 (+1점)</option><option value="2">1년 이상 2년 미만 (+2점)</option><option value="3">2년 이상 (+3점)</option></select></label>
     </div>
     <details class="more"><summary>어떻게 세나요</summary>
-    <p class="sub" style="margin-top:6px">무주택 기간은 만 30세가 된 날과 혼인신고일 중 빠른 날부터 셉니다. 배우자의 통장 가입 기간은 절반까지 인정되어 최대 3점을 더하지만, 통장 항목 합계는 17점을 넘지 못합니다. 집을 팔았던 적이 있으면 그날과 위 날짜 중 늦은 날부터 셉니다. 실제 점수는 오늘이 아니라 입주자모집공고일을 기준으로 하니, 신청할 때 청약홈에서 다시 확인하세요. 부양가족은 뱃속 아기, 결혼한 적이 있는 자녀, 해외에 오래 머무는 가족을 빼고 세며, 부모가 모두 사망한 손자녀는 자녀처럼 셉니다. 가점이 낮아도 추첨제 물량과 특별공급은 신청할 수 있습니다.</p>
+    <p class="sub" style="margin-top:6px">무주택 기간은 만 30세가 된 날과 혼인신고일 중 빠른 날부터 셉니다. 배우자의 통장 가입 기간은 절반까지 인정되어 최대 3점을 더하지만, 통장 항목 합계는 17점을 넘지 못합니다. 집을 팔았던 적이 있으면 그날과 위 날짜 중 늦은 날부터 셉니다. 실제 점수는 오늘이 아니라 입주자모집공고일을 기준으로 하니, 신청할 때 청약홈에서 다시 확인하세요. 가점제로 당첨되면 부양가족으로 넣은 부모와 만 30세 이상 자녀가 실제로 함께 살았는지 건강보험 서류로 확인합니다. 부양가족은 뱃속 아기, 결혼한 적이 있는 자녀, 해외에 오래 머무는 가족을 빼고 세며, 부모가 모두 사망한 손자녀는 자녀처럼 셉니다. 가점이 낮아도 추첨제 물량과 특별공급은 신청할 수 있습니다.</p>
     </details>
     <button type="button" class="btn2" data-gv="past" style="align-self:flex-start">지난 당첨 가점과 비교하기</button>
   </div>
@@ -837,15 +837,17 @@ function setupCalc(){const h=[[0,'유주택 또는 만 30세 미만 미혼'],[2,
  const a=[[1,'6개월 미만'],[2,'6개월 이상 1년 미만']];for(let y=1;y<15;y++)a.push([y+2,y+'년 이상 '+(y+1)+'년 미만']);a.push([17,'15년 이상']);
  opt($('c-home'),h);opt($('c-fam'),f);opt($('c-acc'),a);$('c-home').value=S.calc.home||'';$('c-fam').value=S.calc.fam||'';$('c-acc').value=S.calc.acc||'';$('c-sp').value=S.calc.sp||'0';const D=S.dates||{};['birth','wed','sold','join'].forEach(k=>{$('d-'+k).value=D[k]||'';$('d-'+k).max=today()});$('d-own').checked=!!D.own;
  const F=S.fam||{spouse:D.wed?1:0};['spouse','head'].forEach(k=>$('q-'+k).checked=!!F[k]);['kid','kid3','kid1','par'].forEach(k=>$('q-'+k).value=String(Math.max(0,Math.min(6,Math.floor(+F[k])||0))));calc();autoCalc(false);famCalc(false);setupInc()}
-// 부양가족: 배우자 + 미혼 자녀(30세 이상은 등본 1년 이상, 3년으로 강화하는 개정안이 2026-04에 예고됨) + 세대주일 때만 3년 이상 함께 등재된 무주택 직계존속
-function famCount(F){const par=F.head?F.par:0;return{n:F.spouse+F.kid+F.kid3+F.kid1+par,lost:F.par-par}}
+// 부양가족: 배우자 + 미혼 자녀(30세 이상은 등본 1년 이상. 국토교통부령 제1635호(2026-11-24 공포) 부칙에 따라 공포 1년 뒤인 2027-11-25부터는 3년 이상) + 세대주일 때만 3년 이상 함께 등재된 무주택 직계존속
+const KID3_FROM='2027-11-25';
+function famCount(F){const par=F.head?F.par:0,k1=today()<KID3_FROM?F.kid1:0;return{n:F.spouse+F.kid+F.kid3+k1+par,lost:F.par-par,cut:F.kid1-k1}}
 function famCalc(user){const F={},M=$('q-msg');['spouse','head'].forEach(k=>F[k]=$('q-'+k).checked?1:0);['kid','kid3','kid1','par'].forEach(k=>F[k]=+$('q-'+k).value||0);
  const r=famCount(F),p=n=>5+5*Math.min(6,n);if(user){S.fam=F;S.calc.fam=String(p(r.n));$('c-fam').value=S.calc.fam;save();calc();render()}
  if(!S.fam){M.textContent='해당하는 칸만 고르면 아래 부양가족 점수가 채워집니다.';return}
  if(S.calc.fam!==String(p(r.n))){M.textContent='아래에서 직접 고른 부양가족 수를 쓰고 있습니다. 위 칸을 바꾸면 다시 세어 드려요.';return}
  const m=['부양가족은 '+(r.n>=6?'6명 이상':r.n+'명')+', '+p(r.n)+'점입니다.'];
  if(r.lost)m.push('부모·조부모는 내가 세대주일 때만 셀 수 있어 뺐습니다.');
- if(F.kid1)m.push('만 30세 이상 자녀의 등본 기간을 1년에서 3년으로 늘리는 개정안이 2026년 4월에 예고됐습니다. 시행됐다면 '+(r.n-F.kid1>=6?'6명 이상':(r.n-F.kid1)+'명')+', '+p(r.n-F.kid1)+'점이니 공고문을 꼭 확인하세요.');
+ if(r.cut)m.push('만 30세 이상 자녀는 이제 등본에 3년 이상 함께 있어야 해서 '+r.cut+'명을 뺐습니다.');
+ else if(F.kid1)m.push('만 30세 이상 자녀는 2027년 11월 하순에 나오는 공고부터 등본에 3년 이상 함께 있어야 합니다. 그때 3년이 안 되면 '+(r.n-F.kid1>=6?'6명 이상':(r.n-F.kid1)+'명')+', '+p(r.n-F.kid1)+'점이 됩니다.');
  M.textContent=m.join(' ')}
 function addY(s,n){const p=s.split('-').map(Number),d=new Date(Date.UTC(p[0]+n,p[1]-1,p[2]));return d.toISOString().slice(0,10)}
 function fullY(a,b){let n=+b.slice(0,4)-+a.slice(0,4);return b.slice(5)<a.slice(5)?n-1:n}
