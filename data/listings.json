@@ -654,6 +654,53 @@
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026930054&pblancNo=2026930054"
   },
   {
+   "id": "of-2026950104",
+   "name": "선유 노블레르",
+   "region": "서울",
+   "district": "영등포구",
+   "dong": "양평동6가",
+   "builder": "노블레르",
+   "phone": "16681252",
+   "kind": "오피스텔",
+   "tags": [],
+   "site": "applyhome",
+   "start": "2026-12-29",
+   "end": "2027-01-05",
+   "winner": "2027-01-08",
+   "announce": "2026-12-24",
+   "schedule": [
+    {
+     "date": "2026-12-24",
+     "label": "모집 공고"
+    },
+    {
+     "date": "2026-12-29",
+     "end": "2027-01-05",
+     "label": "접수"
+    },
+    {
+     "date": "2027-01-08",
+     "label": "당첨자 발표"
+    },
+    {
+     "date": "2027-01-11",
+     "end": "2027-01-13",
+     "label": "계약"
+    }
+   ],
+   "conditions": [
+    "입주 예정 2027년 1월",
+    "청약신청금 300만 원 필요",
+    "청약통장 없이 신청하며, 거주지 우선 여부와 중복 신청 제한은 공고문에서 확인"
+   ],
+   "source": "한국부동산원 청약홈 공공데이터",
+   "priceMin": 59670,
+   "priceMax": 59670,
+   "priceNote": "전용 49㎡ · 주택형별 최고가 기준",
+   "units": 6,
+   "url": "https://www.applyhome.co.kr/ai/aia/selectPRMOLttotPblancDetailView.do?houseManageNo=2026950104&pblancNo=2026950104&houseSecd=02"
+  },
+  {
    "id": "jangan-solencia",
    "name": "장안 솔렌시아 아파트",
    "region": "서울",
