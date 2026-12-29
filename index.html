@@ -361,7 +361,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .auto[open]>*+*{margin-top:10px}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto;margin:2px 0 0}
-.score{display:flex;align-items:baseline;gap:8px}
+.stick{position:sticky;top:0;z-index:2;background:var(--card);padding:8px 0}html:has(#v-gajeom:not([hidden])){scroll-padding-top:70px}.score{display:flex;align-items:baseline;gap:8px}
 .score b{font:400 40px/1 var(--display);color:var(--accent)}
 .bar{height:8px;border-radius:999px;background:var(--bg);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px}
@@ -384,7 +384,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .spc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
 .spc label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .rec{display:flex;flex-direction:column;gap:10px}
-.rbad{display:flex;flex-direction:column;gap:12px}.rrow{border:1px solid var(--line);border-left:6px solid var(--soon);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.psum{background:var(--soon-soft,var(--bg));border-radius:12px;padding:12px 14px}.rbad{display:flex;flex-direction:column;gap:12px}.rrow{border:1px solid var(--line);border-left:6px solid var(--soon);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .rrow.good{border-left-color:var(--open)}
 .rrow.bad{border-left-color:var(--line);opacity:.8}
 .rhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
@@ -495,7 +495,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
   <div class="panel" id="gp-calc" style="margin-top:14px">
     <h2>청약 가점 계산기</h2>
     <p class="sub">민영주택 일반공급 가점제 기준입니다. 만점은 84점이고, 입력한 값은 이 기기에만 저장됩니다.</p>
-    <div>
+    <div class="stick">
       <div class="score"><b class="num" id="c-total">0</b><span>점 / 84점</span></div>
       <div class="bar" aria-hidden="true"><i id="c-bar"></i></div>
     </div>
@@ -1000,8 +1000,13 @@ function mvRead(c){c=String(c||'').replace(/\s/g,'');const m=/^DK1\.([A-Za-z0-9_
  return Object.keys(o).length?o:null}catch(e){return null}}
 const GV=['calc','past','inc'];
 function showGv(){const g=GV.indexOf(S.gv)>=0?S.gv:'calc';document.querySelectorAll('#gv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gv===g));$('gp-calc').hidden=g!=='calc';$('past').hidden=g!=='past';$('gp-inc').hidden=g!=='inc'}
+/* 지난 결과 한눈에: 지역 전체에서 내 점수 이상이던 주택형 수, 단지별 범위 */
+function pastSum(L,me,A){if(me==null)return '';const T=[];L.forEach(x=>x.types.forEach(t=>{if(t.low)T.push({n:x.name+' '+t.name,l:+t.low})}));if(!T.length)return '';const k=T.filter(t=>me>=t.l).length,m=T.reduce((a,b)=>b.l<a.l?b:a);
+ return '<p class="psum"><b>내 '+me+'점은 '+esc(A)+'의 지난 주택형 '+T.length+'개 중 '+k+'개에서 최저 당첨 가점과 같거나 높았습니다.</b> 가장 낮았던 곳은 '+esc(m.n)+', '+m.l+'점입니다.</p>'}
+function pastHead(x,me,n1){if(x.types.length<2)return '';const rg=(a,u)=>{const lo=Math.min(...a),hi=Math.max(...a);return n1(lo)+(hi>lo?'~'+n1(hi):'')+u},l=x.types.filter(t=>t.low).map(t=>+t.low),r=x.types.filter(t=>t.rate!=null).map(t=>+t.rate),k=l.filter(v=>me>=v).length;
+ return '<p>'+esc([l.length?'최저 가점 '+rg(l,'점'):'',r.length?'경쟁률 '+rg(r,' 대 1'):''].filter(Boolean).join(' · ')||'가점 자료 없음')+(me!=null&&l.length?' <span class="pill '+(k?'open':'')+'">'+(k?'내 점수가 닿는 주택형 '+k+'개':'모두 내 점수보다 높음')+'</span>':'')+'</p><details class="fold"><summary>주택형 '+x.types.length+'개 보기</summary>'}
 function renderPast(){if(!(past&&past.length)){$('past-out').innerHTML='<p>'+(past?'아직 받은 지난 결과가 없습니다.':'지난 결과를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.')+'</p>';$('past-more').hidden=true;return}const A=$('past-area').value,L=past.filter(x=>x.region===A),me=myScore(),n1=v=>Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
- $('past-out').innerHTML=(me==null?'<p><a href="#gajeom" data-togv="calc">가점 계산</a>에서 세 항목을 채우면 내 점수와 비교해 드려요.</p>':'')+(L.length?L.slice(0,pastN).map(x=>'<div><h3>'+esc(x.name)+'</h3><p>'+esc([x.region,x.district].filter(Boolean).join(' '))+(isDate(x.winner)?' · '+esc(fmtD(x.winner))+' 발표':'')+'</p>'+x.types.map(t=>'<p><b>'+esc(t.name)+'</b> '+esc([t.rate!=null?'경쟁률 '+n1(t.rate)+' 대 1':(t.req!=null?'신청 '+n1(t.req)+'건'+(t.units?' / 공급 '+n1(t.units)+'세대':''):''),t.low?'최저 가점 '+n1(t.low)+'점':(isDate(x.winner)&&x.winner>=today()?'가점은 발표 뒤 표시':'가점 자료 없음')].filter(Boolean).join(' · '))+(me!=null&&t.low?' <span class="pill '+(me>=t.low?'open':'')+'">'+(me>t.low?'내 점수가 '+n1(me-t.low)+'점 높음':me===t.low?'내 점수와 같음':'내 점수가 '+n1(t.low-me)+'점 낮음')+'</span>':'')+'</p>').join('')+'</div>').join(''):'<p>이 지역의 최근 결과가 없습니다.</p>');
+ $('past-out').innerHTML=(me==null?'<p><a href="#gajeom" data-togv="calc">가점 계산</a>에서 세 항목을 채우면 내 점수와 비교해 드려요.</p>':'')+pastSum(L,me,A)+(L.length?L.slice(0,pastN).map(x=>'<div><h3>'+esc(x.name)+'</h3><p>'+esc([x.region,x.district].filter(Boolean).join(' '))+(isDate(x.winner)?' · '+esc(fmtD(x.winner))+' 발표':'')+'</p>'+pastHead(x,me,n1)+x.types.map(t=>'<p><b>'+esc(t.name)+'</b> '+esc([t.rate!=null?'경쟁률 '+n1(t.rate)+' 대 1':(t.req!=null?'신청 '+n1(t.req)+'건'+(t.units?' / 공급 '+n1(t.units)+'세대':''):''),t.low?'최저 가점 '+n1(t.low)+'점':(isDate(x.winner)&&x.winner>=today()?'가점은 발표 뒤 표시':'가점 자료 없음')].filter(Boolean).join(' · '))+(me!=null&&t.low?' <span class="pill '+(me>=t.low?'open':'')+'">'+(me>t.low?'내 점수가 '+n1(me-t.low)+'점 높음':me===t.low?'내 점수와 같음':'내 점수가 '+n1(t.low-me)+'점 낮음')+'</span>':'')+'</p>').join('')+(x.types.length>1?'</details>':'')+'</div>').join(''):'<p>이 지역의 최근 결과가 없습니다.</p>');
  $('past-more').hidden=L.length<=pastN}
 $('past-area').addEventListener('change',()=>{pastN=5;renderPast()});$('past-more').addEventListener('click',()=>{pastN+=10;renderPast()});
 function setupInc(){const I=S.inc||{};$('inc-size').value=I.size?String(I.size):'';$('inc-dual').checked=!!I.dual;['pay','asset','land','car'].forEach(k=>$('inc-'+k).value=I[k]==null?'':I[k]);incCalc(false);
