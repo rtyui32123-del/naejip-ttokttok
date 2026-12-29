@@ -213,7 +213,8 @@
    "winner": "2027-04-27",
    "units": 342,
    "unitsNote": "우선 172 · 일반 170",
-   "who": "ns"
+   "who": "ns",
+   "dep": 19960
   },
   {
    "id": "apt-2026000648",
@@ -723,7 +724,8 @@
    ],
    "url": "https://www.myhome.go.kr/hws/portal/sch/selectRsdtRcritNtcDetailView.do?pblancId=21700",
    "source": "마이홈포털, 광명도시공사 보도자료",
-   "who": "?"
+   "who": "?",
+   "dep": 4556
   },
   {
    "id": "the-h-banpo-124",
@@ -894,7 +896,8 @@
    "manual": true,
    "openTime": "10:00",
    "closeTime": "17:00",
-   "who": "n"
+   "who": "n",
+   "dep": 42666
   },
   {
    "id": "seodaemun-foresthill",
@@ -1059,7 +1062,8 @@
    "closeTime": "17:00",
    "units": 228,
    "unitsNote": "예비입주자 (공릉 37 · 양원 S1 191)",
-   "who": "yn?"
+   "who": "yn?",
+   "dep": 3365
   },
   {
    "id": "lh-seoul-yangwon-s2",
@@ -1106,7 +1110,8 @@
    "units": 11,
    "unitsNote": "예비입주자",
    "winner": "2027-05-27",
-   "who": "ns"
+   "who": "ns",
+   "dep": 12000
   },
   {
    "id": "yeongdeungpo-xi-dignity-cancel",
@@ -1281,7 +1286,8 @@
    "winner": "2027-04-15",
    "units": 120,
    "unitsNote": "예비입주자, 이 중 80명은 주거약자용",
-   "who": "ns"
+   "who": "ns",
+   "dep": 8760
   },
   {
    "id": "apt-2026000636",
@@ -1582,7 +1588,8 @@
    ],
    "url": "https://www.myhome.go.kr/hws/portal/sch/selectRsdtRcritNtcDetailView.do?pblancId=21709&houseSn=3",
    "source": "마이홈포털, 군포시 발표 보도",
-   "who": "lso"
+   "who": "lso",
+   "dep": 280
   }
  ]
 }
