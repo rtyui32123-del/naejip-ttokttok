@@ -202,6 +202,17 @@ export function mapResult(d, comp, score) {
   return { id: `apt-${pick(d, 'HOUSE_MANAGE_NO')}`, name: String(pick(d, 'HOUSE_NM')), region: area, district: district(area, pick(d, 'HSSPLY_ADRES')), end: day(pick(d, 'RCEPT_ENDDE')), winner: day(pick(d, 'PRZWNER_PRESNATN_DE')), types: list };
 }
 
+// 특별공급 유형별 배정 세대(u)와 신청 건수(q, 해당지역·같은 시도·기타지역 합계). 기관추천은 추천 방식이 달라 넣지 않습니다.
+const SPQ = { newlywed: ['NWWDS_NMTW_HSHLDCO', 'NWWDS_NMTW_CNT'], newborn: ['NWBB_NWBBSHR_HSHLDCO', 'NWBB_NWBBSHR_CNT'], first: ['LFE_FRST_HSHLDCO', 'LFE_FRST_CNT'], multi: ['MNYCH_HSHLDCO', 'MNYCH_CNT'], parent: ['OLD_PARNTS_SUPORT_HSHLDCO', 'OPS_CNT'], youth: ['YGMN_HSHLDCO', 'YGMN_CNT'] };
+export function mapSpResult(rows) {
+  const o = {};
+  for (const [k, [a, c]] of Object.entries(SPQ)) {
+    const u = rows.reduce((s, r) => s + (num(r[a]) || 0), 0), q = rows.reduce((s, r) => s + ['CRSPAREA_', 'CTPRVN_', 'ETC_AREA_'].reduce((z, p) => z + (num(r[p + c]) || 0), 0), 0);
+    if (u > 0) o[k] = { u, q };
+  }
+  return Object.keys(o).length ? o : null;
+}
+
 async function updateResults(details, t) {
   let old = [];
   try { old = JSON.parse(await readFile(RESULTS, 'utf8')).results || []; } catch { /* 처음이면 파일이 없음 */ }
@@ -211,14 +222,17 @@ async function updateResults(details, t) {
   for (const d of todo) {
     const o = kept.get(`apt-${pick(d, 'HOUSE_MANAGE_NO')}`), w = day(pick(d, 'PRZWNER_PRESNATN_DE'));
     // 발표 뒤 일주일이 지나고 가점까지 받은 공고는 다시 묻지 않습니다.
-    if (o && o.types.some((x) => x.low) && w && shift(w, 7) < t) continue;
+    if (o && o.sp !== undefined && o.types.some((x) => x.low) && w && shift(w, 7) < t) continue;
     const cond = { 'HOUSE_MANAGE_NO::EQ': d.HOUSE_MANAGE_NO };
     const comp = await call('getAPTLttotPblancCmpet', cond, CMPET);
     const score = w && w <= t ? await call('getAptLttotPblancScore', cond, CMPET) : [];
     const r = mapResult(d, comp, score);
-    if (r) { kept.set(r.id, r); got++; }
+    if (r) {
+      const sp = await call('getAPTSpsplyReqstStus', cond, CMPET).then(mapSpResult).catch(() => undefined);
+      if (sp !== undefined) r.sp = sp; else if (o?.sp) r.sp = o.sp;
+      kept.set(r.id, r); got++;
+    }
   }
-  if (details.length) { const q = await call('getAPTSpsplyReqstStus', { 'HOUSE_MANAGE_NO::EQ': (todo[0] || details[0]).HOUSE_MANAGE_NO }, CMPET).catch((e) => [{ 오류: e.message }]); console.log('특별공급 신청현황 항목', q.length, JSON.stringify(q[0] || {})); }
   const results = [...kept.values()].sort((a, b) => b.end.localeCompare(a.end) || a.name.localeCompare(b.name));
   if (JSON.stringify(results) !== JSON.stringify(old)) await writeFile(RESULTS, JSON.stringify({ updatedAt: t, results }, null, 1) + '\n');
   console.log(`청약 결과: 새로 확인 ${got}건, 전체 ${results.length}건`);
