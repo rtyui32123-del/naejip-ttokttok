@@ -202,7 +202,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 .plan .ctl label:first-child:nth-last-child(odd){flex-basis:100%}
 .plan td:last-child{padding-left:8px;text-align:right;font-weight:700;white-space:nowrap}
 .plan td small{display:block;color:var(--sub);font-size:12.5px}
-.plan h4.ln{margin-top:16px}.plan p{margin:8px 0 0;font-size:13px;color:var(--sub)}
+.plan .why{margin-top:10px}.why>summary{cursor:pointer;font-size:13px;color:var(--sub);padding:12px 0;font-weight:600}.plan h4.ln{margin-top:16px}.plan p{margin:8px 0 0;font-size:13px;color:var(--sub)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}
 .pill.open{background:var(--open-soft);color:var(--open)}
@@ -649,7 +649,7 @@ function limHTML(x){if(kindOf(x)!=='sale')return '';const g=regOf(x);if(!g)retur
 function loanMax(p,l){return Math.min(Math.floor(p*l/100),p<=150000?60000:p<=250000?40000:20000)}
 function loanHTML(x,P){const g=regOf(x),k=kindOf(x);if(!g||(k!=='sale'&&k!=='free'))return '';
  const row=(n,l)=>{const m=loanMax(P,l);return '<tr><th scope="row">'+n+'</th><td><small>대출 최대<br>'+esc(won(m))+'</small></td><td class="num">'+esc(won(P-m))+'</td></tr>'};
- return '<h4 class="ln">대출을 가장 많이 받아도 필요한 내 돈</h4><table>'+(g==='?'?row('무주택 (규제지역이면)',40)+row('무주택 (아니면)',70):row('무주택',g==='y'?40:70))+(g==='n'?'':row('생애최초',70))+'</table><p>'+(g==='y'?'규제지역이라 무주택자는 집값의 40%, 생애최초는 70%까지입니다. ':g==='n'?'규제지역이 아니어서 무주택자와 생애최초 모두 집값의 70%까지입니다. ':'이 시는 구에 따라 규제지역 여부가 다르니 공고문에서 확인하세요. ')+'수도권은 집값 15억 원까지 6억 원, 25억 원까지 4억 원, 그 위는 2억 원이 상한입니다. 2026년 12월 기준으로 분양가에 맞춘 계산이고, 입주 때 시세가 오르면 상한이 줄 수 있습니다. 소득에 따라 실제 한도는 더 적을 수 있고, 집이 있으면 대출이 안 될 수 있습니다.'+(k==='free'?' 먼저 분양한 단지의 남은 물량은 첫 공고 때 규정을 따를 수 있어 은행에 확인하세요.':'')+'</p>'}
+ return '<h4 class="ln">대출을 가장 많이 받아도 필요한 내 돈</h4><table>'+(g==='?'?row('무주택 (규제지역이면)',40)+row('무주택 (아니면)',70):row('무주택',g==='y'?40:70))+(g==='n'?'':row('생애최초',70))+'</table><p>소득에 따라 실제 대출은 더 적을 수 있고, 집이 있으면 안 될 수 있습니다.</p><details class="why"><summary>어떻게 계산했나요</summary><p>'+(g==='y'?'규제지역이라 무주택자는 집값의 40%, 생애최초는 70%까지입니다. ':g==='n'?'규제지역이 아니어서 무주택자와 생애최초 모두 집값의 70%까지입니다. ':'이 시는 구에 따라 규제지역 여부가 다르니 공고문에서 확인하세요. ')+'수도권은 집값 15억 원까지 6억 원, 25억 원까지 4억 원, 그 위는 2억 원이 상한입니다. 2026년 12월 기준으로 분양가에 맞춘 계산이고, 입주 때 시세가 오르면 상한이 줄 수 있습니다.'+(k==='free'?' 먼저 분양한 단지의 남은 물량은 첫 공고 때 규정을 따를 수 있어 은행에 확인하세요.':'')+'</p></details>'}
 /* 비교표 한 칸: 가장 저렴한 주택형, 저장한 조건이 생애최초면 70% */
 function cashMin(x){const g=regOf(x),k=kindOf(x),p=Number(x.priceMin),f=((S.prof||{}).sp||{}).first;if(k==='rent')return '해당 없음';if(!g||!(p>0)||(k!=='sale'&&k!=='free'))return '은행에 확인';return won(p-loanMax(p,f||g==='n'?70:40))+' ('+(f?'생애최초':'무주택')+(g==='?'&&!f?', 규제지역이면':'')+')'}
 function planHTML(x){if(kindOf(x)==='rent'||!(Number(x.priceMin)>0))return '';
@@ -709,11 +709,11 @@ function myDay(x,t){if(!isReg(x)||x.startUnknown)return '';const r=myRows(x);if(
 // 펼친 부분은 열 때 만듭니다(처음 화면을 가볍게).
 function moreHTML(x,t){const site=SITES[x.site]||SITES.applyhome,sc=Array.isArray(x.schedule)?x.schedule:[],url=typeof x.url==='string'&&x.url.indexOf('https://')===0?x.url:site.url,td=S.todo[x.id]||{};
  return (sc.length?'<div><h4>일정</h4><ul class="sched">'+sc.map(s=>{const d=s&&s.date,e=s&&s.end,c=isDate(d)?((isDate(e)?e:d)<t?'past':(d<=t?'now':'')):'';return '<li class="'+c+'"><time class="num">'+esc(fmtD(d))+(isDate(e)?' ~ '+esc(fmtD(e)):'')+'</time><span>'+esc(s&&s.label)+'</span></li>'}).join('')+'</ul></div>':'')+
- (Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4><ul class="c">'+x.conditions.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>':'')+
- planHTML(x)+limHTML(x)+(x.kind==='민영 분양'&&isReg(x)?'<div class="pastin" data-p="'+esc(x.id)+'">'+pastIn(x)+'</div>':'')+
- '<div><h4>'+esc(site.name)+' 신청 순서</h4><ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+(noAcct(x)?STEPS_NOACCT:site.steps).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div>'+
- '<div><h4>내 준비 상태</h4><div class="todo">'+TODO.map((l,i)=>'<label for="td-'+esc(x.id)+'-'+i+'"><input type="checkbox" id="td-'+esc(x.id)+'-'+i+'" data-todo="'+esc(x.id)+'" data-i="'+i+'"'+(td[i]?' checked':'')+'><span>'+esc(todoName(x,i))+'</span></label>').join('')+'</div></div>'+
+ (Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4><ul class="c">'+x.conditions.map(c=>'<li>'+esc(noAcct(x)?String(c).replace('통장 가입 기간·예치금·거주 요건','신청 자격·거주 요건'):c)+'</li>').join('')+'</ul></div>':'')+
  '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(goText(site))+'</a><small>'+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
+ planHTML(x)+limHTML(x)+(x.kind==='민영 분양'&&isReg(x)?'<div class="pastin" data-p="'+esc(x.id)+'">'+pastIn(x)+'</div>':'')+
+ '<details class="why"><summary>'+esc(site.name)+' 신청 순서</summary><ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+(noAcct(x)?STEPS_NOACCT:site.steps).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></details>'+
+ '<div><h4>내 준비 상태</h4><div class="todo">'+TODO.map((l,i)=>'<label for="td-'+esc(x.id)+'-'+i+'"><input type="checkbox" id="td-'+esc(x.id)+'-'+i+'" data-todo="'+esc(x.id)+'" data-i="'+i+'"'+(td[i]?' checked':'')+'><span>'+esc(todoName(x,i))+'</span></label>').join('')+'</div></div>'+
  (x.source?'<p class="sub" style="margin:0;font-size:12px">출처: '+esc(x.source)+'</p>':'')}
 function card(x,t,fit){const st=stateOf(x,t);
  const stPill=x.startUnknown?'<span class="pill soon">접수일 확인 필요 · '+esc(fmtD(x.end))+' 마감</span>':(st==='last'||st==='open')&&!canToday(x,t)?(nextOpen(t,x.end)?'<span class="pill open">접수 기간 · 다음 접수 '+esc(fmtD(nextOpen(t,x.end)))+'</span>':'<span class="pill plain">접수 끝남</span>'):(st==='last'||st==='open')&&opensAt(x,t)?'<span class="pill '+(st==='last'?'last':'open')+'">오늘 '+opensAt(x,t)+'부터'+(st==='last'?(closesAt(x)?' '+closesAt(x)+'까지':''):' · '+esc(fmtD(x.end))+' 마감')+'</span>':st==='last'?'<span class="pill last">오늘 '+(x.site&&x.site!=='applyhome'&&closesAt(x)?closesAt(x)+' ':'')+'마감</span>':st==='open'?'<span class="pill open">접수 중 · '+esc(fmtD(x.end))+'까지</span>':'<span class="pill soon">D-'+diff(x.start,t)+' · '+esc(fmtD(x.start))+' 시작</span>';
