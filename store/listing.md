@@ -54,7 +54,7 @@ Google Play Console과 App Store Connect에 그대로 옮겨 적을 내용입니
 - 앱 아이콘(512×512): `icons/icon-512.png`
 - 대표 이미지(1024×500): `store/feature-1024x500.png`
 - 화면 캡처(1080×1920) 8장(Google Play 최대 8장): `store/shot-1-공고.png`, `shot-2-맞춤추천.png`, `shot-3-내청약진행.png`, `shot-4-일정.png`, `shot-5-가점.png`, `shot-6-소득기준.png`, `shot-7-비교.png`, `shot-8-지난가점.png`
-- 캡처는 2026-12-29 공고 데이터와 예시 조건으로 찍었습니다. 제출 직전에 다시 찍는 것이 좋습니다.
+- 캡처는 2026-12-30 공고 데이터와 예시 조건으로 찍었습니다. 제출 직전에 다시 찍는 것이 좋습니다.
 
 ## 검색 키워드 (App Store, 100자 이내)
 
