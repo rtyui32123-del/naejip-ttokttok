@@ -76,6 +76,15 @@
    "priceNote": "전용 51~59㎡ · 주택형별 최고가 기준",
    "units": 301,
    "unitsNote": "유형별 집계 110세대, 나머지는 공고문 확인",
+   "sp": {
+    "newlywed": 11,
+    "newborn": 22,
+    "first": 16,
+    "multi": 11,
+    "parent": 3,
+    "inst": 16,
+    "etc": 4
+   },
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000644&pblancNo=2026000644"
   },
   {
@@ -148,6 +157,14 @@
    "priceNote": "전용 84㎡ · 주택형별 최고가 기준",
    "units": 620,
    "unitsNote": "특별 331 · 일반 289",
+   "sp": {
+    "newlywed": 92,
+    "newborn": 60,
+    "first": 42,
+    "multi": 60,
+    "parent": 17,
+    "inst": 60
+   },
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000616&pblancNo=2026000616"
   },
   {
@@ -291,6 +308,15 @@
    "priceNote": "전용 59~84㎡ · 주택형별 최고가 기준",
    "units": 394,
    "unitsNote": "특별 295 · 일반 99",
+   "sp": {
+    "newlywed": 41,
+    "newborn": 80,
+    "first": 59,
+    "multi": 41,
+    "parent": 11,
+    "inst": 58,
+    "etc": 5
+   },
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000648&pblancNo=2026000648"
   },
   {
@@ -373,6 +399,15 @@
    "priceNote": "전용 84~107㎡ · 주택형별 최고가 기준",
    "units": 438,
    "unitsNote": "특별 280 · 일반 158",
+   "sp": {
+    "newlywed": 53,
+    "newborn": 35,
+    "first": 60,
+    "multi": 42,
+    "parent": 13,
+    "inst": 35,
+    "etc": 42
+   },
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000628&pblancNo=2026000628"
   },
   {
@@ -431,6 +466,14 @@
    "priceNote": "전용 49㎡ · 주택형별 최고가 기준",
    "units": 240,
    "unitsNote": "특별 132 · 일반 108",
+   "sp": {
+    "newlywed": 36,
+    "newborn": 24,
+    "first": 17,
+    "multi": 24,
+    "parent": 7,
+    "inst": 24
+   },
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000642&pblancNo=2026000642"
   },
   {
@@ -678,6 +721,14 @@
    "priceNote": "전용 54~59㎡ · 주택형별 최고가 기준",
    "units": 39,
    "unitsNote": "특별 21 · 일반 18",
+   "sp": {
+    "newlywed": 5,
+    "newborn": 4,
+    "first": 3,
+    "multi": 4,
+    "parent": 1,
+    "inst": 4
+   },
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000613&pblancNo=2026000613"
   },
   {
@@ -847,6 +898,14 @@
    "priceNote": "전용 59~130㎡ · 주택형별 최고가 기준",
    "units": 1801,
    "unitsNote": "특별 930 · 일반 871",
+   "sp": {
+    "newlywed": 249,
+    "newborn": 166,
+    "first": 116,
+    "multi": 180,
+    "parent": 54,
+    "inst": 165
+   },
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000608&pblancNo=2026000608"
   },
   {
@@ -1006,6 +1065,14 @@
    "priceNote": "전용 36~84㎡ · 주택형별 최고가 기준",
    "units": 77,
    "unitsNote": "특별 42 · 일반 35",
+   "sp": {
+    "newlywed": 12,
+    "newborn": 7,
+    "first": 6,
+    "multi": 8,
+    "parent": 2,
+    "inst": 7
+   },
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000652&pblancNo=2026000652"
   },
   {
@@ -1383,6 +1450,14 @@
    "priceNote": "전용 59~84㎡ · 주택형별 최고가 기준",
    "units": 52,
    "unitsNote": "특별 25 · 일반 27",
+   "sp": {
+    "newlywed": 7,
+    "newborn": 4,
+    "first": 4,
+    "multi": 4,
+    "parent": 1,
+    "inst": 5
+   },
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000636&pblancNo=2026000636"
   },
   {
