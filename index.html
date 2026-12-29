@@ -202,7 +202,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 .plan .ctl label:first-child:nth-last-child(odd){flex-basis:100%}
 .plan td:last-child{padding-left:8px;text-align:right;font-weight:700;white-space:nowrap}
 .plan td small{display:block;color:var(--sub);font-size:12.5px}
-.plan p{margin:8px 0 0;font-size:13px;color:var(--sub)}
+.plan h4.ln{margin-top:16px}.plan p{margin:8px 0 0;font-size:13px;color:var(--sub)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}
 .pill.open{background:var(--open-soft);color:var(--open)}
@@ -608,16 +608,23 @@ function todoName(x,i){return i!==1?TODO[i]:noAcct(x)?'신청 자격·청약신�
 function planOf(x){const c=Array.isArray(x.conditions)?x.conditions.join(' / '):'',g=k=>{const m=new RegExp(k+'\\s*(\\d{1,3})\\s*%').exec(c);return m?+m[1]:null},a=g('계약금'),b=g('중도금'),z=g('잔금');
  if(a!=null&&z!=null&&a+(b||0)+z===100)return {a:a,b:b||0,z:z,known:true};
  const p=(S.pay||{})[x.id]||{};const pa=p.a!=null&&p.a!==''?+p.a:a,pb=p.b!=null&&p.b!==''?+p.b:b;return pa!=null&&pb!=null&&pa+pb<=100?{a:pa,b:pb,z:100-pa-pb,known:false}:{a:pa,b:pb,z:null,known:false}}
+/* 주택담보대출 상한. 2026-12 확인: 2026-08-14 금융위 자료(LTV 40/70%, 15억 이하 6억·25억 이하 4억·초과 2억), 생애최초 70%, 규제지역은 서울 전체와 경기 15곳(2026-12-18 유지 발표). 반기마다 다시 확인 */
+const REG_ALL=/과천|광명|성남|의왕|하남|구리/,REG_GU={'수원':/영통|장안구|팔달/,'안양':/동안구/,'용인':/수지|기흥/,'화성':/동탄/},REG_NO=/권선|당수|만안|처인|병점|만세|효행/;
+function regOf(x){if(x.region==='서울')return 'y';if(x.region==='인천')return 'n';if(x.region!=='경기')return '';const t=[x.district,x.dong,x.name].join(' ');if(REG_ALL.test(x.district||''))return 'y';for(const c in REG_GU)if(String(x.district||'').indexOf(c)>=0)return REG_GU[c].test(t)?'y':REG_NO.test(t)?'n':'?';return 'n'}
+function loanMax(p,l){return Math.min(Math.floor(p*l/100),p<=150000?60000:p<=250000?40000:20000)}
+function loanHTML(x,P){const g=regOf(x),k=kindOf(x);if(!g||(k!=='sale'&&k!=='free'))return '';
+ const row=(n,l)=>{const m=loanMax(P,l);return '<tr><th scope="row">'+n+'</th><td><small>대출 최대<br>'+esc(won(m))+'</small></td><td class="num">'+esc(won(P-m))+'</td></tr>'};
+ return '<h4 class="ln">대출을 가장 많이 받아도 필요한 내 돈</h4><table>'+(g==='?'?row('무주택 (규제지역이면)',40)+row('무주택 (아니면)',70):row('무주택',g==='y'?40:70))+(g==='n'?'':row('생애최초',70))+'</table><p>'+(g==='y'?'규제지역이라 무주택자는 집값의 40%, 생애최초는 70%까지입니다. ':g==='n'?'규제지역이 아니어서 무주택자와 생애최초 모두 집값의 70%까지입니다. ':'이 시는 구에 따라 규제지역 여부가 다르니 공고문에서 확인하세요. ')+'수도권은 집값 15억 원까지 6억 원, 25억 원까지 4억 원, 그 위는 2억 원이 상한입니다. 2026년 12월 기준으로 분양가에 맞춘 계산이고, 입주 때 시세가 오르면 상한이 줄 수 있습니다. 소득에 따라 실제 한도는 더 적을 수 있고, 집이 있으면 대출이 안 될 수 있습니다.'+(k==='free'?' 먼저 분양한 단지의 남은 물량은 첫 공고 때 규정을 따를 수 있어 은행에 확인하세요.':'')+'</p>'}
 function planHTML(x){if(kindOf(x)==='rent'||!(Number(x.priceMin)>0))return '';
  const ty=(Array.isArray(x.types)?x.types:[]).filter(t=>t&&Number(t.price)>0),opts=ty.length?ty.map(t=>({n:t.name,p:+t.price})):(x.priceMin===x.priceMax?[{n:'분양가',p:+x.priceMin}]:[{n:'가장 저렴한 주택형',p:+x.priceMin},{n:'가장 비싼 주택형',p:+x.priceMax}]);
  const pk=(S.pay||{})[x.id]||{},i=Math.max(0,Math.min(opts.length-1,+pk.t||0)),P=opts[i].p,r=planOf(x),c=Array.isArray(x.conditions)?x.conditions.join(' / '):'';
  const mv=(/입주 예정 (\d{4}년 \d{1,2}월)/.exec(c)||/(\d{4}년 \d{1,2}월) 입주 예정/.exec(c)||[])[1],ct=rowOf(x,'계약'),amt=q=>won(Math.round(P*q/100)),sel=(k,l,o,v)=>'<label>'+l+'<select id="pl-'+k+'-'+esc(x.id)+'" data-plan="'+esc(x.id)+'" data-k="'+k+'">'+o.map(q=>'<option value="'+esc(q[0])+'"'+(String(q[0])===String(v)?' selected':'')+'>'+esc(q[1])+'</option>').join('')+'</select></label>';
  let h='<div class="plan" data-planbox="'+esc(x.id)+'"><h4>자금 계획</h4><div class="ctl">'+(opts.length>1?sel('t','주택형',opts.map((o,k)=>[k,o.n+' · '+won(o.p)]),i):'')+(r.known?'':sel('a','계약금 비율',[['','공고문 보고 선택'],[5,'5%'],[10,'10%'],[15,'15%'],[20,'20%']],r.a==null?'':r.a)+sel('b','중도금 비율',[['','공고문 보고 선택'],[0,'없음'],[30,'30%'],[40,'40%'],[50,'50%'],[60,'60%'],[70,'70%']],r.b==null?'':r.b))+'</div>';
- if(r.z==null)return h+'<p>계약금과 중도금 비율이 아직 확인되지 않았습니다. 공고문에서 비율을 찾아 고르면 언제 얼마가 필요한지 계산해 드립니다.</p></div>';
+ if(r.z==null)return h+'<p>계약금과 중도금 비율이 아직 확인되지 않았습니다. 공고문에서 비율을 찾아 고르면 언제 얼마가 필요한지 계산해 드립니다.</p>'+loanHTML(x,P)+'</div>';
  const row=(n,q,w)=>'<tr><th scope="row">'+n+' '+q+'%</th><td><small>'+esc(w)+'</small></td><td class="num">'+esc(amt(q))+'</td></tr>';
  h+='<table>'+row('계약금',r.a,ct?span(ct.date,endOf(ct))+' 계약 때':'계약 때')+(r.b?row('중도금',r.b,'계약 뒤 여러 번에 나눠'+(mv?', '+mv+' 입주 전까지':'')):'')+row('잔금',r.z,mv?mv+' 입주 때':'입주 때')+'</table>';
  const B=parseFloat((S.prof||{}).budget)*10000;if(B>0)h+='<p><b>'+(B>=P?'저장한 예산 '+won(B)+' 안에 들어옵니다. '+(B>P?won(Math.round(B-P))+'이 남습니다.':''):'저장한 예산 '+won(B)+'보다 '+won(Math.round(P-B))+' 부족합니다.')+'</b></p>';
- return h+'<p>주택형별 최고 분양가 기준'+(r.known?'':'에 직접 고른 비율로 계산한 금액')+'이며 발코니 확장비, 취득세, 이자는 뺀 금액입니다. 대출 가능 금액은 소득과 규제에 따라 달라 은행에서 확인하세요.</p></div>'}
+ return h+'<p>주택형별 최고 분양가 기준'+(r.known?'':'에 직접 고른 비율로 계산한 금액')+'이며 발코니 확장비, 취득세, 이자는 뺀 금액입니다.</p>'+loanHTML(x,P)+'</div>'}
 function downPay(x){const c=Array.isArray(x.conditions)?x.conditions.join(' '):'',m=/계약금\s*(\d{1,2})\s*%/.exec(c),p=Number(x.priceMin);if(!m||!(p>0))return '';return '약 '+won(Math.round(p*(+m[1])/1000)*10)+' ('+m[1]+'%, 가장 저렴한 주택형)'}
 let calAll=false;
 function renderCal(){const C=$('cal');if(rows===null){C.innerHTML='<div class="note">'+(loadFailed?'공고를 불러오지 못했습니다.':'공고를 불러오는 중입니다.')+'</div>';return}
