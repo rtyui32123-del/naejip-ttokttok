@@ -212,7 +212,8 @@
    "closeTime": "16:00",
    "winner": "2027-04-27",
    "units": 342,
-   "unitsNote": "우선 172 · 일반 170"
+   "unitsNote": "우선 172 · 일반 170",
+   "who": "ns"
   },
   {
    "id": "apt-2026000648",
@@ -682,7 +683,8 @@
     "임대료는 주변 시세의 60~80%"
    ],
    "url": "https://www.myhome.go.kr/hws/portal/sch/selectRsdtRcritNtcDetailView.do?pblancId=21700",
-   "source": "마이홈포털, 광명도시공사 보도자료"
+   "source": "마이홈포털, 광명도시공사 보도자료",
+   "who": "?"
   },
   {
    "id": "the-h-banpo-124",
@@ -852,7 +854,8 @@
    "id": "sh-mirinae-9",
    "manual": true,
    "openTime": "10:00",
-   "closeTime": "17:00"
+   "closeTime": "17:00",
+   "who": "n"
   },
   {
    "id": "seodaemun-foresthill",
@@ -1016,7 +1019,8 @@
    "openTime": "10:00",
    "closeTime": "17:00",
    "units": 228,
-   "unitsNote": "예비입주자 (공릉 37 · 양원 S1 191)"
+   "unitsNote": "예비입주자 (공릉 37 · 양원 S1 191)",
+   "who": "yn?"
   },
   {
    "id": "lh-seoul-yangwon-s2",
@@ -1062,7 +1066,8 @@
    "closeTime": "17:00",
    "units": 11,
    "unitsNote": "예비입주자",
-   "winner": "2027-05-27"
+   "winner": "2027-05-27",
+   "who": "ns"
   },
   {
    "id": "yeongdeungpo-xi-dignity-cancel",
@@ -1236,7 +1241,8 @@
    "closeTime": "16:00",
    "winner": "2027-04-15",
    "units": 120,
-   "unitsNote": "예비입주자, 이 중 80명은 주거약자용"
+   "unitsNote": "예비입주자, 이 중 80명은 주거약자용",
+   "who": "ns"
   },
   {
    "id": "apt-2026000636",
@@ -1387,7 +1393,8 @@
     "거주 기간: 대학생·청년 10년, 자녀 있는 신혼부부 14년, 고령자 등 최대 20년",
     "입주는 2027년 7월부터, 단지별 물량은 SH 공고문에서 확인"
    ],
-   "source": "이투데이·파이낸셜뉴스 12/23 보도 (SH 발표)"
+   "source": "이투데이·파이낸셜뉴스 12/23 보도 (SH 발표)",
+   "who": "yno?"
   },
   {
    "builder": "SH",
@@ -1438,7 +1445,8 @@
    "unitsNote": "신규 149 · 재공급 1,433",
    "winner": "2027-07-16",
    "id": "sh-jangjeon-52",
-   "manual": true
+   "manual": true,
+   "who": "*"
   },
   {
    "id": "sh-mirinae-general-2026-2",
@@ -1484,7 +1492,8 @@
     "아파트가 아니라 SH가 매입한 오피스텔·도시형 생활주택 등",
     "입주는 2027년 6월부터 차례로"
    ],
-   "source": "SH 발표 보도(12/24), 서울주거포털 공고 목록"
+   "source": "SH 발표 보도(12/24), 서울주거포털 공고 목록",
+   "who": "ns"
   },
   {
    "id": "lh-gunpo-yeonggu-2026-12",
@@ -1533,7 +1542,8 @@
     "빈집이 생기면 순서대로 입주해 오래 기다릴 수 있음"
    ],
    "url": "https://www.myhome.go.kr/hws/portal/sch/selectRsdtRcritNtcDetailView.do?pblancId=21709&houseSn=3",
-   "source": "마이홈포털, 군포시 발표 보도"
+   "source": "마이홈포털, 군포시 발표 보도",
+   "who": "lso"
   },
   {
    "id": "lh-munsan-dangdong1-2026-12",
@@ -1571,7 +1581,8 @@
     "빈집이 생기면 순서대로 입주하는 예비입주자 모집",
     "접수 시작일, 신청 자격, 모집 인원, 보증금은 LH청약플러스 공고문에서 확인"
    ],
-   "source": "LH청약플러스 공고 목록"
+   "source": "LH청약플러스 공고 목록",
+   "who": "?"
   }
  ]
 }
