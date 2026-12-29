@@ -347,7 +347,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .auto h3{font-size:16px}
 .calc input[type=date]{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px;color:var(--ink);font:inherit;width:100%;min-height:40px}
 .inc{display:flex;flex-direction:column;gap:10px}
-.inc>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.inc>div,.inc .rbad>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 #mv-code{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font:inherit;resize:vertical}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .inc>details{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -945,9 +945,12 @@ function incCalc(user){const I={},O=$('inc-out');I.size=+$('inc-size').value||0;
  if(!I.size&&['pay','asset','land','car'].every(k=>I[k]==null)){O.innerHTML='<p>가구원 수와 월 소득만 넣어도 비교해 드려요.</p>';return}
  const T={over:['last','기준 넘음'],may:['soon','공고문 확인'],part:['soon','넣은 것만 보면 기준 안'],ok:['open','소득·자산 기준 안'],none:['','입력 필요']},t=today();
  const ord=['ok','part','may','none','over'];
- O.innerHTML=RULES.map(r=>({r,v:incJudge(r,I)})).sort((a,b)=>ord.indexOf(a.v.st)-ord.indexOf(b.v.st)).map(({r,v})=>{const L=(rows||[]).filter(x=>r.m(x)&&stateOf(x,t)&&stateOf(x,t)!=='ended');
+ const J=RULES.map(r=>({r,v:incJudge(r,I)})).sort((a,b)=>ord.indexOf(a.v.st)-ord.indexOf(b.v.st)),inn=J.filter(q=>q.v.st!=='over'&&q.v.st!=='none'),ov=J.filter(q=>q.v.st==='over'),nn=J.filter(q=>q.v.st==='none');
+ const one=({r,v})=>{const L=(rows||[]).filter(x=>r.m(x)&&stateOf(x,t)&&stateOf(x,t)!=='ended');
   return '<div><span class="pill '+T[v.st][0]+'">'+T[v.st][1]+'</span><h3>'+esc(r.n)+'</h3><p>'+esc(v.lim.join(' · '))+'</p>'+(v.over.length?'<p><b>'+esc(v.over.join(', '))+'</b> 기준을 넘습니다. 2023년 3월 28일 이후 태어난 자녀가 있으면 한도를 더해 주기도 합니다.</p>':'')+v.may.concat(v.tip||[]).map(s=>'<p>'+esc(s)+'</p>').join('')+(v.miss.length&&v.st!=='over'?'<p>아직 안 본 것: '+esc(v.miss.join(', '))+'</p>':'')+
-  (L.length?'<p>지금 공고: '+(L.length>3?L.length+'건 중 마감이 빠른 3건':'')+L.sort((a,b)=>a.end<b.end?-1:1).slice(0,3).map(x=>'<a href="#g-'+esc(x.id)+'">'+esc(x.name)+'</a>').join('')+'</p>':'<p>지금 올라온 공고는 없습니다.</p>')+'</div>'}).join('')}
+  (L.length?'<details class="fold"><summary>지금 공고 '+L.length+'건 보기</summary><p>'+L.sort((a,b)=>a.end<b.end?-1:1).map(x=>'<a href="#g-'+esc(x.id)+'">'+esc(x.name)+'</a>').join('')+'</p></details>':'<p>지금 올라온 공고는 없습니다.</p>')+'</div>'};
+ const grp=(A,n)=>A.length?'<details class="fold"><summary>'+n+' '+A.length+'개 보기</summary><div class="rbad">'+A.map(one).join('')+'</div></details>':'';
+ O.innerHTML=(inn.length?'<p class="psum"><b>'+J.length+'개 유형 중 '+inn.length+'개를 살펴볼 만합니다.</b> 소득과 자산만 본 결과이고, 가족 구성이나 나이 조건은 공고문에서 확인하세요.</p>':ov.length?'<p class="psum"><b>넣은 값으로는 기준 안에 드는 유형이 없습니다.</b> 일반공급에는 소득 기준이 없는 경우가 많습니다.</p>':'')+inn.map(one).join('')+grp(ov,'기준을 넘는 유형')+grp(nn,'값을 더 넣어야 하는 유형')}
 function myScore(){return [S.calc.home,S.calc.fam,S.calc.acc].every(v=>v!==''&&v!=null)?+S.calc.home+ +S.calc.fam+accSum():null}
 // 공고 카드 안: 같은 구(시)의 지난 당첨 가점을 먼저, 모자라면 같은 시·도의 최근 단지로 채워 세 곳까지
 function pastIn(x){if(!past)return '';const D=String(x.district||''),L=past.filter(r=>r.region===x.region&&r.id!==x.id&&r.types.some(t=>t.low)),A=L.filter(r=>D&&r.district===D),B=L.filter(r=>A.indexOf(r)<0),R=A.concat(B).slice(0,3),me=myScore(),rg=(a,u)=>{const m=Math.min(...a),M=Math.max(...a),f=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:1});return (m===M?f(m):f(m)+'~'+f(M))+u};if(!R.length)return '';
@@ -1002,7 +1005,7 @@ const GV=['calc','past','inc'];
 function showGv(){const g=GV.indexOf(S.gv)>=0?S.gv:'calc';document.querySelectorAll('#gv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gv===g));$('gp-calc').hidden=g!=='calc';$('past').hidden=g!=='past';$('gp-inc').hidden=g!=='inc'}
 /* 지난 결과 한눈에: 지역 전체에서 내 점수 이상이던 주택형 수, 단지별 범위 */
 function pastSum(L,me,A){if(me==null)return '';const T=[];L.forEach(x=>x.types.forEach(t=>{if(t.low)T.push({n:x.name+' '+t.name,l:+t.low})}));if(!T.length)return '';const k=T.filter(t=>me>=t.l).length,m=T.reduce((a,b)=>b.l<a.l?b:a);
- return '<p class="psum"><b>내 '+me+'점은 '+esc(A)+'의 지난 주택형 '+T.length+'개 중 '+k+'개에서 최저 당첨 가점과 같거나 높았습니다.</b> 가장 낮았던 곳은 '+esc(m.n)+', '+m.l+'점입니다.</p>'}
+ return '<p class="psum"><b>내 '+me+'점은 '+esc(A)+'의 지난 주택형 '+T.length+'개'+(k?' 중 '+k+'개에서 최저 당첨 가점과 같거나 높았습니다.':' 모두에서 최저 당첨 가점보다 낮았습니다. 추첨제와 특별공급을 함께 살펴보세요.')+'</b> 가장 낮았던 곳은 '+esc(m.n)+', '+m.l+'점입니다.</p>'}
 function pastHead(x,me,n1){if(x.types.length<2)return '';const rg=(a,u)=>{const lo=Math.min(...a),hi=Math.max(...a);return n1(lo)+(hi>lo?'~'+n1(hi):'')+u},l=x.types.filter(t=>t.low).map(t=>+t.low),r=x.types.filter(t=>t.rate!=null).map(t=>+t.rate),k=l.filter(v=>me>=v).length;
  return '<p>'+esc([l.length?'최저 가점 '+rg(l,'점'):'',r.length?'경쟁률 '+rg(r,' 대 1'):''].filter(Boolean).join(' · ')||'가점 자료 없음')+(me!=null&&l.length?' <span class="pill '+(k?'open':'')+'">'+(k?'내 점수가 닿는 주택형 '+k+'개':'모두 내 점수보다 높음')+'</span>':'')+'</p><details class="fold"><summary>주택형 '+x.types.length+'개 보기</summary>'}
 function renderPast(){if(!(past&&past.length)){$('past-out').innerHTML='<p>'+(past?'아직 받은 지난 결과가 없습니다.':'지난 결과를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.')+'</p>';$('past-more').hidden=true;return}const A=$('past-area').value,L=past.filter(x=>x.region===A),me=myScore(),n1=v=>Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
