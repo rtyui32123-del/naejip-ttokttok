@@ -202,7 +202,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 .plan .ctl label:first-child:nth-last-child(odd){flex-basis:100%}
 .plan td:last-child{padding-left:8px;text-align:right;font-weight:700;white-space:nowrap}
 .plan td small{display:block;color:var(--sub);font-size:12.5px}
-.plan .fold{margin-top:10px}.fold>summary{cursor:pointer;font-size:13px;color:var(--sub);padding:12px 0;font-weight:600}.plan h4.ln{margin-top:16px}html.big .plan tr{display:grid;grid-template-columns:1fr auto}.plan .lim tr{grid-template-columns:auto 1fr!important}html.big .plan tr>td:nth-child(2):not(:last-child){grid-row:2;grid-column:1/-1;border-top:0;padding-top:0}html.big .plan tr>td:nth-child(3){grid-row:1;grid-column:2}html.big .plan tr>th{padding-bottom:3px}html.big .plan small br{display:none}@media (max-width:340px){.plan tr{display:grid;grid-template-columns:1fr auto}.plan tr>td:nth-child(2):not(:last-child){grid-row:2;grid-column:1/-1;border-top:0;padding-top:0}.plan tr>td:nth-child(3){grid-row:1;grid-column:2}.plan tr>th{padding-bottom:3px}.plan small br{display:none}}.plan p{margin:8px 0 0;font-size:13px;color:var(--sub)}
+.plan .fold{margin-top:10px}.fold>summary{cursor:pointer;font-size:13px;color:var(--sub);padding:12px 0;font-weight:600}.spn{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px}.spn li{border:1px solid var(--line);border-radius:999px;padding:3px 11px}.spn li.me{background:var(--open-soft);border-color:var(--open);color:var(--open)}.spn li span{font-size:12px}.plan h4.ln{margin-top:16px}html.big .plan tr{display:grid;grid-template-columns:1fr auto}.plan .lim tr{grid-template-columns:auto 1fr!important}html.big .plan tr>td:nth-child(2):not(:last-child){grid-row:2;grid-column:1/-1;border-top:0;padding-top:0}html.big .plan tr>td:nth-child(3){grid-row:1;grid-column:2}html.big .plan tr>th{padding-bottom:3px}html.big .plan small br{display:none}@media (max-width:340px){.plan tr{display:grid;grid-template-columns:1fr auto}.plan tr>td:nth-child(2):not(:last-child){grid-row:2;grid-column:1/-1;border-top:0;padding-top:0}.plan tr>td:nth-child(3){grid-row:1;grid-column:2}.plan tr>th{padding-bottom:3px}.plan small br{display:none}}.plan p{margin:8px 0 0;font-size:13px;color:var(--sub)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}
 .pill.open{background:var(--open-soft);color:var(--open)}
@@ -684,6 +684,12 @@ function planOf(x){const c=Array.isArray(x.conditions)?x.conditions.join(' / '):
 const REG_ALL=/과천|광명|성남|의왕|하남|구리/,REG_GU={'수원':/영통|장안구|팔달/,'안양':/동안구/,'용인':/수지|기흥/,'화성':/동탄/},REG_NO=/권선|당수|만안|처인|병점|만세|효행/;
 function regOf(x){if(x.region==='서울')return 'y';if(x.region==='인천')return 'n';if(x.region!=='경기')return '';const t=[x.district,x.dong,x.name].join(' ');if(REG_ALL.test(x.district||''))return 'y';for(const c in REG_GU)if(String(x.district||'').indexOf(c)>=0)return REG_GU[c].test(t)?'y':REG_NO.test(t)?'n':'?';return 'n'}
 /* 당첨되면 생기는 제한. 규제지역은 모두 투기과열지구이기도 해서 재당첨 10년. 2026-12 확인: 전매는 주택법 시행령, 거주의무는 주택법 제57조의2 */
+/* 특별공급 유형별 세대수(자료의 sp). 내 유형은 맞춤 추천에 표시한 것 */
+const SPL={newlywed:'신혼부부',newborn:'신생아',first:'생애최초',multi:'다자녀',parent:'노부모 부양',inst:'기관추천',youth:'청년',move:'이전기관',etc:'기타'};
+const mySp=()=>{const p=(S.prof||{}).sp||{};return Object.keys(SPL).filter(k=>p[k])};
+function spMine(x){if(!isObj(x.sp))return '';const m=mySp();return m.map(k=>SPL[k]+' '+(Number(x.sp[k])||0).toLocaleString('ko-KR')+'세대').join(' · ')}
+function spHTML(x){if(!isObj(x.sp))return '';const L=Object.keys(SPL).filter(k=>Number(x.sp[k])>0),m=mySp();if(!L.length)return '';
+ return '<div><h4>특별공급 세대수</h4><ul class="spn">'+L.map(k=>'<li'+(m.indexOf(k)>=0?' class="me"':'')+'>'+SPL[k]+' <b class="num">'+Number(x.sp[k]).toLocaleString('ko-KR')+'</b>'+(m.indexOf(k)>=0?' <span>내 유형</span>':'')+'</li>').join('')+'</ul>'+(m.length?'':'<p class="sub" style="margin:6px 0 0;font-size:13px"><a href="#chucheon">맞춤 추천</a>에 내 유형을 표시해 두면 카드에 바로 보여 드립니다.</p>')+'</div>'}
 function limHTML(x){if(kindOf(x)!=='sale')return '';const g=regOf(x);if(!g)return '';const cap=(Array.isArray(x.tags)?x.tags.join(' '):'').indexOf('분양가상한제')>=0,h=g==='y'||cap,R=[];
  R.push(['팔 수 있는 때',h?'당첨자 발표일부터 3년 뒤 (그 전에 등기하면 등기 뒤)':'공고문 확인 (수도권은 발표일부터 6개월~3년)']);
  R.push(['다른 청약 당첨',h?'당첨일부터 10년 동안 제한':'공고문 확인']);
@@ -762,7 +768,7 @@ function moreHTML(x,t){const site=SITES[x.site]||SITES.applyhome,sc=Array.isArra
  return (sc.length?'<div><h4>일정</h4><ul class="sched">'+sc.map(s=>{const d=s&&s.date,e=s&&s.end,c=isDate(d)?((isDate(e)?e:d)<t?'past':(d<=t?'now':'')):'';return '<li class="'+c+'"><time class="num">'+esc(fmtD(d))+(isDate(e)?' ~ '+esc(fmtD(e)):'')+'</time><span>'+esc(s&&s.label)+'</span></li>'}).join('')+'</ul></div>':'')+
  (Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4><ul class="c">'+x.conditions.map(c=>'<li>'+esc(noAcct(x)?String(c).replace('통장 가입 기간·예치금·거주 요건','신청 자격·거주 요건'):c)+'</li>').join('')+'</ul></div>':'')+
  '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(onsite(x)?'공고 보기 (방문 접수)':goText(site))+'</a><small>'+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
- planHTML(x)+limHTML(x)+(x.kind==='민영 분양'&&isReg(x)?'<div class="pastin" data-p="'+esc(x.id)+'">'+pastIn(x)+'</div>':'')+
+ spHTML(x)+planHTML(x)+limHTML(x)+(x.kind==='민영 분양'&&isReg(x)?'<div class="pastin" data-p="'+esc(x.id)+'">'+pastIn(x)+'</div>':'')+
  '<details class="fold"><summary>'+esc(site.name)+' 신청 순서</summary><ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+(onsite(x)?STEPS_ONSITE:noAcct(x)?STEPS_NOACCT:site.steps).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></details>'+
  '<div><h4>내 준비 상태</h4><div class="todo">'+TODO.map((l,i)=>'<label for="td-'+esc(x.id)+'-'+i+'"><input type="checkbox" id="td-'+esc(x.id)+'-'+i+'" data-todo="'+esc(x.id)+'" data-i="'+i+'"'+(td[i]?' checked':'')+'><span>'+esc(todoName(x,i))+'</span></label>').join('')+'</div></div>'+
  (x.source?'<p class="sub" style="margin:0;font-size:12px">출처: '+esc(x.source)+'</p>':'')}
@@ -774,6 +780,7 @@ function card(x,t,fit){const st=stateOf(x,t);
  '<div class="pills">'+stPill+(isNew(x,t)?'<span class="pill open">새 공고</span>':'')+(fit!=null?'<span class="pill '+(fit>=70?'open':fit<45?'plain':'soon')+' num">내 조건 '+(fit>=70?'잘 맞음':fit<45?'맞지 않음':'조건부')+'</span>':'')+(x.kind?'<span class="pill">'+esc(x.kind)+'</span>':'')+(Array.isArray(x.tags)?x.tags.map(g=>'<span class="pill plain">'+esc(g)+'</span>').join(''):'')+'</div>'+
  '<dl class="facts"><div><dt>'+esc(x.priceLabel||'분양가')+'</dt><dd class="num">'+esc(priceText(x))+(x.priceNote?' <span class="sub" style="font-weight:400">'+esc(x.priceNote)+'</span>':'')+(x._hit&&x._hit.length&&x._hit.length<(x.types||[]).length?'<span class="hit">고른 조건에 맞는 주택형 '+x._hit.length+'개: '+esc(x._hit.slice(0,3).map(q=>q.n.replace('전용 ','')+' '+won(q.p)).join(', '))+(x._hit.length>3?' 등':'')+'</span>':'')+'</dd></div>'+
  '<div><dt>공급</dt><dd class="num">'+esc(x.units?Number(x.units).toLocaleString('ko-KR')+'세대':'공고문 확인')+(x.unitsNote?' <span class="sub" style="font-weight:400">'+esc(x.unitsNote)+'</span>':'')+'</dd></div>'+
+ (spMine(x)?'<div><dt>내 특별공급</dt><dd class="num">'+esc(spMine(x))+'</dd></div>':'')+
  (whoText(x)?'<div><dt>대상</dt><dd>'+esc(whoText(x))+'</dd></div>':'')+
  '<div><dt>접수 기간</dt><dd class="num">'+(x.startUnknown?'시작일 미확인 ~ '+esc(fmtD(x.end)):esc(span(x.start,x.end)))+'</dd></div>'+
  '<div><dt>당첨자 발표</dt><dd class="num">'+esc(fmtD(x.winner)||'공고문 확인')+'</dd></div>'+(downPay(x)?'<div><dt>당첨 시 계약금</dt><dd class="num">'+esc(downPay(x))+'</dd></div>':'')+'</dl>'+
@@ -1115,6 +1122,7 @@ function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
   else if(un)no.push(wc.length?wc.map(k=>WHO[k]).join('·')+' 대상인지 공고문에서 확인하세요.':'신청 대상을 공고문에서 확인하세요.');
   else{s-=40;no.push('신청 대상이 '+whoText(x)+'입니다. 해당하는지 먼저 확인하세요.')}}
  else if(Array.isArray(x.tags)&&x.tags.indexOf('신혼부부')>=0){if(P.sp.newlywed){s+=25;ok.push('신혼부부·예비부부를 위한 모집입니다.')}else{s-=40;no.push('신혼부부·예비부부 중심 모집이라 자격을 먼저 확인하세요.')}}
+ else if(isObj(x.sp)&&mine.length){const y=mine.filter(k=>x.sp[k]>0),z=mine.filter(k=>!(x.sp[k]>0));if(y.length){s+=10;ok.push(y.map(k=>SPL[k]+' 특별공급 '+Number(x.sp[k]).toLocaleString('ko-KR')+'세대').join(', ')+'가 있습니다.')}if(z.length)no.push(z.map(k=>SPL[k]).join('·')+' 특별공급 물량은 없습니다.')}
  else{const m=/특별\s*([\d,]+)/.exec(String(x.unitsNote||''));if(m&&mine.length){s+=10;ok.push('특별공급 '+m[1]+'세대가 있어 '+mine.map(k=>SPN[k]).join('·')+' 유형을 확인해 볼 만합니다.')}}
  if(P.home==='no'){if(pub){s-=60;no.push('무주택 세대만 신청할 수 있습니다.')}else if(etc){ok.push('오피스텔·도시형은 집이 있어도 신청할 수 있는 경우가 많습니다.')}else if(pvt){s-=25;no.push('민간임대는 무주택자만 받는 물량이 많습니다. 공고문에서 확인하세요.')}else if(free){s-=25;no.push('무순위는 무주택자만 받는 공고가 많습니다. 공고문에서 확인하세요.')}else{s-=10;no.push('주택이 있으면 가점제에서 불리해 추첨제 물량만 기대할 수 있습니다.')}}
  else if(P.home==='yes'&&pub){s+=5;ok.push('무주택 요건에 맞습니다.')}
