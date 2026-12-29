@@ -47,6 +47,14 @@ function district(area, addr) {
 }
 function dong(addr) { return (String(addr || '').match(/([가-힣0-9]+(동|가|읍|면))(?=\s|$)/) || [])[1] || ''; }
 
+// 특별공급 유형별 세대수(주택형 합계). 키는 화면의 특별공급 유형(SPN)과 같습니다.
+const SP = { newlywed: 'NWWDS_HSHLDCO', newborn: 'NWBB_HSHLDCO', first: 'LFE_FRST_HSHLDCO', multi: 'MNYCH_HSHLDCO', parent: 'OLD_PARNTS_SUPORT_HSHLDCO', inst: 'INSTT_RECOMEND_HSHLDCO', youth: 'YGMN_HSHLDCO', move: 'TRANSR_INSTT_ENFSN_HSHLDCO', etc: 'ETC_HSHLDCO' };
+export function spOf(mdl) {
+  const o = {};
+  for (const [k, f] of Object.entries(SP)) { const n = mdl.reduce((s, m) => s + (Number(String(m[f] ?? '').replace(/,/g, '')) || 0), 0); if (n > 0) o[k] = n; }
+  return Object.keys(o).length ? o : null;
+}
+
 export function mapApt(d, mdl, kindHint) {
   const area = pick(d, 'SUBSCRPT_AREA_CODE_NM');
   const start = day(pick(d, 'RCEPT_BGNDE', 'SUBSCRPT_RCEPT_BGNDE', 'GNRL_RCEPT_BGNDE'));
@@ -103,6 +111,8 @@ export function mapApt(d, mdl, kindHint) {
   if (total) o.units = total;
   if (sp + gen && total && sp + gen !== total) o.unitsNote = `유형별 집계 ${(sp + gen).toLocaleString('ko-KR')}세대, 나머지는 공고문 확인`;
   else if (sp || gen) o.unitsNote = sp && gen === 0 ? `특별공급 ${sp.toLocaleString('ko-KR')}` : sp ? `특별 ${sp.toLocaleString('ko-KR')} · 일반 ${gen.toLocaleString('ko-KR')}` : '일반공급만';
+  const spk = sp > 0 ? spOf(mdl) : null;
+  if (spk) o.sp = spk;
   if (/^https:\/\//.test(url)) o.url = url;
   return o;
 }
