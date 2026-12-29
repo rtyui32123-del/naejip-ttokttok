@@ -496,6 +496,45 @@
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026930054&pblancNo=2026930054"
   },
   {
+   "id": "lh-munsan-dangdong1-2026-12",
+   "name": "문산당동1단지 50년 공공임대 (예비입주자)",
+   "region": "경기",
+   "district": "파주시",
+   "dong": "문산읍",
+   "builder": "LH",
+   "phone": "1600-1004",
+   "kind": "공공임대 50년임대",
+   "tags": [
+    "LH",
+    "예비입주자"
+   ],
+   "site": "lh",
+   "manual": true,
+   "priceLabel": "보증금·월세",
+   "priceNote": "공고문 확인",
+   "units": null,
+   "start": "2026-12-29",
+   "end": "2027-01-14",
+   "startUnknown": true,
+   "announce": "2026-12-29",
+   "schedule": [
+    {
+     "date": "2026-12-29",
+     "label": "모집 공고"
+    },
+    {
+     "date": "2027-01-14",
+     "label": "공고 마감일"
+    }
+   ],
+   "conditions": [
+    "빈집이 생기면 순서대로 입주하는 예비입주자 모집",
+    "접수 시작일, 신청 자격, 모집 인원, 보증금은 LH청약플러스 공고문에서 확인"
+   ],
+   "source": "LH청약플러스 공고 목록",
+   "who": "?"
+  },
+  {
    "id": "of-2026950104",
    "name": "선유 노블레르",
    "region": "서울",
@@ -1544,45 +1583,6 @@
    "url": "https://www.myhome.go.kr/hws/portal/sch/selectRsdtRcritNtcDetailView.do?pblancId=21709&houseSn=3",
    "source": "마이홈포털, 군포시 발표 보도",
    "who": "lso"
-  },
-  {
-   "id": "lh-munsan-dangdong1-2026-12",
-   "name": "문산당동1단지 50년 공공임대 (예비입주자)",
-   "region": "경기",
-   "district": "파주시",
-   "dong": "문산읍",
-   "builder": "LH",
-   "phone": "1600-1004",
-   "kind": "공공임대 50년임대",
-   "tags": [
-    "LH",
-    "예비입주자"
-   ],
-   "site": "lh",
-   "manual": true,
-   "priceLabel": "보증금·월세",
-   "priceNote": "공고문 확인",
-   "units": null,
-   "start": "2026-12-29",
-   "end": "2027-01-14",
-   "startUnknown": true,
-   "announce": "2026-12-29",
-   "schedule": [
-    {
-     "date": "2026-12-29",
-     "label": "모집 공고"
-    },
-    {
-     "date": "2027-01-14",
-     "label": "공고 마감일"
-    }
-   ],
-   "conditions": [
-    "빈집이 생기면 순서대로 입주하는 예비입주자 모집",
-    "접수 시작일, 신청 자격, 모집 인원, 보증금은 LH청약플러스 공고문에서 확인"
-   ],
-   "source": "LH청약플러스 공고 목록",
-   "who": "?"
   }
  ]
 }
