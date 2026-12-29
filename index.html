@@ -202,7 +202,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 .plan .ctl label:first-child:nth-last-child(odd){flex-basis:100%}
 .plan td:last-child{padding-left:8px;text-align:right;font-weight:700;white-space:nowrap}
 .plan td small{display:block;color:var(--sub);font-size:12.5px}
-.plan .fold{margin-top:10px}.fold>summary{cursor:pointer;font-size:13px;color:var(--sub);padding:12px 0;font-weight:600}.plan h4.ln{margin-top:16px}.plan p{margin:8px 0 0;font-size:13px;color:var(--sub)}
+.plan .fold{margin-top:10px}.fold>summary{cursor:pointer;font-size:13px;color:var(--sub);padding:12px 0;font-weight:600}.plan h4.ln{margin-top:16px}html.big .plan tr{display:grid;grid-template-columns:1fr auto}.plan .lim tr{grid-template-columns:auto 1fr!important}html.big .plan tr>td:nth-child(2):not(:last-child){grid-row:2;grid-column:1/-1;border-top:0;padding-top:0}html.big .plan tr>td:nth-child(3){grid-row:1;grid-column:2}html.big .plan tr>th{padding-bottom:3px}html.big .plan small br{display:none}@media (max-width:340px){.plan tr{display:grid;grid-template-columns:1fr auto}.plan tr>td:nth-child(2):not(:last-child){grid-row:2;grid-column:1/-1;border-top:0;padding-top:0}.plan tr>td:nth-child(3){grid-row:1;grid-column:2}.plan tr>th{padding-bottom:3px}.plan small br{display:none}}.plan p{margin:8px 0 0;font-size:13px;color:var(--sub)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}
 .pill.open{background:var(--open-soft);color:var(--open)}
@@ -660,10 +660,10 @@ function limHTML(x){if(kindOf(x)!=='sale')return '';const g=regOf(x);if(!g)retur
  R.push(['팔 수 있는 때',h?'당첨자 발표일부터 3년 뒤 (그 전에 등기하면 등기 뒤)':'공고문 확인 (수도권은 발표일부터 6개월~3년)']);
  R.push(['다른 청약 당첨',h?'당첨일부터 10년 동안 제한':'공고문 확인']);
  if(cap)R.push(['직접 살아야 하는 기간','시세보다 싸면 2~5년, 입주 가능일부터 3년 안에 들어가기']);
- return '<div class="plan"><h4>당첨되면 생기는 제한</h4><table>'+R.map(r=>'<tr><th scope="row" style="white-space:normal">'+r[0]+'</th><td style="white-space:normal;font-weight:400">'+esc(r[1])+'</td></tr>').join('')+'</table><p>'+(g==='?'&&!cap?'구에 따라 규제지역이면 더 길어집니다. ':'')+'계약하지 않고 포기해도 통장은 다시 쓸 수 없습니다. <a href="#bangbeop" data-won="1">당첨된 뒤 할 일 보기</a></p></div>'}
+ return '<div class="plan"><h4>당첨되면 생기는 제한</h4><table class="lim">'+R.map(r=>'<tr><th scope="row" style="white-space:normal">'+r[0]+'</th><td style="white-space:normal;font-weight:400">'+esc(r[1])+'</td></tr>').join('')+'</table><p>'+(g==='?'&&!cap?'구에 따라 규제지역이면 더 길어집니다. ':'')+'계약하지 않고 포기해도 통장은 다시 쓸 수 없습니다. <a href="#bangbeop" data-won="1">당첨된 뒤 할 일 보기</a></p></div>'}
 function loanMax(p,l){return Math.min(Math.floor(p*l/100),p<=150000?60000:p<=250000?40000:20000)}
 function loanHTML(x,P){const g=regOf(x),k=kindOf(x);if(!g||(k!=='sale'&&k!=='free'))return '';
- const row=(n,l)=>{const m=loanMax(P,l);return '<tr><th scope="row">'+n+'</th><td><small>대출 최대<br>'+esc(won(m))+'</small></td><td class="num">'+esc(won(P-m))+'</td></tr>'};
+ const row=(n,l)=>{const m=loanMax(P,l);return '<tr><th scope="row">'+n+'</th><td><small>대출 최대 <br>'+esc(won(m))+'</small></td><td class="num">'+esc(won(P-m))+'</td></tr>'};
  return '<h4 class="ln">대출을 가장 많이 받아도 필요한 내 돈</h4><table>'+(g==='?'?row('무주택 (규제지역이면)',40)+row('무주택 (아니면)',70):row('무주택',g==='y'?40:70))+(g==='n'?'':row('생애최초',70))+'</table><p>소득에 따라 실제 대출은 더 적을 수 있고, 집이 있으면 안 될 수 있습니다.</p><details class="fold"><summary>어떻게 계산했나요</summary><p>'+(g==='y'?'규제지역이라 무주택자는 집값의 40%, 생애최초는 70%까지입니다. ':g==='n'?'규제지역이 아니어서 무주택자와 생애최초 모두 집값의 70%까지입니다. ':'이 시는 구에 따라 규제지역 여부가 다르니 공고문에서 확인하세요. ')+'수도권은 집값 15억 원까지 6억 원, 25억 원까지 4억 원, 그 위는 2억 원이 상한입니다. 2026년 12월 기준으로 분양가에 맞춘 계산이고, 입주 때 시세가 오르면 상한이 줄 수 있습니다.'+(k==='free'?' 먼저 분양한 단지의 남은 물량은 첫 공고 때 규정을 따를 수 있어 은행에 확인하세요.':'')+'</p></details>'}
 /* 비교표 한 칸: 가장 저렴한 주택형, 저장한 조건이 생애최초면 70% */
 function cashMin(x){const g=regOf(x),k=kindOf(x),p=Number(x.priceMin),f=((S.prof||{}).sp||{}).first;if(k==='rent')return '해당 없음';if(!g||!(p>0)||(k!=='sale'&&k!=='free'))return '은행에 확인';return won(p-loanMax(p,f||g==='n'?70:40))+' ('+(f?'생애최초':'무주택')+(g==='?'&&!f?', 규제지역이면':'')+')'}
