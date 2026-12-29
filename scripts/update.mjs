@@ -218,6 +218,7 @@ async function updateResults(details, t) {
     const r = mapResult(d, comp, score);
     if (r) { kept.set(r.id, r); got++; }
   }
+  if (details.length) { const q = await call('getAPTSpsplyReqstStus', { 'HOUSE_MANAGE_NO::EQ': (todo[0] || details[0]).HOUSE_MANAGE_NO }, CMPET).catch((e) => [{ 오류: e.message }]); console.log('특별공급 신청현황 항목', q.length, JSON.stringify(q[0] || {})); }
   const results = [...kept.values()].sort((a, b) => b.end.localeCompare(a.end) || a.name.localeCompare(b.name));
   if (JSON.stringify(results) !== JSON.stringify(old)) await writeFile(RESULTS, JSON.stringify({ updatedAt: t, results }, null, 1) + '\n');
   console.log(`청약 결과: 새로 확인 ${got}건, 전체 ${results.length}건`);
