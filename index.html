@@ -463,6 +463,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
       <label for="p-home">주택 보유<select id="p-home"><option value="">선택 안 함</option><option value="yes">무주택</option><option value="no">주택 있음</option></select></label>
       <label for="p-seoul">서울 연속 거주<select id="p-seoul"><option value="">선택 안 함</option><option value="2+">2년 이상</option><option value="1-2">1년 이상 2년 미만</option><option value="&lt;1">1년 미만</option></select></label>
       <label for="p-acct">청약통장<select id="p-acct"><option value="">선택 안 함</option><option value="24+">가입 2년 이상</option><option value="6-24">6개월 이상 2년 미만</option><option value="&lt;6">6개월 미만</option><option value="none">없음</option></select></label>
+      <label for="p-me">임대 신청 대상<select id="p-me"><option value="">해당 없음</option><option value="y">청년 (만 19~39세 미혼)</option><option value="s">한부모가족</option><option value="o">고령자 (만 65세 이상)</option><option value="l">수급자·저소득</option></select></label>
       <label for="p-scope">지역 범위<select id="p-scope"><option value="metro">서울·경기·인천</option><option value="seoul">서울만</option></select></label>
     </div>
     <div>
@@ -853,7 +854,7 @@ function renderShared(t){const B=$('shared'),id=sharedId(),cs=sharedCmp();$('sha
 function renderGuide(){const G=$('guide');if(S.seenGuide){G.hidden=true;return}const d=[!!(S.gu||S.region!=='seoul'),hasProf(),Object.keys(S.fav).length>0];if(d.every(Boolean)){S.seenGuide=1;save();G.hidden=true;return}G.hidden=false;
  const T=[['관심 지역 고르기','아래에서 서울의 구나 경기·인천을 고르세요.'],['내 조건 저장하기','<a href="#chucheon">맞춤 추천</a>에 한 번 넣으면 맞는 공고부터 나옵니다.'],['마음에 드는 공고 찜하기','그날그날 할 일을 알려 드립니다.']];
  $('guide-steps').innerHTML=T.map((t,i)=>'<li class="'+(d[i]?'done':'')+'"><b>'+t[0]+(d[i]?' <span class="pill open">완료</span>':'')+'</b><span>'+t[1]+'</span></li>').join('')}
-function hasProf(){const P=S.prof||{};return !!(P.budget||P.cash||P.home||P.seoul||P.acct||(P.want&&P.want!=='any')||Object.keys(P.sp||{}).some(k=>P.sp[k]))}
+function hasProf(){const P=S.prof||{};return !!(P.budget||P.cash||P.home||P.seoul||P.acct||P.me||(P.want&&P.want!=='any')||Object.keys(P.sp||{}).some(k=>P.sp[k]))}
 function myDate(x){const t=today(),r=myRows(x);return (r.find(m=>m.end>=t)||r[r.length-1]).date}
 function myEnd(x){const t=today(),r=myRows(x);return (r.find(m=>m.end>=t)||r[r.length-1]).end}
 function tel(p){p=String(p||'').replace(/[^0-9-]/g,'');if(p.indexOf('-')>=0)return p;if(/^1\d{7}$/.test(p))return p.slice(0,4)+'-'+p.slice(4);const m=/^(02|0\d{2})(\d{3,4})(\d{4})$/.exec(p);return m?m[1]+'-'+m[2]+'-'+m[3]:p}
@@ -1056,10 +1057,10 @@ const accSum=()=>Math.min(17,(+S.calc.acc||0)+(+S.calc.sp||0));
 function calc(){setTimeout(renderPast,0);const v=[S.calc.home,S.calc.fam,S.calc.acc],done=v.every(x=>x!==''&&x!=null),sum=(+v[0]||0)+(+v[1]||0)+(v[2]?accSum():0);
  $('c-total').textContent=sum;$('c-bar').style.width=Math.round(sum/84*100)+'%';
  $('c-hint').textContent=!done?'세 항목을 고르면 점수가 계산됩니다.':sum>=65?'가점제에서 경쟁력이 있는 점수입니다. 인기 단지의 당첨 가점은 단지마다 크게 다르니 최근 당첨 가점을 함께 보세요.':sum>=45?'중간 점수대입니다. 가점제와 함께 추첨제 비율이 높은 주택형, 조건이 맞는 특별공급을 같이 노려 보세요.':'가점제 당첨은 어려운 점수대입니다. 추첨제 물량(전용 59㎡ 이하에 많음)과 특별공급을 중심으로 보세요.'}
-const PDEF={budget:'',cash:'',want:'any',home:'',seoul:'',acct:'',scope:'metro',sp:{},text:''};
+const PDEF={budget:'',cash:'',want:'any',home:'',seoul:'',acct:'',me:'',scope:'metro',sp:{},text:''};
 S.prof=Object.assign({},PDEF,S.prof||{});if(!S.prof.sp||typeof S.prof.sp!=='object')S.prof.sp={};
 const SPN={newlywed:'신혼부부',first:'생애최초',multi:'다자녀',newborn:'신생아',parent:'노부모 부양'};
-const ENUM={want:['any','buy','rent'],home:['','yes','no'],seoul:['','2+','1-2','<1'],acct:['','24+','6-24','<6','none'],scope:['metro','seoul']};
+const ENUM={want:['any','buy','rent'],home:['','yes','no'],seoul:['','2+','1-2','<1'],acct:['','24+','6-24','<6','none'],me:['','y','s','o','l'],scope:['metro','seoul']};
 function gajeom(){const v=[S.calc.home,S.calc.fam,S.calc.acc];return v.every(x=>x!==''&&x!=null)?(+v[0])+(+v[1])+accSum():null}
 function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
  const kind=String(x.kind||''),tags=Array.isArray(x.tags)?x.tags.join(' '):'',cond=Array.isArray(x.conditions)?x.conditions.join(' '):'';
@@ -1082,19 +1083,26 @@ function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
   else if(/24개월/.test(cond)&&(P.acct==='<6'||P.acct==='6-24')){s-=20;no.push('일반공급 1순위는 통장 가입 24개월이 필요합니다.')}
   else if(P.acct==='24+'){s+=5;ok.push('통장 가입 기간 요건을 채웠을 가능성이 높습니다.')}}
  const mine=Object.keys(SPN).filter(k=>P.sp[k]);
- if(Array.isArray(x.tags)&&x.tags.indexOf('신혼부부')>=0){if(P.sp.newlywed){s+=25;ok.push('신혼부부·예비부부를 위한 모집입니다.')}else{s-=40;no.push('신혼부부·예비부부 중심 모집이라 자격을 먼저 확인하세요.')}}
+ // 임대는 자료의 대상(who)을 내 조건과 맞춰 봅니다.
+ const wc=rent&&x.who?[P.sp.newlywed?'n':'',P.me||''].filter(Boolean):null;
+ if(wc){const hit=wc.filter(k=>String(x.who).indexOf(k)>=0),un=String(x.who).indexOf('?')>=0;
+  if(x.who==='*'){s+=5;ok.push('무주택 세대면 누구나 넣을 수 있는 모집입니다.')}
+  else if(hit.length){s+=25;ok.push(hit.map(k=>WHO[k]).join('·')+' 대상 모집입니다.')}
+  else if(un)no.push(wc.length?wc.map(k=>WHO[k]).join('·')+' 대상인지 공고문에서 확인하세요.':'신청 대상을 공고문에서 확인하세요.');
+  else{s-=40;no.push('신청 대상이 '+whoText(x)+'입니다. 해당하는지 먼저 확인하세요.')}}
+ else if(Array.isArray(x.tags)&&x.tags.indexOf('신혼부부')>=0){if(P.sp.newlywed){s+=25;ok.push('신혼부부·예비부부를 위한 모집입니다.')}else{s-=40;no.push('신혼부부·예비부부 중심 모집이라 자격을 먼저 확인하세요.')}}
  else{const m=/특별\s*([\d,]+)/.exec(String(x.unitsNote||''));if(m&&mine.length){s+=10;ok.push('특별공급 '+m[1]+'세대가 있어 '+mine.map(k=>SPN[k]).join('·')+' 유형을 확인해 볼 만합니다.')}}
  if(P.home==='no'){if(pub){s-=60;no.push('무주택 세대만 신청할 수 있습니다.')}else if(etc){ok.push('오피스텔·도시형은 집이 있어도 신청할 수 있는 경우가 많습니다.')}else if(pvt){s-=25;no.push('민간임대는 무주택자만 받는 물량이 많습니다. 공고문에서 확인하세요.')}else if(free){s-=25;no.push('무순위는 무주택자만 받는 공고가 많습니다. 공고문에서 확인하세요.')}else{s-=10;no.push('주택이 있으면 가점제에서 불리해 추첨제 물량만 기대할 수 있습니다.')}}
  else if(P.home==='yes'&&pub){s+=5;ok.push('무주택 요건에 맞습니다.')}
  if(g!=null&&!rent&&!free){if(g>=60){s+=8;ok.push('가점 '+g+'점으로 가점제에서도 경쟁해 볼 수 있습니다.')}else if(g<40)no.push('가점 '+g+'점이라 추첨제 물량 중심으로 봐야 합니다.')}
  if(x._s==='last'){s+=3;ok.push('오늘이 접수 마감일입니다.')}else if(x._s==='open')s+=3;
  return {s:Math.round(over?Math.min(s,44):s),ok:ok,no:no}}
-function fillProf(){const P=S.prof;$('p-text').value=P.text||'';$('p-budget').value=P.budget||'';$('p-cash').value=P.cash||'';['want','home','seoul','acct','scope'].forEach(k=>{$('p-'+k).value=P[k]||(k==='want'?'any':k==='scope'?'metro':'')});Object.keys(SPN).forEach(k=>{$('p-sp-'+k).checked=!!P.sp[k]})}
+function fillProf(){const P=S.prof;$('p-text').value=P.text||'';$('p-budget').value=P.budget||'';$('p-cash').value=P.cash||'';['want','home','seoul','acct','me','scope'].forEach(k=>{$('p-'+k).value=P[k]||(k==='want'?'any':k==='scope'?'metro':'')});Object.keys(SPN).forEach(k=>{$('p-sp-'+k).checked=!!P.sp[k]})}
 let recAll=false,recBad=false;
 function renderRec(){renderDiag();const R=$('rec');if(rows===null){R.innerHTML='<div class="note">'+(loadFailed?'공고를 불러오지 못했습니다.':'공고를 불러오는 중입니다.')+'</div>';return}
  const t=today(),P=S.prof,g=gajeom();
  const res=rows.map(x=>Object.assign({},x,{_s:stateOf(x,t)})).filter(x=>x._s&&x._s!=='ended'&&!doneFor(x,t)&&inRegion(x,'metro')).map(x=>({x:x,j:judge(x,P,g)})).filter(r=>r.j).sort((a,b)=>b.j.s-a.j.s||a.x.start.localeCompare(b.x.start));
- const any=P.budget||P.cash||P.home||P.seoul||P.acct||P.want!=='any'||Object.keys(P.sp).some(k=>P.sp[k]);
+ const any=P.budget||P.cash||P.home||P.seoul||P.acct||P.me||P.want!=='any'||Object.keys(P.sp).some(k=>P.sp[k]);
  $('rec-note').textContent=(any?'입력한 조건에 잘 맞는 순서입니다.':'조건을 넣으면 순서가 바뀝니다.')+(g==null?' 가점 계산기를 채우면 가점도 반영합니다.':' 가점 '+g+'점을 반영했습니다.');
  if(!any){R.innerHTML='<div class="note">위에서 조건을 하나 이상 넣으면 맞는 공고를 이유와 함께 순서대로 보여 드립니다.</div>';return}
  if(!res.length){R.innerHTML='<div class="note">지금 비교할 공고가 없습니다.</div>';return}
@@ -1121,6 +1129,7 @@ function localParse(tx){const o={sp:{}};let m,mx=0;
  const r=/전세|임대/.test(tx),b=/분양|매수|내\s*집/.test(tx);if(r&&!b)o.want='rent';else if(b&&!r)o.want='buy';
  m=/(서울|송파)[^.,\n]{0,12}?(\d+)\s*년/.exec(tx);if(m)o.seoul=+m[2]>=2?'2+':+m[2]>=1?'1-2':'<1';
  m=/통장[^.,\n]{0,12}?(\d+)\s*(년|개월)/.exec(tx);if(m){const mo=m[2]==='년'?+m[1]*12:+m[1];o.acct=mo>=24?'24+':mo>=6?'6-24':'<6'}else if(/통장\s*(이|은|도)?\s*없/.test(tx))o.acct='none';
+ if(/한부모/.test(tx))o.me='s';else if(/수급자|차상위/.test(tx))o.me='l';else if(/만?\s*(6[5-9]|[7-9]\d)\s*세|고령자/.test(tx))o.me='o';else if(/청년|대학생|미혼/.test(tx)&&!o.sp.newlywed)o.me='y';
  if(/서울만|서울\s*안에서만/.test(tx))o.scope='seoul';
  return o}
 function applyParsed(o){const P=S.prof,got=[];if(!o||typeof o!=='object')return got;
