@@ -845,9 +845,15 @@ function myEnd(x){const t=today(),r=myRows(x);return (r.find(m=>m.end>=t)||r[r.l
 function tel(p){p=String(p||'').replace(/[^0-9-]/g,'');if(p.indexOf('-')>=0)return p;if(/^1\d{7}$/.test(p))return p.slice(0,4)+'-'+p.slice(4);const m=/^(02|0\d{2})(\d{3,4})(\d{4})$/.exec(p);return m?m[1]+'-'+m[2]+'-'+m[3]:p}
 function syncKeep(t){S.keep=S.keep&&typeof S.keep==='object'?S.keep:{};const ids={};Object.keys(S.fav).forEach(i=>{ids[i]=1});Object.keys(S.todo).forEach(i=>{const o=S.todo[i]||{};if(Object.keys(o).some(k=>o[k]))ids[i]=1});
  (rows||[]).forEach(x=>{if(ids[x.id])S.keep[x.id]={id:x.id,name:x.name,region:x.region,district:x.district,site:x.site,url:x.url,openTime:x.openTime,closeTime:x.closeTime,start:x.start,end:x.end,winner:x.winner,schedule:x.schedule,kind:x.kind,tags:x.tags,conditions:x.conditions,startUnknown:x.startUnknown}});
- Object.keys(S.keep).forEach(i=>{const k=S.keep[i]||{},last=(Array.isArray(k.schedule)?k.schedule:[]).reduce((m,s)=>{const d=s&&(isDate(s.end)?s.end:s.date);return isDate(d)&&d>m?d:m},isDate(k.winner)?k.winner:String(k.end||''));if(!ids[i]||!isDate(k.start)||!isDate(k.end)||!isDate(last)||diff(t,last)>7)delete S.keep[i]});save()}
+ Object.keys(S.keep).forEach(i=>{const k=S.keep[i]||{},last=(Array.isArray(k.schedule)?k.schedule:[]).reduce((m,s)=>{const d=s&&(isDate(s.end)?s.end:s.date);return isDate(d)&&d>m?d:m},isDate(k.winner)?k.winner:String(k.end||''));if(!ids[i]||!isDate(k.start)||!isDate(k.end)||!isDate(last)||diff(t,last)>((S.todo[i]||{}).r==='won'?45:7))delete S.keep[i]});save()}
+/* 발표 뒤: S.todo[id].r 에 won·wait·lost */
+function resOf(x,t,r,site){const rent=kindOf(x)==='rent',ct=rowOf(x,'계약'),dp=rent?'':downPay(x);
+ if(r==='won'){const e=ct?endOf(ct):'';return {n:3,r:r,msg:'축하합니다! '+(e&&t>e?'계약 기간이 지났습니다. '+(rent?'잔금과 입주 날짜를 챙기세요.':'중도금과 잔금 날짜를 달력에 적어 두세요.'):'서류 제출 기한부터 공고문에서 확인하세요.'+(ct?' 계약은 '+span(ct.date,endOf(ct))+(t<ct.date?', D-'+diff(ct.date,t):'')+'입니다.':'')+(dp?' 계약금은 '+dp+'입니다.':'')),act:'공고문 보러 가기',link:rent?'':'<a href="#bangbeop" data-won="1">당첨된 뒤 할 일 보기</a>'}}
+ if(r==='wait')return {n:3,r:r,msg:'예비 순번을 받았습니다. 앞 순번이 계약하지 않으면 차례가 옵니다. 신청할 때 적은 전화번호를 바꾸지 말고, 문자와 '+site.name+' 안내를 자주 확인하세요.'+(rent?'':' 차례가 오면 며칠 안에 계약금이 필요할 수 있습니다.'),act:'안내 보러 가기'};
+ if(r==='lost')return {n:3,r:r,msg:'이번에는 아쉽게 됐습니다.'+(rent||noAcct(x)?'':' 당첨되지 않은 청약통장은 그대로 다시 쓸 수 있습니다.')+' 다음 공고를 함께 찾아볼게요.',act:'',link:'<a href="#chucheon">나에게 맞는 다른 공고 보기</a>'};
+ return {n:3,ask:1,msg:(t===x.winner?'오늘 당첨자 발표입니다. ':'당첨자 발표가 났습니다. ')+site.name+'에서 결과를 확인하고 아래에서 골라 주세요. 다음에 할 일을 알려 드립니다.',act:'결과 확인하러 가기'}}
 function stage(x,t){const td=S.todo[x.id]||{},applied=!!td[4],md=myDate(x),site=SITES[x.site]||SITES.applyhome;
- if(isDate(x.winner)&&t>=x.winner)return applied?{n:3,msg:(t===x.winner?'오늘 당첨자 발표입니다. ':'당첨자 발표가 났습니다. ')+site.name+'에서 결과를 확인하세요. 당첨이면 공고문에서 서류 제출과 계약 기간을 확인합니다.',act:'결과 확인하러 가기'}:null;
+ if(isDate(x.winner)&&t>=x.winner)return applied?resOf(x,t,td.r,site):null;
  if(applied)return {n:2,msg:'신청을 마쳤습니다.'+(isDate(x.winner)?' 당첨자 발표는 '+fmtD(x.winner)+'입니다.':''),act:''};
  if(t>x.end)return null;
  if(t<md&&!x.startUnknown){const i=[0,1,2,3].find(k=>!td[k]);return {n:0,msg:'내 접수일 '+fmtD(md)+'까지 D-'+diff(md,t)+'. '+(i==null?'준비를 마쳤습니다. 접수일에 신청만 하면 됩니다.':'지금 할 일: '+todoName(x,i)+'.'),act:i===0?'공고 보러 가기':''}}
@@ -859,7 +865,7 @@ function stage(x,t){const td=S.todo[x.id]||{},applied=!!td[4],md=myDate(x),site=
  return {n:1,msg:'접수 기간입니다 ('+fmtD(x.end)+'까지).'+(nx?' 남은 접수: '+fmtD(nx.date)+' '+nx.label+'.':''),act:goText(site)}}
 // 찜한 공고 가운데 오늘 해야 하거나 바로 다음 접수일인 것만 맨 위에. h: 오늘 꼭 할 일
 function urgeOf(x,t){const td=S.todo[x.id]||{},site=SITES[x.site]||SITES.applyhome;
- if(td[4])return x.winner===t?{h:0,k:'2',m:'오늘 당첨자 발표',s:site.name+'에서 결과를 확인하세요.',act:'결과 확인하러 가기'}:null;
+ if(td[4])return x.winner===t&&!td.r?{h:0,k:'2',m:'오늘 당첨자 발표',s:site.name+'에서 결과를 확인하세요.',act:'결과 확인하러 가기'}:null;
  if(x.startUnknown){const d=diff(x.end,t);return d>=0&&d<=1?{h:1,k:'0',m:(d?'내일':'오늘')+' 접수 마감',s:'접수 시각을 확인하지 못했습니다. '+site.name+'에서 바로 확인하세요.',act:'확인하러 가기'}:null}
  const a=myDate(x),b=myEnd(x);
  if(t>=a&&t<=b&&canToday(x,t)){const n=nextOpen(t,b),o=opensAt(x,t),c=closesAt(x);if(n&&!o&&t!==a)return null;return n?{h:0,k:'1',m:(o?'오늘 '+o+'부터 접수 시작':'오늘 접수 시작'),s:fmtD(b)+'까지 신청할 수 있습니다.',act:'신청하러 가기'}:{h:1,k:'0',m:'오늘'+(c?' '+c+'까지':'')+' 신청해야 해요',s:(o?o+'부터 접수합니다. ':'')+'내 접수일이 오늘로 끝납니다.',act:'신청하러 가기'}}
@@ -873,7 +879,7 @@ function renderMine(){renderUrge();const M=$('mine'),t=today();if(rows===null){M
  const list=Object.keys(S.keep).map(i=>rows.find(r=>r.id===i)||S.keep[i]).map(x=>({x:x,g:stage(x,t)})).filter(r=>r.g).sort((a,b)=>myDate(a.x).localeCompare(myDate(b.x)));
  if(!list.length){M.hidden=true;return}M.hidden=false;const names=['준비','신청','발표 대기','결과·계약'];
  $('mine-list').innerHTML=list.map(r=>{const site=SITES[r.x.site]||SITES.applyhome,url=typeof r.x.url==='string'&&r.x.url.indexOf('https://')===0?r.x.url:site.url;
-  return '<div class="mrow"><div class="mname">'+esc(r.x.name)+'</div><ol class="stepper">'+names.map((nm,i)=>'<li class="'+(i<r.g.n?'done':i===r.g.n?'now':'')+'">'+nm+'</li>').join('')+'</ol><p>'+esc(r.g.msg)+'</p><div class="go">'+(r.g.act?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r.g.act)+'</a>':'')+(r.g.n<=1?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'">신청했어요</button>':'')+(r.g.n===2?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'">신청 표시 취소</button>':'')+'<button type="button" class="fav" data-unfav="'+esc(r.x.id)+'">찜 취소</button>'+'</div></div>'}).join('')}
+  return '<div class="mrow"><div class="mname">'+esc(r.x.name)+'</div><ol class="stepper">'+names.map((nm,i)=>'<li class="'+(i<r.g.n?'done':i===r.g.n?'now':'')+'">'+nm+'</li>').join('')+'</ol><p>'+esc(r.g.msg)+(r.g.link?' '+r.g.link:'')+'</p><div class="go">'+(r.g.act?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r.g.act)+'</a>':'')+(r.g.n<=1?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'">신청했어요</button>':'')+(r.g.n===2?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'">신청 표시 취소</button>':'')+(r.g.ask?[['won','당첨됐어요'],['wait','예비예요'],['lost','떨어졌어요']].map(q=>'<button type="button" class="fav" data-res="'+q[0]+'" data-rid="'+esc(r.x.id)+'">'+q[1]+'</button>').join(''):r.g.r?'<button type="button" class="fav" data-res="" data-rid="'+esc(r.x.id)+'">결과 다시 고르기</button>':'')+'<button type="button" class="fav" data-unfav="'+esc(r.x.id)+'">찜 취소</button>'+'</div></div>'}).join('')}
 function stamp(){const el=$('stamp');if(meta&&isDate(meta.updatedAt)){el.textContent='서울 거주자 기준 · '+fmtD(meta.updatedAt)+' 갱신'}else if(rows===null&&loadFailed){el.textContent='공고를 불러오지 못했습니다.'}else if(rows){el.textContent='서울 거주자 기준 · 하루 여러 번 새 공고를 찾아 갱신합니다.'}}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-togv]');if(a){S.gv=a.dataset.togv;save();showGv()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -883,6 +889,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.sum){const k=b.dataset.sum,q=$('f-q');S.budget=S.cash=0;S.q='';S.kind='';S.size='';if(q)q.value='';if(k==='seoul'){S.region='seoul';S.status='all'}else{S.region='metro';S.status=k}save();render();if(location.hash&&location.hash!=='#gonggo'){window._keep=1;setTimeout(()=>{window._keep=0},500);location.hash='gonggo';route()}$('f-region').scrollIntoView({block:'start'})}
  else if(b.dataset.unfav){const id=b.dataset.unfav;delete S.fav[id];delete S.todo[id];if(S.keep)delete S.keep[id];save();render()}
  else if(b.dataset.al){toggleAlert(b.dataset.al)}
+ else if(b.dataset.rid){const id=b.dataset.rid,o=S.todo[id]=S.todo[id]||{};if(b.dataset.res)o.r=b.dataset.res;else delete o.r;save();render()}
  else if(b.dataset.applied){const id=b.dataset.applied;S.todo[id]=S.todo[id]||{};S.todo[id][4]=S.todo[id][4]?0:1;save();render()}
  else if(b.dataset.dgk){S.kind=b.dataset.dgk;S.region=(S.prof||{}).scope==='seoul'?'seoul':'metro';S.gu='';S.status='all';S.budget=S.cash=0;S.size='';S.q='';$('f-q').value='';save();render();location.hash='gonggo';setTimeout(()=>{$('list').scrollIntoView({block:'start'});const n=$('list').querySelector('button');if(n)n.focus({preventScroll:true})},80)}
  else if(b.dataset.gv){S.gv=b.dataset.gv;save();showGv();if(S.gv==='past')loadPast();if(!b.closest('#gv')){$('v-gajeom').scrollIntoView({block:'start'});$('gv').querySelector('[aria-pressed=true]').focus({preventScroll:true})}}
@@ -1008,7 +1015,7 @@ const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 function mvPack(){const o={};MV.o.forEach(k=>{if(isObj(S[k]))o[k]=S[k]});MV.a.forEach(k=>{if(Array.isArray(S[k]))o[k]=S[k]});MV.s.forEach(k=>{if(typeof S[k]==='string')o[k]=S[k]});const b=new TextEncoder().encode(JSON.stringify(o));let t='';b.forEach(c=>{t+=String.fromCharCode(c)});return 'DK1.'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function mvRead(c){c=String(c||'').replace(/\s/g,'');const m=/^DK1\.([A-Za-z0-9_-]{4,200000})$/.exec(c);if(!m)return null;try{const t=atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),r=JSON.parse(new TextDecoder().decode(Uint8Array.from(t,q=>q.charCodeAt(0)))),o={};if(!isObj(r))return null;
  MV.o.forEach(k=>{if(isObj(r[k]))o[k]=r[k]});MV.a.forEach(k=>{if(Array.isArray(r[k]))o[k]=r[k].filter(v=>typeof v==='string').slice(0,12)});MV.s.forEach(k=>{if(typeof r[k]==='string')o[k]=r[k].slice(0,20)});
- if(o.calc)Object.keys(o.calc).forEach(k=>{if(!/^\d{0,2}$/.test(String(o.calc[k])))delete o.calc[k]});if(o.calc)o.calc=Object.assign({},DEF.calc,o.calc);if(o.todo)Object.keys(o.todo).forEach(k=>{if(!isObj(o.todo[k]))delete o.todo[k]});
+ if(o.calc)Object.keys(o.calc).forEach(k=>{if(!/^\d{0,2}$/.test(String(o.calc[k])))delete o.calc[k]});if(o.calc)o.calc=Object.assign({},DEF.calc,o.calc);if(o.todo)Object.keys(o.todo).forEach(k=>{if(!isObj(o.todo[k]))delete o.todo[k];else if(['won','wait','lost'].indexOf(o.todo[k].r)<0)delete o.todo[k].r});
  if(o.prof){if(!isObj(o.prof.sp))o.prof.sp={};Object.keys(ENUM).forEach(k=>{if(ENUM[k].indexOf(o.prof[k])<0)delete o.prof[k]});o.prof.text=typeof o.prof.text==='string'?o.prof.text.slice(0,1000):''}
  return Object.keys(o).length?o:null}catch(e){return null}}
 const GV=['calc','past','inc'];
