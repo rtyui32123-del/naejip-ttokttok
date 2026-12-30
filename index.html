@@ -405,6 +405,19 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .calbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .calbar label{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
 .cal{display:flex;flex-direction:column;gap:10px}
+.cgrid{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 8px;box-shadow:0 2px 0 var(--line)}
+.cw,.cb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.cw{font-size:12px;color:var(--sub);margin-bottom:4px}
+.cd{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:46px;padding:4px 0;border:1px solid transparent;border-radius:10px;background:none;line-height:1.35;font-variant-numeric:tabular-nums}
+.cd b{font-size:14px;font-weight:400;color:var(--sub)}
+.cd span{font-size:12px;color:var(--sub)}
+button.cd{cursor:pointer;background:var(--bg);border-color:var(--line)}
+button.cd b{color:var(--ink);font-weight:700}
+button.cd.my{background:var(--accent-soft);border-color:var(--accent-soft)}
+button.cd.my b,button.cd.my span{color:var(--ink)}
+.cd.now{border-color:var(--accent)!important}
+button.cd[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(--card)}
 .day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:14px;box-shadow:0 2px 0 var(--line)}
 .day.today{border-color:var(--accent)}
 .dhead{flex:0 0 84px;display:flex;flex-direction:column}
@@ -433,7 +446,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
     <label for="cal-mine"><input type="checkbox" id="cal-mine">찜한 공고만</label>
     <label for="cal-seoul"><input type="checkbox" id="cal-seoul">서울만</label>
   </div>
-  <p class="sub" style="margin:6px 0 0">이름을 누르면 공고를 볼 수 있습니다. 색이 진한 줄은 서울 거주자인 내 접수일입니다.</p>
+  <p class="sub" style="margin:6px 0 0">날짜를 누르면 그날 일정만, 이름을 누르면 공고를 볼 수 있습니다. 색이 진한 것은 서울 거주자인 내 접수일입니다.</p>
   <div class="cal" id="cal" style="margin-top:12px"><div class="note">공고를 불러오는 중입니다.</div></div>
   <div class="panel" id="up" hidden style="margin-top:16px">
     <h2>곧 나올 단지</h2>
@@ -757,21 +770,26 @@ function planHTML(x){if(kindOf(x)==='rent'||!(Number(x.priceMin)>0))return '';
  const B=parseFloat((S.prof||{}).budget)*10000;if(B>0)h+='<p><b>'+(B>=P?'저장한 예산 '+won(B)+' 안에 들어옵니다. '+(B>P?won(Math.round(B-P))+'이 남습니다.':''):'저장한 예산 '+won(B)+'보다 '+won(Math.round(P-B))+' 부족합니다.')+'</b></p>';
  return h+'<p>주택형별 최고 분양가 기준'+(r.known?'':'에 직접 고른 비율로 계산한 금액')+'이며 발코니 확장비, 취득세, 이자는 뺀 금액입니다.</p>'+loanHTML(x,P)+taxHTML(x,P,opts[i].n)+'</div>'}
 function downPay(x){const c=Array.isArray(x.conditions)?x.conditions.join(' '):'',m=/계약금\s*(\d{1,2})\s*%/.exec(c),p=Number(x.priceMin);if(!m||!(p>0))return '';return '약 '+won(Math.round(p*(+m[1])/1000)*10)+' ('+m[1]+'%, 가장 저렴한 주택형)'}
-let calAll=false;
+let calAll=false,calDay='';
+/* 다섯 주 달력: 그날 시작하거나 끝나는 일정 수. 누르면 그날만 봄 */
+function calGrid(t,by,fin){const w=new Date(t+'T00:00:00Z').getUTCDay(),s=addDay(t,-w);let o='';for(let i=0;i<35;i++){const d=addDay(s,i),n=(by[d]||[]).length+(fin[d]||[]).length,mine=(by[d]||[]).some(e=>e.mine),lab=d.slice(8)==='01'?(+d.slice(5,7))+'/'+(+d.slice(8)):String(+d.slice(8)),c=(d===t?' now':'')+(mine?' my':'')+(d<t?' old':'');
+ o+=n?'<button type="button" class="cd'+c+'" data-cd="'+d+'" aria-pressed="'+(calDay===d)+'" aria-label="'+lab+' '+n+'건, '+esc(fmtD(d))+(mine?', 내 접수일 있음':'')+'"><b>'+lab+'</b> <span>'+n+'건</span></button>':'<span class="cd'+c+'"><b>'+lab+'</b></span>'}
+ return '<div class="cgrid"><div class="cw" aria-hidden="true">'+'일월화수목금토'.split('').map(q=>'<span>'+q+'</span>').join('')+'</div><div class="cb" role="group" aria-label="날짜로 골라 보기">'+o+'</div></div>'}
 function renderCal(){const C=$('cal');if(rows===null){C.innerHTML='<div class="note">'+(loadFailed?'공고를 불러오지 못했습니다.':'공고를 불러오는 중입니다.')+'</div>';return}
- const t=today(),by={};
+ const t=today(),by={},fin={};
  rows.forEach(x=>{const st=stateOf(x,t);if(!st||st==='ended'||!inRegion(x,S.calSeoul?'seoul':'metro'))return;if(S.calMine&&!S.fav[x.id]&&!alerts[x.id])return;
-  (Array.isArray(x.schedule)?x.schedule:[]).forEach(s=>{if(!s||!isDate(s.date))return;const last=isDate(s.end)?s.end:s.date;if(last<t)return;let d=s.date<t?t:s.date;if(d===t&&last>t&&/순위|접수|특별공급/.test(String(s.label||''))&&!canToday(x,t))d=nextOpen(t,last)||t;(by[d]=by[d]||[]).push({x:x,s:s})})});
+  (Array.isArray(x.schedule)?x.schedule:[]).forEach(s=>{if(!s||!isDate(s.date))return;const last=isDate(s.end)?s.end:s.date;if(last<t)return;let d=s.date<t?t:s.date;if(d===t&&last>t&&/순위|접수|특별공급/.test(String(s.label||''))&&!canToday(x,t))d=nextOpen(t,last)||t;(by[d]=by[d]||[]).push({x:x,s:s});if(last>d)(fin[last]=fin[last]||[]).push({x:x,s:s})})});
  // 보기: 신청하는 날(내 접수일, 임대·무순위 접수) 또는 발표·계약
  const isMine=e=>{const lab=String(e.s.label||'');return myRows(e.x).some(m=>m.date===e.s.date&&m.label!=='접수일')&&(lab.indexOf('특별공급')>=0?hasSp():lab.indexOf(localHere(e.x)?'해당지역':'기타지역')>=0)};
- const K=S.calKind||'';if(K)Object.keys(by).forEach(d=>{by[d]=by[d].filter(e=>{const l=String(e.s.label||'');return K==='win'?/발표|계약|서류/.test(l):isMine(e)||/특별공급/.test(l)&&hasSp()||!isReg(e.x)&&/접수/.test(l)&&(onsite(e.x)||!/고령자|방문/.test(l))});if(!by[d].length)delete by[d]});
+ const K=S.calKind||'';if(K)[by,fin].forEach(by=>Object.keys(by).forEach(d=>{by[d]=by[d].filter(e=>{const l=String(e.s.label||'');return K==='win'?/발표|계약|서류/.test(l):isMine(e)||/특별공급/.test(l)&&hasSp()||!isReg(e.x)&&/접수/.test(l)&&(onsite(e.x)||!/고령자|방문/.test(l))});if(!by[d].length)delete by[d]}));
  document.querySelectorAll('#cal-kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ck===K));$('cal-seoul').checked=!!S.calSeoul;
  const days=Object.keys(by).sort();
  if(!days.length){C.innerHTML='<div class="note">'+(S.calMine||K||S.calSeoul?'고른 조건에 맞는 남은 일정이 없습니다.':'남은 일정이 없습니다.')+'</div>';return}
- days.forEach(d=>{const g=[];by[d].forEach(e=>{const lab=String(e.s.label||''),mine=isMine(e),en=isDate(e.s.end)?e.s.end:'',o=g.find(q=>q.x.id===e.x.id&&q.end===en);if(o){o.labs.push(lab);o.mine=o.mine||mine}else g.push({x:e.x,labs:[lab],end:en,mine:mine})});by[d]=g});
+ [by,fin].forEach(by=>Object.keys(by).forEach(d=>{const g=[];by[d].forEach(e=>{const lab=String(e.s.label||''),mine=isMine(e),en=isDate(e.s.end)?e.s.end:'',o=g.find(q=>q.x.id===e.x.id&&q.end===en);if(o){o.labs.push(lab);o.mine=o.mine||mine}else g.push({x:e.x,labs:[lab],end:en,mine:mine})});by[d]=g}));
  const short=a=>{const r=a.filter(l=>/^일반공급 1순위 /.test(l)).map(l=>l.replace('일반공급 1순위 ','')),o=a.filter(l=>!/^일반공급 1순위 /.test(l));if(r.length)o.push('일반공급 1순위 '+r.join('·'));return o.join(', ')};
- const near=days.filter(d=>diff(d,t)<=14),show=calAll||near.length<3?days:near;
- C.innerHTML=show.map(d=>{const n=diff(d,t);return '<div class="day'+(n===0?' today':'')+'"><div class="dhead"><b class="num">'+esc(fmtD(d))+'</b><span>'+(n===0?'오늘':n===1?'내일':'D-'+n)+'</span></div><ul>'+by[d].map(e=>'<li'+(e.mine?' class="mine2"':'')+'><span class="nm"><a href="#g-'+esc(e.x.id)+'">'+esc(e.x.name)+'</a>'+((S.fav[e.x.id]||alerts[e.x.id])?' <span class="pill soon">관심</span>':'')+'</span><span class="lb">'+esc(short(e.labs))+(e.end&&!e.labs.some(l=>/~/.test(l))?' (~'+esc(fmtD(e.end))+')':'')+(e.mine?' · <b>내 접수일</b>':'')+'</span></li>').join('')+'</ul></div>'}).join('')+(days.length>show.length?'<button type="button" class="fav" id="cal-more" style="align-self:flex-start">2주 뒤 일정 '+(days.length-show.length)+'일치 더 보기</button>':'')}
+ const near=days.filter(d=>diff(d,t)<=7);if(calDay&&!by[calDay]&&!fin[calDay])calDay='';
+ const show=calDay?[calDay]:calAll||near.length<3?days:near;
+ C.innerHTML=calGrid(t,by,fin)+show.map(d=>{const n=diff(d,t),li=(by[d]||[]).concat(calDay?(fin[d]||[]).map(e=>({x:e.x,labs:e.labs,last:1})):[]);return '<div class="day'+(n===0?' today':'')+'"><div class="dhead"><b class="num">'+esc(fmtD(d))+'</b><span>'+(n===0?'오늘':n===1?'내일':'D-'+n)+'</span></div><ul>'+li.map(e=>'<li'+(e.mine?' class="mine2"':'')+'><span class="nm"><a href="#g-'+esc(e.x.id)+'">'+esc(e.x.name)+'</a>'+((S.fav[e.x.id]||alerts[e.x.id])?' <span class="pill soon">관심</span>':'')+'</span><span class="lb">'+esc(short(e.labs))+(e.last?' · <b>이날까지</b>':'')+(e.end&&!e.labs.some(l=>/~/.test(l))?' (~'+esc(fmtD(e.end))+')':'')+(e.mine?' · <b>내 접수일</b>':'')+'</span></li>').join('')+'</ul></div>'}).join('')+(calDay?'<button type="button" class="fav" id="cal-back" style="align-self:flex-start">모든 날 보기</button>':days.length>show.length?'<button type="button" class="fav" id="cal-more" style="align-self:flex-start">그 뒤 일정 '+(days.length-show.length)+'일치 더 보기</button>':'')}
 const STEPS_NOACCT=['공고문에서 자격과 금액, 청약신청금이 있는지 확인합니다.','청약홈에 인증서로 로그인합니다.','청약신청 메뉴에서 아파트가 아니라 이 공고의 종류(오피스텔·도시형, 무순위, 임의공급 등)를 고릅니다.','주택형을 고르고 정보를 확인한 뒤 제출합니다.','청약신청 내역에서 접수 여부를 확인합니다.'];
 function noAcct(x){return (!x.site||x.site==='applyhome')&&(kindOf(x)==='etc'||/무순위|민간임대/.test(String(x.kind||'')))}
 function kindOf(x){const k=String(x.kind||''),g=(Array.isArray(x.tags)?x.tags.join(' '):'');if(k.indexOf('임대')>=0)return 'rent';if(/오피스텔|도시형|숙박/.test(k))return 'etc';if((k+g).indexOf('무순위')>=0||g.indexOf('취소분')>=0||g.indexOf('재공급')>=0)return 'free';return 'sale'}
@@ -1251,9 +1269,9 @@ $('cmp-share').addEventListener('click',shareCmp);
 $('shared').addEventListener('click',e=>{if(e.target.id!=='cmp-take')return;S.cmp=sharedCmp().filter(i=>(rows||[]).some(x=>x.id===i));save();location.hash='gonggo';setTimeout(()=>{$('cmp').scrollIntoView({block:'start'});$('cmp-h').focus({preventScroll:true})},60)});
 $('cmp-clear').addEventListener('click',()=>{S.cmp=[];save();render()});
 $('cmp-go').addEventListener('click',()=>{$('cmp').scrollIntoView({block:'start'});$('cmp-h').focus({preventScroll:true})});
-$('cal-kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.calKind=b.dataset.ck;calAll=false;save();renderCal()});
+$('cal-kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.calKind=b.dataset.ck;calAll=false;calDay='';save();renderCal()});
 $('cal-seoul').addEventListener('change',e=>{S.calSeoul=e.target.checked?1:0;save();renderCal()});
-$('cal').addEventListener('click',e=>{if(e.target.id!=='cal-more')return;const n=$('cal').querySelectorAll('.day').length;calAll=true;renderCal();const d=$('cal').querySelectorAll('.day')[n],a=d&&d.querySelector('a');if(a)a.focus({preventScroll:true})});
+$('cal').addEventListener('click',e=>{const c=e.target.closest('button[data-cd]'),k=e.target.id==='cal-back';if(c||k){const d=k?calDay:c.dataset.cd;calDay=k||calDay===d?'':d;renderCal();const b=$('cal').querySelector('[data-cd="'+d+'"]');if(b)b.focus({preventScroll:!k});return}if(e.target.id!=='cal-more')return;const n=$('cal').querySelectorAll('.day').length;calAll=true;renderCal();const d=$('cal').querySelectorAll('.day')[n],a=d&&d.querySelector('a');if(a)a.focus({preventScroll:true})});
 let mvReady=null;
 $('mv-out').addEventListener('click',async()=>{const c=mvPack();try{await navigator.clipboard.writeText(c);$('mv-msg').textContent='코드를 복사했습니다. 내 카톡이나 메모에 붙여 넣어 옮기세요.'}catch(e){$('mv-code').value=c;$('mv-code').select();$('mv-msg').textContent='자동으로 복사하지 못했습니다. 위 칸의 코드를 길게 눌러 복사하세요.'}});
 $('mv-code').addEventListener('input',()=>{mvReady=null;$('mv-in').textContent='이 기기로 가져오기';$('mv-msg').textContent=''});
