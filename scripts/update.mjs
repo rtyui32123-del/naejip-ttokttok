@@ -213,6 +213,19 @@ export function mapSpResult(rows) {
   return Object.keys(o).length ? o : null;
 }
 
+// 주택형별 1순위 공급 세대(u, 특별공급에서 넘어온 물량 포함)와 신청 건수(q)
+export function mapRank1(rows) {
+  const m = new Map();
+  for (const r of rows) {
+    if (String(r.SUBSCRPT_RANK_CODE) !== '1') continue;
+    const k = String(r.HOUSE_TY || '').trim(), name = typeName(k), u = num(r.SUPLY_HSHLDCO), q = num(r.REQ_CNT);
+    if (!name || !(u > 0) || q == null) continue;
+    const e = m.get(k) || { name, u: 0, q: 0 };
+    e.u = Math.max(e.u, u); e.q += q; m.set(k, e);
+  }
+  return m.size ? [...m.values()] : null;
+}
+
 async function updateResults(details, t) {
   let old = [];
   try { old = JSON.parse(await readFile(RESULTS, 'utf8')).results || []; } catch { /* 처음이면 파일이 없음 */ }
@@ -307,7 +320,13 @@ async function main() {
         if (q && Object.values(q).some((v) => v.q > 0)) o.spq = q;
         else { const p = old.find((x) => x.name === o.name && x.spq); if (p) o.spq = p.spq; }
       }
-      if (/덕계역|당수지구/.test(o.name)) console.log('확인용', o.name, JSON.stringify((await call('getAPTLttotPblancCmpet', { 'HOUSE_MANAGE_NO::EQ': d.HOUSE_MANAGE_NO }, CMPET).catch(() => [])).slice(0, 12).map((r) => [r.HOUSE_TY, r.SUBSCRPT_RANK_CODE, r.RESIDE_SENM, r.SUPLY_HSHLDCO, r.REQ_CNT, r.CMPET_RATE])));
+      // 1순위 접수가 끝난 공고는 주택형별 1순위 신청 건수(해당지역·기타지역 합계)도 받습니다.
+      const r1 = o.schedule.filter((s) => /1순위/.test(s.label)).map((s) => s.end || s.date).sort().pop();
+      if (r1 && r1 < t) {
+        const q = await call('getAPTLttotPblancCmpet', { 'HOUSE_MANAGE_NO::EQ': d.HOUSE_MANAGE_NO }, CMPET).then(mapRank1).catch(() => null);
+        if (q) o.rk1 = q;
+        else { const p = old.find((x) => x.name === o.name && x.rk1); if (p) o.rk1 = p.rk1; }
+      }
       fresh.push(o);
     }
     try { await updateResults(details, t); } catch (e) {
