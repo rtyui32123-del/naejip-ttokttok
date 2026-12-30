@@ -300,7 +300,14 @@ async function main() {
     for (const d of details) {
       if (day(pick(d, 'RCEPT_ENDDE')) < t) continue;
       const mdl = await call('getAPTLttotPblancMdl', { 'HOUSE_MANAGE_NO::EQ': d.HOUSE_MANAGE_NO }).catch(() => []);
-      fresh.push(mapApt(d, mdl));
+      const o = mapApt(d, mdl), sd = o.schedule.find((s) => s.label === '특별공급');
+      // 특별공급 접수가 끝난 공고는 유형별 신청 건수도 받습니다. 못 받으면 지난번 값을 둡니다.
+      if (sd && (sd.end || sd.date) < t) {
+        const q = await call('getAPTSpsplyReqstStus', { 'HOUSE_MANAGE_NO::EQ': d.HOUSE_MANAGE_NO }, CMPET).then(mapSpResult).catch(() => null);
+        if (q && Object.values(q).some((v) => v.q > 0)) o.spq = q;
+        else { const p = old.find((x) => x.name === o.name && x.spq); if (p) o.spq = p.spq; }
+      }
+      fresh.push(o);
     }
     try { await updateResults(details, t); } catch (e) {
       console.log(/ (401|403) /.test(e.message) ? '경쟁률·당첨 가점은 활용신청 전이라 건너뜁니다 (공공데이터포털 15098905).' : `경쟁률·당첨 가점은 건너뜁니다: ${e.message}`);
