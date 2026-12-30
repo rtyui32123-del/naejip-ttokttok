@@ -364,6 +364,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .inc a{color:var(--accent);display:block;padding:4px 0}
 .inc span>a{display:inline;padding:0}
 #past-out details.fold{margin-top:8px}
+.td-a{align-self:flex-start;margin:-4px 0 4px 26px;padding:4px 0;font-size:13px}
 .auto>summary,.more>summary{cursor:pointer;font-family:var(--display);font-size:16px;padding:4px 0}
 .more>summary{font-size:15px;color:var(--accent)}
 .auto[open]>*+*{margin-top:10px}
@@ -728,7 +729,7 @@ const TODO=['공고문 원문 읽기','통장 가입 기간·예치금 확인','
 /* 인터넷 접수 없이 방문만 받는 공고: 자료의 태그로 표시 */
 const onsite=x=>Array.isArray(x.tags)&&x.tags.indexOf('방문 접수')>=0;
 const STEPS_ONSITE=['공고문에서 자격과 접수 장소, 필요한 서류를 확인합니다.','서류를 떼고 신분증을 챙깁니다.','접수 기간 안에 접수 장소를 직접 찾아가 신청합니다.','접수증을 받아 두고 발표일을 확인합니다.'];
-function todoName(x,i){return i===2&&onsite(x)?'신분증·서류 준비':i!==1?TODO[i]:noAcct(x)?'신청 자격·청약신청금 확인':kindOf(x)==='rent'?'신청 자격·소득 기준 확인':TODO[i]}
+function todoName(x,i){return i===3&&kindOf(x)==='rent'?'보증금 마련 계획':i===2&&onsite(x)?'신분증·서류 준비':i!==1?TODO[i]:noAcct(x)?'신청 자격·청약신청금 확인':kindOf(x)==='rent'?'신청 자격·소득 기준 확인':TODO[i]}
 function planOf(x){const c=Array.isArray(x.conditions)?x.conditions.join(' / '):'',g=k=>{const m=new RegExp(k+'\\s*(\\d{1,3})\\s*%').exec(c);return m?+m[1]:null},a=g('계약금'),b=g('중도금'),z=g('잔금');
  if(a!=null&&z!=null&&a+(b||0)+z===100)return {a:a,b:b||0,z:z,known:true};
  const p=(S.pay||{})[x.id]||{};const pa=p.a!=null&&p.a!==''?+p.a:a,pb=p.b!=null&&p.b!==''?+p.b:b;return pa!=null&&pb!=null&&pa+pb<=100?{a:pa,b:pb,z:100-pa-pb,known:false}:{a:pa,b:pb,z:null,known:false}}
@@ -833,11 +834,11 @@ function fold(x,k,n,body,sum){if(!body)return '';const key=x.id+'|'+k;return '<d
 function planSum(x){const c=cashMin(x);return /원/.test(c)?'필요한 내 돈 '+c.replace(' (','부터 ('):''}
 function moreHTML(x,t){const site=SITES[x.site]||SITES.applyhome,sc=Array.isArray(x.schedule)?x.schedule:[],url=typeof x.url==='string'&&x.url.indexOf('https://')===0?x.url:site.url,td=S.todo[x.id]||{};
  return (sc.length?'<div><h4>일정</h4><ul class="sched">'+sc.map(s=>{const d=s&&s.date,e=s&&s.end,c=isDate(d)?((isDate(e)?e:d)<t?'past':(d<=t?'now':'')):'';return '<li class="'+c+'"><time class="num">'+esc(fmtD(d))+(isDate(e)?' ~ '+esc(fmtD(e)):'')+'</time><span>'+esc(s&&s.label)+'</span></li>'}).join('')+'</ul></div>':'')+
- (Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4><ul class="c">'+x.conditions.map(c=>'<li>'+esc(noAcct(x)?String(c).replace('통장 가입 기간·예치금·거주 요건','신청 자격·거주 요건'):c)+'</li>').join('')+'</ul></div>':'')+
+ (Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4><ul class="c">'+(/무순위/.test(String(x.kind||''))&&!x.conditions.some(c=>/무주택|통장 없이/.test(c))?'<li>청약통장과 가점 없이 추첨으로 뽑습니다. 무주택 세대만 받는 공고가 많습니다.</li>':'')+x.conditions.map(c=>'<li>'+esc(noAcct(x)?String(c).replace('통장 가입 기간·예치금·거주 요건','신청 자격·거주 요건'):c)+'</li>').join('')+'</ul></div>':'')+
  '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(onsite(x)?'공고 보기 (방문 접수)':goText(site))+'</a><small>'+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
  rk1HTML(x,t)+spHTML(x)+fold(x,'pl','돈 계획',planHTML(x),planSum(x))+fold(x,'li','당첨되면 생기는 제한',limHTML(x))+(x.kind==='민영 분양'&&isReg(x)?fold(x,'pa','지난 당첨 가점','<div class="pastin" data-p="'+esc(x.id)+'">'+pastIn(x)+'</div>'):'')+
  fold(x,'st',esc(site.name)+' 신청 순서','<ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+(onsite(x)?STEPS_ONSITE:noAcct(x)?STEPS_NOACCT:site.steps).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>')+
- '<div><h4>내 준비 상태</h4><div class="todo">'+TODO.map((l,i)=>'<label for="td-'+esc(x.id)+'-'+i+'"><input type="checkbox" id="td-'+esc(x.id)+'-'+i+'" data-todo="'+esc(x.id)+'" data-i="'+i+'"'+(td[i]?' checked':'')+'><span>'+esc(todoName(x,i))+'</span></label>').join('')+'</div></div>'+
+ '<div><h4>내 준비 상태</h4><div class="todo">'+TODO.map((l,i)=>'<label for="td-'+esc(x.id)+'-'+i+'"><input type="checkbox" id="td-'+esc(x.id)+'-'+i+'" data-todo="'+esc(x.id)+'" data-i="'+i+'"'+(td[i]?' checked':'')+'><span>'+esc(todoName(x,i))+'</span></label>'+(i===0&&/^https:/.test(String(x.url||''))?'<a class="td-a" href="'+esc(x.url)+'" target="_blank" rel="noopener">공고문 있는 곳 열기</a>':'')).join('')+'</div></div>'+
  (x.source?'<p class="sub" style="margin:0;font-size:12px">출처: '+esc(x.source)+'</p>':'')}
 function card(x,t,fit){const st=stateOf(x,t);
  const stPill=x.startUnknown?'<span class="pill soon">접수일 확인 필요 · '+esc(fmtD(x.end))+' 마감</span>':(st==='last'||st==='open')&&!canToday(x,t)?(nextOpen(t,x.end)?'<span class="pill open">접수 기간 · 다음 접수 '+esc(fmtD(nextOpen(t,x.end)))+'</span>':'<span class="pill plain">접수 끝남</span>'):(st==='last'||st==='open')&&opensAt(x,t)?'<span class="pill '+(st==='last'?'last':'open')+'">오늘 '+opensAt(x,t)+'부터'+(st==='last'?(closesAt(x)?' '+closesAt(x)+'까지':''):' · '+esc(fmtD(x.end))+' 마감')+'</span>':st==='last'?'<span class="pill last">오늘 '+(x.site&&x.site!=='applyhome'&&closesAt(x)?closesAt(x)+' ':'')+'마감</span>':st==='open'?'<span class="pill open">접수 중 · '+esc(fmtD(x.end))+'까지</span>':'<span class="pill soon">D-'+diff(x.start,t)+' · '+esc(fmtD(x.start))+' 시작</span>';
