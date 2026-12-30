@@ -307,6 +307,7 @@ async function main() {
         if (q && Object.values(q).some((v) => v.q > 0)) o.spq = q;
         else { const p = old.find((x) => x.name === o.name && x.spq); if (p) o.spq = p.spq; }
       }
+      if (/덕계역|당수지구/.test(o.name)) console.log('확인용', o.name, JSON.stringify((await call('getAPTLttotPblancCmpet', { 'HOUSE_MANAGE_NO::EQ': d.HOUSE_MANAGE_NO }, CMPET).catch(() => [])).slice(0, 12).map((r) => [r.HOUSE_TY, r.SUBSCRPT_RANK_CODE, r.RESIDE_SENM, r.SUPLY_HSHLDCO, r.REQ_CNT, r.CMPET_RATE])));
       fresh.push(o);
     }
     try { await updateResults(details, t); } catch (e) {
