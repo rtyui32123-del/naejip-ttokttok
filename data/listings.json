@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-30",
+ "updatedAt": "2026-12-31",
  "listings": [
   {
    "id": "apt-2026000644",
@@ -86,575 +86,6 @@
     "etc": 4
    },
    "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000644&pblancNo=2026000644"
-  },
-  {
-   "id": "apt-2026000616",
-   "name": "검단 서해그랑블 라비에",
-   "region": "인천",
-   "district": "검단구",
-   "dong": "왕길동",
-   "builder": "(주)서해종합건설",
-   "phone": "18440620",
-   "kind": "민영 분양",
-   "tags": [],
-   "site": "applyhome",
-   "start": "2026-12-28",
-   "end": "2026-12-30",
-   "winner": "2027-01-07",
-   "announce": "2026-12-18",
-   "schedule": [
-    {
-     "date": "2026-12-18",
-     "label": "입주자모집공고"
-    },
-    {
-     "date": "2026-12-28",
-     "label": "특별공급"
-    },
-    {
-     "date": "2026-12-29",
-     "label": "일반공급 1순위 해당지역"
-    },
-    {
-     "date": "2026-12-29",
-     "label": "일반공급 1순위 기타지역"
-    },
-    {
-     "date": "2026-12-30",
-     "label": "일반공급 2순위"
-    },
-    {
-     "date": "2027-01-07",
-     "label": "당첨자 발표"
-    },
-    {
-     "date": "2027-01-18",
-     "end": "2027-01-20",
-     "label": "계약"
-    }
-   ],
-   "conditions": [
-    "입주 예정 2030년 10월",
-    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
-   ],
-   "source": "한국부동산원 청약홈 공공데이터",
-   "priceMin": 59180,
-   "priceMax": 59980,
-   "types": [
-    {
-     "name": "전용 84㎡B",
-     "price": 59180
-    },
-    {
-     "name": "전용 84㎡C",
-     "price": 59940
-    },
-    {
-     "name": "전용 84㎡A",
-     "price": 59980
-    }
-   ],
-   "priceNote": "전용 84㎡ · 주택형별 최고가 기준",
-   "units": 620,
-   "unitsNote": "특별 331 · 일반 289",
-   "sp": {
-    "newlywed": 92,
-    "newborn": 60,
-    "first": 42,
-    "multi": 60,
-    "parent": 17,
-    "inst": 60
-   },
-   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000616&pblancNo=2026000616",
-   "spq": {
-    "newlywed": {
-     "u": 92,
-     "q": 2
-    },
-    "newborn": {
-     "u": 60,
-     "q": 1
-    },
-    "first": {
-     "u": 42,
-     "q": 7
-    },
-    "multi": {
-     "u": 60,
-     "q": 0
-    },
-    "parent": {
-     "u": 17,
-     "q": 0
-    }
-   },
-   "rk1": [
-    {
-     "name": "전용 84㎡A",
-     "u": 224,
-     "q": 23
-    },
-    {
-     "name": "전용 84㎡B",
-     "u": 223,
-     "q": 10
-    },
-    {
-     "name": "전용 84㎡C",
-     "u": 163,
-     "q": 4
-    }
-   ]
-  },
-  {
-   "region": "경기",
-   "builder": "LH",
-   "kind": "공공임대 행복주택",
-   "site": "lh",
-   "priceLabel": "보증금·월세",
-   "priceNote": "전용 46㎡ 보증금 1억 9,960만 원, 월 79만 8,400원부터 (서로 전환 가능)",
-   "manual": true,
-   "source": "LH 공고문을 정리한 자료 여러 곳",
-   "id": "lh-gwacheon-juam-c2",
-   "name": "과천주암 C2블록 신혼희망타운 행복주택",
-   "district": "과천시",
-   "announce": "2026-12-16",
-   "start": "2026-12-28",
-   "end": "2026-12-30",
-   "tags": [
-    "LH",
-    "신혼부부"
-   ],
-   "schedule": [
-    {
-     "date": "2026-12-16",
-     "label": "모집 공고"
-    },
-    {
-     "date": "2026-12-28",
-     "end": "2026-12-30",
-     "label": "인터넷 접수 (28일 10:00 ~ 30일 16:00)"
-    },
-    {
-     "date": "2027-01-12",
-     "label": "서류제출 대상자 발표"
-    },
-    {
-     "date": "2027-01-13",
-     "end": "2027-01-19",
-     "label": "서류 제출"
-    },
-    {
-     "date": "2027-04-27",
-     "label": "당첨자 발표"
-    },
-    {
-     "date": "2027-05-18",
-     "end": "2027-05-20",
-     "label": "계약"
-    }
-   ],
-   "conditions": [
-    "혼인 7년 이내 또는 6세 이하 자녀를 둔 신혼부부, 예비신혼부부, 6세 이하 자녀를 둔 한부모가족",
-    "세대 전원 무주택",
-    "총자산 3억 4,500만 원 이하, 자동차 4,542만 원 이하",
-    "과천·안양·의왕·성남 거주자가 일반공급 1순위라 서울 거주자는 순위가 밀릴 수 있음",
-    "자녀 없으면 10년, 1명 이상이면 14년까지 거주",
-    "입주 예정 2028년 6월, 분양 전환 없음",
-    "1세대 1건만 신청(중복이면 무효)"
-   ],
-   "dong": "주암동",
-   "openTime": "10:00",
-   "closeTime": "16:00",
-   "winner": "2027-04-27",
-   "units": 342,
-   "unitsNote": "우선 172 · 일반 170",
-   "who": "ns",
-   "dep": 19960
-  },
-  {
-   "id": "apt-2026000648",
-   "name": "수원당수지구 B-3블록 공공분양주택",
-   "region": "경기",
-   "district": "수원시",
-   "dong": "당수동",
-   "builder": "주식회사 대광건영, 주식회사 무진종합건설, 주식회사 케이디",
-   "phone": "0312975229",
-   "kind": "공공 분양",
-   "tags": [
-    "분양가상한제"
-   ],
-   "site": "applyhome",
-   "start": "2026-12-28",
-   "end": "2026-12-30",
-   "winner": "2027-01-14",
-   "announce": "2026-12-18",
-   "schedule": [
-    {
-     "date": "2026-12-18",
-     "label": "입주자모집공고"
-    },
-    {
-     "date": "2026-12-28",
-     "end": "2026-12-29",
-     "label": "일반공급 1순위 해당지역"
-    },
-    {
-     "date": "2026-12-28",
-     "end": "2026-12-29",
-     "label": "일반공급 1순위 경기지역"
-    },
-    {
-     "date": "2026-12-28",
-     "end": "2026-12-29",
-     "label": "일반공급 1순위 기타지역"
-    },
-    {
-     "date": "2026-12-30",
-     "label": "일반공급 2순위"
-    },
-    {
-     "date": "2027-01-14",
-     "label": "당첨자 발표"
-    },
-    {
-     "date": "2027-04-06",
-     "end": "2027-04-09",
-     "label": "계약"
-    }
-   ],
-   "conditions": [
-    "입주 예정 2029년 7월",
-    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
-   ],
-   "source": "한국부동산원 청약홈 공공데이터",
-   "priceMin": 50801,
-   "priceMax": 72515,
-   "types": [
-    {
-     "name": "전용 59㎡A",
-     "price": 50801
-    },
-    {
-     "name": "전용 74㎡A",
-     "price": 61976
-    },
-    {
-     "name": "전용 84㎡A",
-     "price": 72515
-    }
-   ],
-   "priceNote": "전용 59~84㎡ · 주택형별 최고가 기준",
-   "units": 394,
-   "unitsNote": "특별 295 · 일반 99",
-   "sp": {
-    "newlywed": 41,
-    "newborn": 80,
-    "first": 59,
-    "multi": 41,
-    "parent": 11,
-    "inst": 58,
-    "etc": 5
-   },
-   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000648&pblancNo=2026000648"
-  },
-  {
-   "id": "yeongjong-ether-xi",
-   "name": "영종에테르자이르네",
-   "region": "인천",
-   "district": "영종구",
-   "dong": "운남동",
-   "builder": "자이에스앤디(주)",
-   "phone": "15514852",
-   "kind": "민영 분양",
-   "tags": [
-    "분양가상한제"
-   ],
-   "site": "applyhome",
-   "start": "2026-12-28",
-   "end": "2026-12-30",
-   "winner": "2027-01-07",
-   "announce": "2026-12-18",
-   "schedule": [
-    {
-     "date": "2026-12-18",
-     "label": "입주자모집공고"
-    },
-    {
-     "date": "2026-12-28",
-     "label": "특별공급"
-    },
-    {
-     "date": "2026-12-29",
-     "label": "일반공급 1순위 해당지역"
-    },
-    {
-     "date": "2026-12-29",
-     "label": "일반공급 1순위 기타지역"
-    },
-    {
-     "date": "2026-12-30",
-     "label": "일반공급 2순위"
-    },
-    {
-     "date": "2027-01-07",
-     "label": "당첨자 발표"
-    },
-    {
-     "date": "2027-01-18",
-     "end": "2027-01-20",
-     "label": "계약"
-    }
-   ],
-   "conditions": [
-    "입주 예정 2029년 9월",
-    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
-   ],
-   "source": "한국부동산원 청약홈 공공데이터",
-   "priceMin": 58670,
-   "priceMax": 78078,
-   "types": [
-    {
-     "name": "전용 84㎡D",
-     "price": 58670
-    },
-    {
-     "name": "전용 84㎡C",
-     "price": 58960
-    },
-    {
-     "name": "전용 84㎡B",
-     "price": 59090
-    },
-    {
-     "name": "전용 84㎡A",
-     "price": 59370
-    },
-    {
-     "name": "전용 107㎡A",
-     "price": 78078
-    }
-   ],
-   "priceNote": "전용 84~107㎡ · 주택형별 최고가 기준",
-   "units": 438,
-   "unitsNote": "특별 280 · 일반 158",
-   "sp": {
-    "newlywed": 53,
-    "newborn": 35,
-    "first": 60,
-    "multi": 42,
-    "parent": 13,
-    "inst": 35,
-    "etc": 42
-   },
-   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000628&pblancNo=2026000628",
-   "spq": {
-    "newlywed": {
-     "u": 53,
-     "q": 0
-    },
-    "newborn": {
-     "u": 35,
-     "q": 1
-    },
-    "first": {
-     "u": 60,
-     "q": 0
-    },
-    "multi": {
-     "u": 42,
-     "q": 0
-    },
-    "parent": {
-     "u": 13,
-     "q": 0
-    }
-   },
-   "rk1": [
-    {
-     "name": "전용 84㎡A",
-     "u": 160,
-     "q": 2
-    },
-    {
-     "name": "전용 84㎡B",
-     "u": 118,
-     "q": 2
-    },
-    {
-     "name": "전용 84㎡C",
-     "u": 60,
-     "q": 3
-    },
-    {
-     "name": "전용 84㎡D",
-     "u": 19,
-     "q": 0
-    },
-    {
-     "name": "전용 107㎡A",
-     "u": 80,
-     "q": 1
-    }
-   ]
-  },
-  {
-   "id": "yangju-deokgye-2",
-   "name": "지웰 엘리움 양주 덕계역(2회차)",
-   "region": "경기",
-   "district": "양주시",
-   "dong": "덕계동",
-   "builder": "대방산업개발 주식회사",
-   "phone": "15330554",
-   "kind": "민영 분양",
-   "tags": [],
-   "site": "applyhome",
-   "start": "2026-12-28",
-   "end": "2026-12-30",
-   "winner": "2027-01-06",
-   "announce": "2026-12-18",
-   "schedule": [
-    {
-     "date": "2026-12-18",
-     "label": "입주자모집공고"
-    },
-    {
-     "date": "2026-12-28",
-     "label": "특별공급"
-    },
-    {
-     "date": "2026-12-29",
-     "label": "일반공급 1순위 해당지역"
-    },
-    {
-     "date": "2026-12-29",
-     "label": "일반공급 1순위 기타지역"
-    },
-    {
-     "date": "2026-12-30",
-     "label": "일반공급 2순위"
-    },
-    {
-     "date": "2027-01-06",
-     "label": "당첨자 발표"
-    },
-    {
-     "date": "2027-01-18",
-     "end": "2027-01-20",
-     "label": "계약"
-    }
-   ],
-   "conditions": [
-    "입주 예정 2029년 4월",
-    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
-   ],
-   "source": "한국부동산원 청약홈 공공데이터",
-   "priceMin": 35100,
-   "priceMax": 35100,
-   "priceNote": "전용 49㎡ · 주택형별 최고가 기준",
-   "units": 240,
-   "unitsNote": "특별 132 · 일반 108",
-   "sp": {
-    "newlywed": 36,
-    "newborn": 24,
-    "first": 17,
-    "multi": 24,
-    "parent": 7,
-    "inst": 24
-   },
-   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000642&pblancNo=2026000642",
-   "spq": {
-    "newlywed": {
-     "u": 36,
-     "q": 2
-    },
-    "newborn": {
-     "u": 24,
-     "q": 0
-    },
-    "first": {
-     "u": 17,
-     "q": 9
-    },
-    "multi": {
-     "u": 24,
-     "q": 0
-    },
-    "parent": {
-     "u": 7,
-     "q": 0
-    }
-   },
-   "rk1": [
-    {
-     "name": "전용 49㎡",
-     "u": 229,
-     "q": 15
-    }
-   ]
-  },
-  {
-   "id": "rm-boramae-precent",
-   "name": "동작 보라매역 프리센트",
-   "region": "서울",
-   "district": "동작구",
-   "dong": "신대방동",
-   "builder": "대신자산신탁 주식회사",
-   "phone": "15774830",
-   "kind": "무순위",
-   "tags": [
-    "불법행위 재공급"
-   ],
-   "site": "applyhome",
-   "start": "2026-12-29",
-   "end": "2026-12-30",
-   "winner": "2027-01-05",
-   "announce": "2026-12-24",
-   "schedule": [
-    {
-     "date": "2026-12-24",
-     "label": "입주자모집공고"
-    },
-    {
-     "date": "2026-12-29",
-     "label": "특별공급"
-    },
-    {
-     "date": "2026-12-29",
-     "end": "2026-12-30",
-     "label": "접수"
-    },
-    {
-     "date": "2027-01-05",
-     "label": "당첨자 발표"
-    },
-    {
-     "date": "2027-01-19",
-     "end": "2027-01-21",
-     "label": "계약"
-    }
-   ],
-   "conditions": [
-    "입주 예정 2027년 1월",
-    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
-   ],
-   "source": "한국부동산원 청약홈 공공데이터",
-   "priceMin": 66100,
-   "priceMax": 68700,
-   "types": [
-    {
-     "name": "전용 42㎡C",
-     "price": 66100
-    },
-    {
-     "name": "전용 43㎡D",
-     "price": 68700
-    }
-   ],
-   "priceNote": "전용 42~43㎡ · 주택형별 최고가 기준",
-   "units": 2,
-   "unitsNote": "특별 1 · 일반 1",
-   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTRemndrLttotPblancDetailView.do?houseManageNo=2026930054&pblancNo=2026930054"
   },
   {
    "id": "lh-munsan-dangdong1-2026-12",
@@ -1634,6 +1065,179 @@
    "who": "yno?"
   },
   {
+   "id": "apt-2026000647",
+   "name": "구리갈매역세권 S-1블록 우미 린 더 시그니처",
+   "region": "경기",
+   "district": "구리시",
+   "dong": "",
+   "builder": "우미건설(주)",
+   "phone": "0315281007",
+   "kind": "민영 분양",
+   "tags": [
+    "분양가상한제",
+    "투기과열지구"
+   ],
+   "site": "applyhome",
+   "start": "2027-01-11",
+   "end": "2027-01-13",
+   "winner": "2027-01-19",
+   "announce": "2026-12-30",
+   "schedule": [
+    {
+     "date": "2026-12-30",
+     "label": "입주자모집공고"
+    },
+    {
+     "date": "2027-01-11",
+     "label": "특별공급"
+    },
+    {
+     "date": "2027-01-12",
+     "label": "일반공급 1순위 해당지역"
+    },
+    {
+     "date": "2027-01-12",
+     "label": "일반공급 1순위 경기지역"
+    },
+    {
+     "date": "2027-01-12",
+     "label": "일반공급 1순위 기타지역"
+    },
+    {
+     "date": "2027-01-13",
+     "label": "일반공급 2순위"
+    },
+    {
+     "date": "2027-01-19",
+     "label": "당첨자 발표"
+    },
+    {
+     "date": "2027-02-01",
+     "end": "2027-02-04",
+     "label": "계약"
+    }
+   ],
+   "conditions": [
+    "입주 예정 2029년 11월",
+    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
+   ],
+   "source": "한국부동산원 청약홈 공공데이터",
+   "priceMin": 79500,
+   "priceMax": 91300,
+   "types": [
+    {
+     "name": "전용 84㎡C",
+     "price": 79500
+    },
+    {
+     "name": "전용 84㎡A",
+     "price": 80400
+    },
+    {
+     "name": "전용 84㎡B",
+     "price": 80400
+    },
+    {
+     "name": "전용 101㎡B",
+     "price": 89500
+    },
+    {
+     "name": "전용 101㎡A",
+     "price": 90500
+    },
+    {
+     "name": "전용 111㎡B",
+     "price": 91300
+    }
+   ],
+   "priceNote": "전용 84~111㎡ · 주택형별 최고가 기준",
+   "units": 734,
+   "unitsNote": "특별 322 · 일반 412",
+   "sp": {
+    "newlywed": 55,
+    "newborn": 36,
+    "first": 62,
+    "multi": 73,
+    "parent": 22,
+    "inst": 36,
+    "etc": 38
+   },
+   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000647&pblancNo=2026000647"
+  },
+  {
+   "id": "apt-2026820016",
+   "name": "안산신길2 A-1블록 신혼희망타운(공공분양)(본청약)",
+   "region": "경기",
+   "district": "안산시",
+   "dong": "신길동",
+   "builder": "지평토건(주), 주식회사 동원개발, 한일이앤씨(주), 티디 주식회사, 토양종합건설 주식회사",
+   "phone": "0312975229",
+   "kind": "공공 분양",
+   "tags": [
+    "분양가상한제"
+   ],
+   "site": "applyhome",
+   "start": "2027-01-11",
+   "end": "2027-01-19",
+   "winner": "2027-01-29",
+   "announce": "2026-12-30",
+   "schedule": [
+    {
+     "date": "2026-12-30",
+     "label": "입주자모집공고"
+    },
+    {
+     "date": "2027-01-11",
+     "end": "2027-01-18",
+     "label": "일반공급 1순위 해당지역"
+    },
+    {
+     "date": "2027-01-11",
+     "end": "2027-01-18",
+     "label": "일반공급 1순위 경기지역"
+    },
+    {
+     "date": "2027-01-11",
+     "end": "2027-01-18",
+     "label": "일반공급 1순위 기타지역"
+    },
+    {
+     "date": "2027-01-19",
+     "label": "일반공급 2순위"
+    },
+    {
+     "date": "2027-01-29",
+     "label": "당첨자 발표"
+    },
+    {
+     "date": "2027-05-19",
+     "end": "2027-05-21",
+     "label": "계약"
+    }
+   ],
+   "conditions": [
+    "입주 예정 2030년 4월",
+    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
+   ],
+   "source": "한국부동산원 청약홈 공공데이터",
+   "priceMin": 45906,
+   "priceMax": 45914,
+   "types": [
+    {
+     "name": "전용 55㎡B",
+     "price": 45906
+    },
+    {
+     "name": "전용 55㎡A",
+     "price": 45914
+    }
+   ],
+   "priceNote": "전용 55㎡ · 주택형별 최고가 기준",
+   "units": 357,
+   "unitsNote": "유형별 집계 280세대, 나머지는 공고문 확인",
+   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026820016&pblancNo=2026820016"
+  },
+  {
    "builder": "SH",
    "conditions": [
     "월세 없이 보증금만 내는 공공임대, 2년 단위 계약으로 최장 20년 거주 (분양 전환 없음)",
@@ -1731,6 +1335,187 @@
    ],
    "source": "SH 발표 보도(12/24), 서울주거포털 공고 목록",
    "who": "ns"
+  },
+  {
+   "id": "apt-2026000656",
+   "name": "고양창릉지구 S-2블록 공공분양주택",
+   "region": "경기",
+   "district": "고양시",
+   "dong": "도내동",
+   "builder": "(주)라인건설, (주)동양건설사업, 남해종합건설(주)",
+   "phone": "0319432230",
+   "kind": "공공 분양",
+   "tags": [
+    "분양가상한제"
+   ],
+   "site": "applyhome",
+   "start": "2027-01-25",
+   "end": "2027-01-27",
+   "winner": "2027-02-17",
+   "announce": "2026-12-30",
+   "schedule": [
+    {
+     "date": "2026-12-30",
+     "label": "입주자모집공고"
+    },
+    {
+     "date": "2027-01-25",
+     "label": "일반공급 1순위 해당지역"
+    },
+    {
+     "date": "2027-01-25",
+     "label": "일반공급 1순위 경기지역"
+    },
+    {
+     "date": "2027-01-25",
+     "label": "일반공급 1순위 기타지역"
+    },
+    {
+     "date": "2027-01-26",
+     "end": "2027-01-27",
+     "label": "일반공급 2순위"
+    },
+    {
+     "date": "2027-02-17",
+     "label": "당첨자 발표"
+    },
+    {
+     "date": "2027-05-17",
+     "end": "2027-05-22",
+     "label": "계약"
+    }
+   ],
+   "conditions": [
+    "입주 예정 2030년 1월",
+    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
+   ],
+   "source": "한국부동산원 청약홈 공공데이터",
+   "priceMin": 60290,
+   "priceMax": 86703,
+   "types": [
+    {
+     "name": "전용 59㎡E",
+     "price": 60290
+    },
+    {
+     "name": "전용 59㎡D",
+     "price": 60787
+    },
+    {
+     "name": "전용 84㎡B",
+     "price": 84571
+    },
+    {
+     "name": "전용 84㎡D",
+     "price": 85022
+    },
+    {
+     "name": "전용 84㎡C",
+     "price": 86703
+    }
+   ],
+   "priceNote": "전용 59~84㎡ · 주택형별 최고가 기준",
+   "units": 773,
+   "unitsNote": "특별 580 · 일반 193",
+   "sp": {
+    "newlywed": 75,
+    "newborn": 153,
+    "first": 114,
+    "multi": 75,
+    "parent": 21,
+    "inst": 110,
+    "etc": 32
+   },
+   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000656&pblancNo=2026000656"
+  },
+  {
+   "id": "apt-2026000655",
+   "name": "고양창릉지구 S-2블록 지분적립형 분양주택",
+   "region": "경기",
+   "district": "고양시",
+   "dong": "도내동",
+   "builder": "(주)라인건설, (주)동양건설산업, 남해종합건설(주)",
+   "phone": "0319432230",
+   "kind": "공공 분양",
+   "tags": [
+    "분양가상한제"
+   ],
+   "site": "applyhome",
+   "start": "2027-01-25",
+   "end": "2027-01-27",
+   "winner": "2027-02-18",
+   "announce": "2026-12-30",
+   "schedule": [
+    {
+     "date": "2026-12-30",
+     "label": "입주자모집공고"
+    },
+    {
+     "date": "2027-01-25",
+     "end": "2027-01-26",
+     "label": "일반공급 1순위 해당지역"
+    },
+    {
+     "date": "2027-01-25",
+     "end": "2027-01-26",
+     "label": "일반공급 1순위 경기지역"
+    },
+    {
+     "date": "2027-01-25",
+     "end": "2027-01-26",
+     "label": "일반공급 1순위 기타지역"
+    },
+    {
+     "date": "2027-01-27",
+     "label": "일반공급 2순위"
+    },
+    {
+     "date": "2027-02-18",
+     "label": "당첨자 발표"
+    },
+    {
+     "date": "2027-06-16",
+     "end": "2027-06-18",
+     "label": "계약"
+    }
+   ],
+   "conditions": [
+    "입주 예정 2030년 1월",
+    "통장 가입 기간·예치금·거주 요건과 계약금 비율은 공고문에서 확인"
+   ],
+   "source": "한국부동산원 청약홈 공공데이터",
+   "priceMin": 59668,
+   "priceMax": 84208,
+   "types": [
+    {
+     "name": "전용 59㎡B",
+     "price": 59668
+    },
+    {
+     "name": "전용 59㎡C",
+     "price": 60181
+    },
+    {
+     "name": "전용 59㎡A",
+     "price": 60191
+    },
+    {
+     "name": "전용 84㎡A",
+     "price": 84208
+    }
+   ],
+   "priceNote": "전용 59~84㎡ · 주택형별 최고가 기준",
+   "units": 284,
+   "unitsNote": "특별 194 · 일반 90",
+   "sp": {
+    "newlywed": 42,
+    "newborn": 56,
+    "first": 19,
+    "multi": 27,
+    "parent": 8,
+    "youth": 42
+   },
+   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000655&pblancNo=2026000655"
   },
   {
    "id": "lh-gunpo-yeonggu-2026-12",
