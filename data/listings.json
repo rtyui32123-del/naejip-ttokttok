@@ -165,7 +165,29 @@
     "parent": 17,
     "inst": 60
    },
-   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000616&pblancNo=2026000616"
+   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000616&pblancNo=2026000616",
+   "spq": {
+    "newlywed": {
+     "u": 92,
+     "q": 2
+    },
+    "newborn": {
+     "u": 60,
+     "q": 1
+    },
+    "first": {
+     "u": 42,
+     "q": 7
+    },
+    "multi": {
+     "u": 60,
+     "q": 0
+    },
+    "parent": {
+     "u": 17,
+     "q": 0
+    }
+   }
   },
   {
    "region": "경기",
@@ -408,7 +430,29 @@
     "inst": 35,
     "etc": 42
    },
-   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000628&pblancNo=2026000628"
+   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000628&pblancNo=2026000628",
+   "spq": {
+    "newlywed": {
+     "u": 53,
+     "q": 0
+    },
+    "newborn": {
+     "u": 35,
+     "q": 1
+    },
+    "first": {
+     "u": 60,
+     "q": 0
+    },
+    "multi": {
+     "u": 42,
+     "q": 0
+    },
+    "parent": {
+     "u": 13,
+     "q": 0
+    }
+   }
   },
   {
    "id": "yangju-deokgye-2",
@@ -474,7 +518,29 @@
     "parent": 7,
     "inst": 24
    },
-   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000642&pblancNo=2026000642"
+   "url": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000642&pblancNo=2026000642",
+   "spq": {
+    "newlywed": {
+     "u": 36,
+     "q": 2
+    },
+    "newborn": {
+     "u": 24,
+     "q": 0
+    },
+    "first": {
+     "u": 17,
+     "q": 9
+    },
+    "multi": {
+     "u": 24,
+     "q": 0
+    },
+    "parent": {
+     "u": 7,
+     "q": 0
+    }
+   }
   },
   {
    "id": "rm-boramae-precent",
