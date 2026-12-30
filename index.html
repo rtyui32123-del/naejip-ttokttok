@@ -695,7 +695,7 @@ function spHTML(x){if(!isObj(x.sp))return '';const L=Object.keys(SPL).filter(k=>
 const r2Of=(x,t)=>{const r=rowOf(x,'2순위');return r&&endOf(r)>=t?r:null};
 function rk1Sum(x){if(!Array.isArray(x.rk1)||!x.rk1.length)return '';const n=x.rk1.length,k=x.rk1.filter(r=>r.q<r.u).length;return k===n?(n>1?'모든 주택형 미달':'미달'):k?n+'개 주택형 중 '+k+'개 미달':'모두 채움'}
 function rk1HTML(x,t){if(!rk1Sum(x))return '';const k=x.rk1.some(r=>r.q<r.u),r2=r2Of(x,t);
- return '<div><h4>1순위 신청 결과</h4><ul class="spn">'+x.rk1.map(r=>'<li>'+esc(r.name)+' <b class="num">'+esc(rateT(r).replace(/ \(.*/,''))+'</b> <span>'+Number(r.u).toLocaleString('ko-KR')+'세대에 '+Number(r.q).toLocaleString('ko-KR')+'건</span></li>').join('')+'</ul><p class="sub" style="margin:6px 0 0;font-size:13px">'+(k?(r2?'미달인 주택형은 '+esc(span(r2.date,r2.end))+' 2순위 접수로 채웁니다. 1순위 조건이 안 되어도 청약통장이 있으면 넣을 수 있습니다. ':'')+'신청이 적었던 까닭과 분양가를 살펴보고 정하세요.':'모든 주택형이 1순위에서 채워져 2순위에는 기회가 없을 수 있습니다.')+'</p></div>'}
+ return '<div><h4>1순위 신청 결과</h4><ul class="spn">'+x.rk1.map(r=>'<li>'+esc(r.name)+' <b class="num">'+esc(rateT(r).replace(/ \(.*/,''))+'</b> <span>'+Number(r.u).toLocaleString('ko-KR')+'세대에 '+Number(r.q).toLocaleString('ko-KR')+'건</span></li>').join('')+'</ul><p class="sub" style="margin:6px 0 0;font-size:13px">'+(k?(r2?'미달인 주택형은 '+esc(span(r2.date,endOf(r2)))+' 2순위 접수로 채웁니다. 1순위 조건이 안 되어도 청약통장이 있으면 넣을 수 있습니다. ':'')+'신청이 적었던 까닭과 분양가를 살펴보고 정하세요.':'모든 주택형이 1순위에서 채워져 2순위에는 기회가 없을 수 있습니다.')+'</p></div>'}
 function limHTML(x){if(kindOf(x)!=='sale')return '';const g=regOf(x);if(!g)return '';const cap=(Array.isArray(x.tags)?x.tags.join(' '):'').indexOf('분양가상한제')>=0,h=g==='y'||cap,R=[];
  R.push(['팔 수 있는 때',h?'당첨자 발표일부터 3년 뒤 (그 전에 등기하면 등기 뒤)':'공고문 확인 (수도권은 발표일부터 6개월~3년)']);
  R.push(['다른 청약 당첨',h?'당첨일부터 10년 동안 제한':'공고문 확인']);
