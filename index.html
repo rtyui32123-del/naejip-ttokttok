@@ -241,7 +241,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
   <div class="panel" id="guide" hidden style="margin-bottom:14px">
     <h2>처음이신가요? 세 가지만 해 두세요</h2>
     <ol class="gsteps" id="guide-steps"></ol>
-    <button type="button" class="fav" id="guide-close" style="align-self:flex-start">안내 닫기</button>
+    <div class="go" style="margin:0"><a class="btn" href="#chucheon">내 조건 넣기</a><button type="button" class="fav" id="guide-close">안내 닫기</button></div>
   </div>
   <div class="panel" id="mine" hidden style="margin-bottom:14px">
     <h2>내 청약 진행</h2>
@@ -455,6 +455,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
       <textarea id="p-text" placeholder="여기에 내 조건을 적어 주세요"></textarea>
       <button type="button" class="btn2" id="p-read">글에서 조건 읽기</button>
       <span class="sub" id="p-msg" aria-live="polite"></span>
+    <button type="button" class="btn2" id="p-go" hidden style="align-self:flex-start">추천 결과 보기</button>
     </div>
     <div class="calc">
       <label for="p-budget">총 예산 (억 원, 대출 포함)<input type="number" id="p-budget" min="0" step="0.5" inputmode="decimal" placeholder="예: 10"></label>
@@ -1111,6 +1112,7 @@ S.prof=Object.assign({},PDEF,S.prof||{});if(!S.prof.sp||typeof S.prof.sp!=='obje
 const SPN={newlywed:'신혼부부',first:'생애최초',multi:'다자녀',newborn:'신생아',parent:'노부모 부양'};
 const ENUM={want:['any','buy','rent'],home:['','yes','no'],seoul:['','2+','1-2','<1'],acct:['','24+','6-24','<6','none'],me:['','y','s','o','l'],scope:['metro','seoul']};
 function gajeom(){const v=[S.calc.home,S.calc.fam,S.calc.acc];return v.every(x=>x!==''&&x!=null)?(+v[0])+(+v[1])+accSum():null}
+const spDone=x=>{const r=rowOf(x,'특별공급');return !!r&&endOf(r)<today()};
 function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
  const kind=String(x.kind||''),tags=Array.isArray(x.tags)?x.tags.join(' '):'',cond=Array.isArray(x.conditions)?x.conditions.join(' '):'';
  const rent=kind.indexOf('임대')>=0,etc=kindOf(x)==='etc',pvt=kind.indexOf('민간임대')>=0,pub=(rent&&!pvt)||kind.indexOf('공공 분양')>=0,free=(kind+tags).indexOf('무순위')>=0||etc||pvt,seoul=x.region==='서울';
@@ -1141,11 +1143,13 @@ function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
   else if(un)no.push(wc.length?wc.map(k=>WHO[k]).join('·')+' 대상인지 공고문에서 확인하세요.':'신청 대상을 공고문에서 확인하세요.');
   else{s-=40;no.push('신청 대상이 '+whoText(x)+'입니다. 해당하는지 먼저 확인하세요.')}}
  else if(Array.isArray(x.tags)&&x.tags.indexOf('신혼부부')>=0){if(P.sp.newlywed){s+=25;ok.push('신혼부부·예비부부를 위한 모집입니다.')}else{s-=40;no.push('신혼부부·예비부부 중심 모집이라 자격을 먼저 확인하세요.')}}
+ else if(spDone(x)&&mine.length)no.push('특별공급 접수는 끝났습니다.');
  else if(isObj(x.sp)&&mine.length){const y=mine.filter(k=>x.sp[k]>0),z=mine.filter(k=>!(x.sp[k]>0));if(y.length){s+=10;ok.push(y.map(k=>SPL[k]+' 특별공급 '+Number(x.sp[k]).toLocaleString('ko-KR')+'세대').join(', ')+'가 있습니다.')}if(z.length)no.push(z.map(k=>SPL[k]).join('·')+' 특별공급 물량은 없습니다.')}
  else{const m=/특별\s*([\d,]+)/.exec(String(x.unitsNote||''));if(m&&mine.length){s+=10;ok.push('특별공급 '+m[1]+'세대가 있어 '+mine.map(k=>SPN[k]).join('·')+' 유형을 확인해 볼 만합니다.')}}
  if(P.home==='no'){if(pub){s-=60;no.push('무주택 세대만 신청할 수 있습니다.')}else if(etc){ok.push('오피스텔·도시형은 집이 있어도 신청할 수 있는 경우가 많습니다.')}else if(pvt){s-=25;no.push('민간임대는 무주택자만 받는 물량이 많습니다. 공고문에서 확인하세요.')}else if(free){s-=25;no.push('무순위는 무주택자만 받는 공고가 많습니다. 공고문에서 확인하세요.')}else{s-=10;no.push('주택이 있으면 가점제에서 불리해 추첨제 물량만 기대할 수 있습니다.')}}
  else if(P.home==='yes'&&pub){s+=5;ok.push('무주택 요건에 맞습니다.')}
  if(g!=null&&!rent&&!free){if(g>=60){s+=8;ok.push('가점 '+g+'점으로 가점제에서도 경쟁해 볼 수 있습니다.')}else if(g<40)no.push('가점 '+g+'점이라 추첨제 물량 중심으로 봐야 합니다.')}
+ if(rk1Sum(x)){const r2=r2Of(x,today()),k=x.rk1.some(r=>r.q<r.u);if(r2&&k&&P.acct!=='none'){s+=5;ok.push('1순위 신청이 모자라 '+fmtD(r2.date)+' 2순위에 물량이 남아 있습니다.')}else if(r2&&!k){s-=20;no.push('1순위에서 모두 채워져 2순위 기회가 없을 수 있습니다.')}}
  if(x._s==='last'){s+=3;ok.push('오늘이 접수 마감일입니다.')}else if(x._s==='open')s+=3;
  return {s:Math.round(over?Math.min(s,44):s),ok:ok,no:no}}
 function fillProf(){const P=S.prof;$('p-text').value=P.text||'';$('p-budget').value=P.budget||'';$('p-cash').value=P.cash||'';['want','home','seoul','acct','me','scope'].forEach(k=>{$('p-'+k).value=P[k]||(k==='want'?'any':k==='scope'?'metro':'')});Object.keys(SPN).forEach(k=>{$('p-sp-'+k).checked=!!P.sp[k]})}
@@ -1155,7 +1159,7 @@ function renderRec(){renderDiag();const R=$('rec');if(rows===null){R.innerHTML='
  const res=rows.map(x=>Object.assign({},x,{_s:stateOf(x,t)})).filter(x=>x._s&&x._s!=='ended'&&!doneFor(x,t)&&inRegion(x,'metro')).map(x=>({x:x,j:judge(x,P,g)})).filter(r=>r.j).sort((a,b)=>b.j.s-a.j.s||a.x.start.localeCompare(b.x.start));
  const any=P.budget||P.cash||P.home||P.seoul||P.acct||P.me||P.want!=='any'||Object.keys(P.sp).some(k=>P.sp[k]);
  $('rec-note').textContent=(any?'입력한 조건에 잘 맞는 순서입니다.':'조건을 넣으면 순서가 바뀝니다.')+(g==null?' 가점 계산기를 채우면 가점도 반영합니다.':' 가점 '+g+'점을 반영했습니다.');
- if(!any){R.innerHTML='<div class="note">위에서 조건을 하나 이상 넣으면 맞는 공고를 이유와 함께 순서대로 보여 드립니다.</div>';return}
+ if(!any){$('p-go').hidden=true;R.innerHTML='<div class="note">위에서 조건을 하나 이상 넣으면 맞는 공고를 이유와 함께 순서대로 보여 드립니다.</div>';return}
  if(!res.length){R.innerHTML='<div class="note">지금 비교할 공고가 없습니다.</div>';return}
  const one=(r,i)=>{const c=r.j.s>=70?'good':r.j.s<45?'bad':'',lab=r.j.s>=70?'잘 맞음':r.j.s<45?'맞지 않음':'조건부';
   return '<div class="rrow '+c+'"><div class="rhead"><h3>'+(i+1)+'. '+esc(r.x.name)+'</h3><span class="pill '+(c==='good'?'open':c==='bad'?'plain':'soon')+' num">'+lab+'</span></div>'+
@@ -1167,7 +1171,7 @@ function renderRec(){renderDiag();const R=$('rec');if(rows===null){R.innerHTML='
  const byW={};res.filter(r=>r.j.s>=45&&!isRentSite(r.x)&&kindOf(r.x)!=='etc'&&isDate(r.x.winner)).forEach(r=>{(byW[r.x.winner]=byW[r.x.winner]||[]).push(r.x.name)});
  Object.keys(byW).forEach(w=>{if(byW[w].length>1)h+='<div class="note">'+esc(byW[w].join(', '))+'은(는) 당첨자 발표일('+esc(fmtD(w))+')이 같아 한 곳만 신청할 수 있습니다.</div>'});
  h=(fit.length?'':'<div class="note">조건에 잘 맞는 공고가 지금은 없습니다. 예산이나 지역을 넓혀 보세요.</div>')+top.map(one).join('')+(fit.length>top.length?'<button type="button" class="fav" id="rec-more" style="align-self:flex-start">맞는 공고 '+(fit.length-top.length)+'건 더 보기</button>':'')+h+(bad.length?'<details class="fold" id="rec-bad"'+(recBad?' open':'')+'><summary>맞지 않는 공고 '+bad.length+'건 보기</summary><div class="rbad">'+bad.map((r,i)=>one(r,fit.length+i)).join('')+'</div></details>':'');
- R.innerHTML=h}
+ R.innerHTML=h;const go=$('p-go');go.hidden=!any;go.textContent='추천 결과 보기 (맞는 공고 '+fit.length+'건)'}
 function localParse(tx){const o={sp:{}};let m,mx=0;
  m=/(?:현금|가진\s*돈|모은\s*돈|자기\s*자본|자기\s*자금)[^\d,.\n]{0,6}(\d+(?:\.\d+)?)\s*억(?:\s*(\d)\s*천)?/.exec(tx);if(m){o.cash=String(parseFloat(m[1])+(m[2]?+m[2]/10:0));tx=tx.replace(m[0],' ')}
  const re=/(\d+(?:\.\d+)?)\s*억(?:\s*(\d)\s*천)?/g;while((m=re.exec(tx))){const v=parseFloat(m[1])+(m[2]?+m[2]/10:0);if(v>mx)mx=v}if(mx)o.budget=String(mx);
@@ -1186,7 +1190,7 @@ function localParse(tx){const o={sp:{}};let m,mx=0;
 function applyParsed(o){const P=S.prof,got=[];if(!o||typeof o!=='object')return got;
  const b=parseFloat(o.budget);if(isFinite(b)&&b>0&&b<1000){P.budget=String(b);got.push('예산 '+b+'억')}
  const cs=parseFloat(o.cash);if(isFinite(cs)&&cs>0&&cs<1000){P.cash=String(cs);got.push('가진 돈 '+cs+'억')}
- Object.keys(ENUM).forEach(k=>{if(typeof o[k]==='string'&&o[k]!==''&&ENUM[k].indexOf(o[k])>=0){P[k]=o[k];const el=$('p-'+k),op=el&&Array.prototype.find.call(el.options,q=>q.value===o[k]);if(op&&!(k==='want'&&o[k]==='any')&&!(k==='scope'&&o[k]==='metro'))got.push(op.textContent)}});
+ Object.keys(ENUM).forEach(k=>{if(typeof o[k]==='string'&&o[k]!==''&&ENUM[k].indexOf(o[k])>=0){P[k]=o[k];const el=$('p-'+k),op=el&&Array.prototype.find.call(el.options,q=>q.value===o[k]);if(op&&!(k==='want'&&o[k]==='any')&&!(k==='scope'&&o[k]==='metro'))got.push(({seoul:'서울 거주 ',acct:'통장 ',scope:'지역 ',want:'',home:''}[k]||'')+op.textContent)}});
  const sp=o.sp&&typeof o.sp==='object'?o.sp:{};Object.keys(SPN).forEach(k=>{const on=Array.isArray(sp)?sp.indexOf(k)>=0:!!sp[k];if(on){P.sp[k]=1;got.push(SPN[k])}});
  return got}
 function readText(){const tx=$('p-text').value.trim(),msg=$('p-msg');S.prof.text=tx;save();if(!tx){msg.textContent='조건을 먼저 적어 주세요.';return}
@@ -1194,6 +1198,7 @@ function readText(){const tx=$('p-text').value.trim(),msg=$('p-msg');S.prof.text
  const got=applyParsed(o);save();fillProf();renderRec();
  msg.textContent=got.length?'읽은 조건: '+got.join(', ')+'. 틀린 항목은 아래에서 고쳐 주세요.':'글에서 조건을 찾지 못했습니다. 아래 항목을 직접 골라 주세요.'}
 $('p-read').addEventListener('click',readText);
+$('p-go').addEventListener('click',()=>{const n=$('rec-note').closest('.panel'),t=n.querySelector('h2');n.scrollIntoView();t.tabIndex=-1;t.focus({preventScroll:true})});
 const setBig=()=>{document.documentElement.classList.toggle('big',!!S.big);$('big').setAttribute('aria-pressed',!!S.big)};setBig();
 $('big').addEventListener('click',()=>{S.big=S.big?0:1;save();setBig()});
 // 목록을 다시 그려도 키보드·화면낭독기의 위치를 잃지 않게 합니다.
