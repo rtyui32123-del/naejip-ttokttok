@@ -1284,20 +1284,32 @@ function renderRec(){renderDiag();const R=$('rec');if(rows===null){R.innerHTML='
  Object.keys(byW).forEach(w=>{if(byW[w].length>1)h+='<div class="note">'+esc(byW[w].join(', '))+'은(는) 당첨자 발표일('+esc(fmtD(w))+')이 같아 한 곳만 신청할 수 있습니다.</div>'});
  h=(fit.length?'':'<div class="note">조건에 잘 맞는 공고가 지금은 없습니다. 예산이나 지역을 넓혀 보세요.</div>')+top.map(one).join('')+(fit.length>top.length?'<button type="button" class="fav" id="rec-more" style="align-self:flex-start">맞는 공고 '+(fit.length-top.length)+'건 더 보기</button>':'')+h+(bad.length?'<details class="fold" id="rec-bad"'+(recBad?' open':'')+'><summary>맞지 않는 공고 '+bad.length+'건 보기</summary><div class="rbad">'+bad.map((r,i)=>one(r,fit.length+i)).join('')+'</div></details>':'');
  R.innerHTML=h;const go=$('p-go');go.hidden=!any;go.textContent='추천 결과 보기 (맞는 공고 '+fit.length+'건)'}
-function localParse(tx){const o={sp:{}};let m,mx=0;
- m=/(?:현금|가진\s*돈|모은\s*돈|자기\s*자본|자기\s*자금)[^\d,.\n]{0,6}(\d+(?:\.\d+)?)\s*억(?:\s*(\d)\s*천)?/.exec(tx);if(m){o.cash=String(parseFloat(m[1])+(m[2]?+m[2]/10:0));tx=tx.replace(m[0],' ')}
- const re=/(\d+(?:\.\d+)?)\s*억(?:\s*(\d)\s*천)?/g;while((m=re.exec(tx))){const v=parseFloat(m[1])+(m[2]?+m[2]/10:0);if(v>mx)mx=v}if(mx)o.budget=String(mx);
- if(/유주택|1주택|집\s*(이|을)?\s*(있|보유)|주택\s*(이|을)?\s*(있|보유)/.test(tx))o.home='no';else if(/무주택/.test(tx))o.home='yes';
- if(/신혼|예비\s*부부|결혼\s*\d+\s*년|결혼\s*예정/.test(tx))o.sp.newlywed=1;
- if(/생애\s*최초|첫\s*집/.test(tx))o.sp.first=1;
- if(/다자녀|(아이|자녀)\s*(둘|셋|넷|[2-9]\s*명)/.test(tx))o.sp.multi=1;
- if(/신생아|출산|임신/.test(tx))o.sp.newborn=1;
- if(/노부모|부모님?\s*(을|를)?\s*(모시|부양)/.test(tx))o.sp.parent=1;
- const r=/전세|임대/.test(tx),b=/분양|매수|내\s*집/.test(tx);if(r&&!b)o.want='rent';else if(b&&!r)o.want='buy';
- m=/(서울|송파)[^.,\n]{0,12}?(\d+)\s*년/.exec(tx);if(m)o.seoul=+m[2]>=2?'2+':+m[2]>=1?'1-2':'<1';
- m=/통장[^.,\n]{0,12}?(\d+)\s*(년|개월)/.exec(tx);if(m){const mo=m[2]==='년'?+m[1]*12:+m[1];o.acct=mo>=24?'24+':mo>=6?'6-24':'<6'}else if(/통장\s*(이|은|도)?\s*없/.test(tx))o.acct='none';
- if(/한부모/.test(tx))o.me='s';else if(/수급자|차상위/.test(tx))o.me='l';else if(/만?\s*(6[5-9]|[7-9]\d)\s*세|고령자/.test(tx))o.me='o';else if(/청년|대학생|미혼/.test(tx)&&!o.sp.newlywed)o.me='y';
- if(/서울만|서울\s*안에서만/.test(tx))o.scope='seoul';
+/* 글에서 조건 읽기. 외부로 보내지 않고 이 기기에서만 처리 */
+const MON='(\\d+(?:\\.\\d+)?)\\s*억(?:\\s*(\\d{1,4})\\s*(천|백|만))?|(\\d[\\d,]*)\\s*(천|백)?\\s*만';
+const monOf=(m,i)=>{if(m[i])return +m[i]+(m[i+1]?+m[i+1]*(m[i+2]==='천'?.1:m[i+2]==='백'?.01:.0001):0);const v=+String(m[i+3]).replace(/,/g,'');return v*(m[i+4]==='천'?.1:m[i+4]==='백'?.01:.0001)};
+const mon2=v=>String(Math.round(v*1e4)/1e4);
+function localParse(tx){const o={sp:{}};let m;tx=' '+tx+' ';const cut=re=>{const q=re.exec(tx);if(q)tx=tx.replace(q[0],' , ');return q},M=w=>new RegExp('(?:'+w+')[^\\d,.\\n]{0,8}(?:'+MON+')');
+ while(cut(M('연봉|연\\s*소득|소득|월급|급여|월\\s*수입')));
+ if(m=cut(M('현금|가진\\s*돈|모은\\s*돈|모아\\s*둔\\s*돈|모아둔\\s*현금|종잣돈|자기\\s*자본|자기\\s*자금|보유\\s*자금|자본금')))o.cash=mon2(monOf(m,1));
+ let loan=0;if(!/대출\s*(을|까지)?\s*(포함|합|껴|끼)/.test(tx)&&(m=cut(M('대출'))))loan=monOf(m,1);
+ let mx=0;const re=/(\d+(?:\.\d+)?)\s*억(?:\s*(\d{1,4})\s*(천|백|만))?/g;while(m=re.exec(tx))mx=Math.max(mx,monOf(m,1));if(!mx&&loan&&o.cash)mx=+o.cash+loan;if(mx)o.budget=mon2(mx);
+ const no=/무주택|집\s*(이|은|도)?\s*(없|한\s*번도\s*없)|주택\s*(이|은)?\s*없/.test(tx),own=/유주택|다주택|(^|[^\d])[1-9]\s*주택|집\s*(이|을|은|도)?\s*(한|두|세|\d)\s*채|집\s*(이|을|은)?\s*(있(?!었으면|으면)|보유|소유)|(주택|아파트|빌라)\s*(을|를|이|가|은|는)?\s*(한\s*채\s*)?(있(?!었으면|으면)|보유|소유)|자가\s*(보유|거주|있)/.test(tx);
+ if(own&&!no)o.home='no';else if(no&&!own)o.home='yes';
+ const wy=/(?:결혼|혼인)[^.,\n\d]{0,8}(\d+)\s*년/.exec(tx);
+ if(/신혼|예비\s*(부부|신랑|신부)|결혼\s*(예정|준비|할)|곧\s*결혼/.test(tx)||wy&&+wy[1]<=7)o.sp.newlywed=1;
+ if(/생애\s*최초|생애\s*첫|첫\s*집/.test(tx))o.sp.first=1;
+ if(/다자녀|(아이|자녀|애|아들|딸)\s*(가|는|이)?\s*(둘|셋|넷|[2-9](?!\s*(살|세|개월|년)))|(두|세|네)\s*(아이|자녀|남매|형제|자매)|[2-9]\s*자녀/.test(tx))o.sp.multi=1;
+ if(/신생아|출산|임신|태아|갓난|돌\s*(전|지난)|(^|[^\d])[01]\s*(살|세)|\d+\s*개월\s*(된|짜리|아기)/.test(tx))o.sp.newborn=1;
+ if(/노부모|(부모님?|어머니|아버지|장인|장모님?)[^.,\n]{0,8}(모시|모셔|부양)/.test(tx))o.sp.parent=1;
+ const w=tx.replace(/(전세|월세|임대)(로|에|에서|집에?서?)?\s*(살|거주|사는)/g,' '),r=/전세|월세|임대|행복주택|미리내집/.test(w),b=/분양|매수|내\s*집|사고\s*싶|매매/.test(w);if(r&&!b)o.want='rent';else if(b&&!r)o.want='buy';
+ const G='서울|'+GUS.map(g=>g.length>2?g+'|'+g.slice(0,-1):g).join('|'),yr=(n,u)=>u==='년'?+n*12:+n;
+ m=new RegExp('(?:'+G+')(?:(?!통장|청약|결혼|혼인|저축)[^.,\\n\\d]){0,12}(\\d+)\\s*(년|개월)').exec(tx)||new RegExp('(\\d+)\\s*(년|개월)\\s*(?:째|동안|넘게|이상)?\\s*(?:'+G+')\\s*(?:에|에서)?\\s*(?:거주|살)').exec(tx);
+ if(m){const n=yr(m[1],m[2]);o.seoul=n>=24?'2+':n>=12?'1-2':'<1'}else if(/서울\s*토박이|서울에서\s*(태어|나고)/.test(tx))o.seoul='2+';
+ m=/(?:통장|청약\s*저축|주택\s*청약|종합\s*저축)(?:(?!서울|결혼|혼인|거주)[^.,\n\d]){0,12}(\d+)\s*(년|개월)/.exec(tx)||/(\d+)\s*(년|개월)\s*(?:된|짜리|넘은|넘게\s*부은|부은|째)?\s*(?:청약)?\s*(?:통장|저축)/.exec(tx);
+ if(/(통장|저축)\s*(이|은|도|을)?\s*(없|안\s*만|못\s*만)/.test(tx))o.acct='none';else if(m){const n=yr(m[1],m[2]);o.acct=n>=24?'24+':n>=6?'6-24':'<6'}
+ const am=/(부모님?|어머니|아버지|자녀|아이|아들|딸)?[^\d.,\n]{0,4}(?:만\s*)?(\d{2})\s*(세|살)/.exec(tx),dm=/([2-9])0\s*대/.exec(tx),age=am&&!am[1]?+am[2]:dm?+dm[1]*10:0;
+ if(/한\s*부모/.test(tx))o.me='s';else if(/수급자|차상위/.test(tx))o.me='l';else if(age>=65||/고령자/.test(tx))o.me='o';else if(!o.sp.newlywed&&!wy&&(/청년|대학생|사회\s*초년생|취업\s*준비/.test(tx)||/미혼/.test(tx))&&!(age>=40))o.me='y';
+ if(/서울(에서|\s*안에서|\s*지역)?만/.test(tx))o.scope='seoul';
  return o}
 function applyParsed(o){const P=S.prof,got=[];if(!o||typeof o!=='object')return got;
  const b=parseFloat(o.budget);if(isFinite(b)&&b>0&&b<1000){P.budget=String(b);got.push('예산 '+b+'억')}
@@ -1305,8 +1317,9 @@ function applyParsed(o){const P=S.prof,got=[];if(!o||typeof o!=='object')return 
  Object.keys(ENUM).forEach(k=>{if(typeof o[k]==='string'&&o[k]!==''&&ENUM[k].indexOf(o[k])>=0){P[k]=o[k];const el=$('p-'+k),op=el&&Array.prototype.find.call(el.options,q=>q.value===o[k]);if(op&&!(k==='want'&&o[k]==='any')&&!(k==='scope'&&o[k]==='metro'))got.push(({seoul:'서울 거주 ',acct:'통장 ',scope:'지역 ',want:'',home:''}[k]||'')+op.textContent)}});
  const sp=o.sp&&typeof o.sp==='object'?o.sp:{};Object.keys(SPN).forEach(k=>{const on=Array.isArray(sp)?sp.indexOf(k)>=0:!!sp[k];if(on){P.sp[k]=1;got.push(SPN[k])}});
  return got}
+let lastRead={};
 function readText(){const tx=$('p-text').value.trim(),msg=$('p-msg');S.prof.text=tx;save();if(!tx){msg.textContent='조건을 먼저 적어 주세요.';return}
- const o=localParse(tx);
+ const o=localParse(tx),P=S.prof;Object.keys(lastRead).forEach(k=>{if(k==='sp')Object.keys(lastRead.sp).forEach(q=>{delete P.sp[q]});else if(P[k]===lastRead[k])P[k]=PDEF[k]});lastRead=o;
  const got=applyParsed(o);save();fillProf();renderRec();
  msg.textContent=got.length?'읽은 조건: '+got.join(', ')+'. 틀린 항목은 아래에서 고쳐 주세요.':'글에서 조건을 찾지 못했습니다. 아래 항목을 직접 골라 주세요.'}
 $('p-read').addEventListener('click',readText);
