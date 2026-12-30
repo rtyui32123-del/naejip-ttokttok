@@ -963,12 +963,17 @@ function render(){const t=today();markNew();renderShared(t);renderGuide();render
  const sid=sharedId();if(sid)v=v.filter(x=>x.id!==sid);
  L.innerHTML=v.length?v.map(x=>card(x,t,hp?x._fit:null)).join(''):'<div class="note">이 조건에 맞는 공고는 위에 보이는 공고뿐입니다.</div>'}
 function toggleAlert(id){const x=(rows||[]).find(r=>r.id===id);if(!x)return;const t=today(),z=s=>s.replace(/-/g,''),next=s=>new Date(utc(s)+864e5).toISOString().slice(0,10),ic=s=>String(s==null?'':s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
- let ev=(Array.isArray(x.schedule)?x.schedule:[]).filter(s=>s&&isDate(s.date)&&(isDate(s.end)?s.end:s.date)>=t);
- if(!ev.length)ev=[{date:x.start,end:x.end,label:'청약 접수'}];
- const site=SITES[x.site]||SITES.applyhome;
- const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//naejip-ttokttok//KO','CALSCALE:GREGORIAN'].concat(ev.map((s,i)=>['BEGIN:VEVENT','UID:'+ic(x.id)+'-'+i+'@naejip-ttokttok','DTSTAMP:'+z(t)+'T000000Z','DTSTART;VALUE=DATE:'+z(s.date),'DTEND;VALUE=DATE:'+z(next(isDate(s.end)?s.end:s.date)),'SUMMARY:'+ic('[청약] '+x.name+' '+s.label),'DESCRIPTION:'+ic(site.name+' '+site.url+(site.hours?' · '+site.hours:'')),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ic(x.name+' '+s.label),'TRIGGER:PT9H','END:VALARM','END:VEVENT'].join('\r\n'))).concat(['END:VCALENDAR']).join('\r\n');
+ // 내 접수일·발표·계약만 담음. 다른 지역·순위 날짜는 잘못 신청할 수 있어 뺌. sn: 원래 순서(다시 넣어도 겹치지 않게)
+ const reg=isReg(x),mine=reg?myRows(x):[],url=typeof x.url==='string'&&x.url.indexOf('https://')===0?x.url:'';
+ let ev=(Array.isArray(x.schedule)?x.schedule:[]).map((s,i)=>s&&isDate(s.date)?{date:s.date,end:endOf(s),label:String(s.label||''),sn:i}:null).filter(s=>s&&s.end>=t&&!/모집 ?공고|공고 마감일/.test(s.label)).map(s=>{
+  if(reg&&/순위|특별공급/.test(s.label)){const sp=/특별공급/.test(s.label),m=mine.some(r=>r.date===s.date&&(/특별공급/.test(r.label)===sp));if(sp&&!hasSp())s.t='특별공급 접수 (대상인 경우)';else if(!m||(!sp&&s.label.indexOf(localHere(x)?'해당지역':'기타지역')<0))return null;else s.t='내 접수일 ('+s.label+')';s.go=1}
+  else if(/계약/.test(s.label)){s.t='계약 (당첨된 경우)';s.go=2}else{s.t=s.label;s.go=/접수/.test(s.label)?1:/서류 ?제출$/.test(s.label)?2:0}return s}).filter(Boolean);
+ if(!ev.length)ev=[x.startUnknown?{date:x.end,end:x.end,t:'접수 마감 (시작일은 공고문 확인)',go:1,sn:99}:{date:x.start,end:x.end,t:'청약 접수',go:1,sn:99}];
+ const site=SITES[x.site]||SITES.applyhome,fold=l=>{let o='',n=0;for(const c of l){const b=new TextEncoder().encode(c).length;if(n+b>73){o+='\r\n ';n=1}o+=c;n+=b}return o},
+ al=(tr,m)=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ic(x.name+' '+m),'TRIGGER:'+tr,'END:VALARM'];
+ const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//naejip-ttokttok//KO','CALSCALE:GREGORIAN'].concat(...ev.map(s=>{const n=diff(s.end,s.date);return ['BEGIN:VEVENT','UID:'+ic(x.id)+'-s'+s.sn+'@naejip-ttokttok','DTSTAMP:'+z(t)+'T000000Z','DTSTART;VALUE=DATE:'+z(s.date),'DTEND;VALUE=DATE:'+z(next(s.end)),'SUMMARY:'+ic('[청약] '+x.name+' '+s.t),'DESCRIPTION:'+ic(site.name+(s.go===1&&site.hours?' · '+site.hours:'')+(url?' · 공고문 '+url:' · 신청 사이트 '+site.url)+' · 날짜는 공고문에서 다시 확인하세요.'),...(s.go?al('-PT4H','내일 '+s.t):[]),...al('PT9H','오늘 '+s.t),...(s.go&&n>0?al('P'+n+'DT9H',s.t+' 오늘 마지막 날'):[]),'END:VEVENT']})).concat(['END:VCALENDAR','']).map(fold).join('\r\n');
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar;charset=utf-8'}));a.download=String(x.name).replace(/[^0-9A-Za-z가-힣 _-]/g,'').trim()+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  alertMsg=x.name+' 일정 파일을 내려받았습니다. 파일을 열면 휴대폰·PC 캘린더에 접수일이 등록되고, 당일 오전 9시에 알림이 울립니다.'}catch(e){alertMsg='일정 파일을 만들지 못했습니다.'}
+  alertMsg=x.name+' 일정 파일을 내려받았습니다. 파일을 열어 캘린더에 넣으면 내 접수일과 발표일, 계약일을 전날 저녁 8시와 당일 아침 9시에 알려 줍니다.'}catch(e){alertMsg='일정 파일을 만들지 못했습니다.'}
  showAlertMsg()}
 let toastT=0;
 function showAlertMsg(){const el=$('al-msg');el.textContent=alertMsg;clearTimeout(toastT);toastT=setTimeout(()=>{el.textContent='';alertMsg=''},6000)}
