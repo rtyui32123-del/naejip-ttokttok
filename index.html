@@ -513,6 +513,7 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
   <div class="panel" style="margin-top:16px">
     <h2>나에게 맞는 순서</h2>
     <p class="sub" id="rec-note">조건을 넣으면 순서가 바뀝니다.</p>
+    <p class="sub" id="rec-inc" hidden></p>
     <div class="rec" id="rec"><div class="note">공고를 불러오는 중입니다.</div></div>
     <p class="sub">적합도는 예산, 지역, 통장, 무주택 여부, 특별공급 유형을 공고 정보와 맞춰 본 참고 표시입니다. 당첨 가능성이나 투자 가치를 뜻하지 않으며, 실제 자격은 공고문으로 판단됩니다.</p>
   </div>
@@ -1232,6 +1233,8 @@ S.prof=Object.assign({},PDEF,S.prof||{});if(!S.prof.sp||typeof S.prof.sp!=='obje
 const SPN={newlywed:'신혼부부',first:'생애최초',multi:'다자녀',newborn:'신생아',parent:'노부모 부양'};
 const ENUM={want:['any','buy','rent'],home:['','yes','no'],seoul:['','2+','1-2','<1'],acct:['','24+','6-24','<6','none'],me:['','y','s','o','l'],scope:['metro','seoul']};
 function gajeom(){const v=[S.calc.home,S.calc.fam,S.calc.acc];return v.every(x=>x!==''&&x!=null)?(+v[0])+(+v[1])+accSum():null}
+/* 특별공급 유형별 소득·자산 기준을 넘는지. 다자녀·노부모 민영은 소득표가 없어 보지 않음 */
+function spOver(x,k){const I=S.inc||{},w={newlywed:/신혼부부/,first:/생애최초/,newborn:/신생아/}[k];if(!w||!I.size||I.pay==null)return false;const V=RULES.filter(r=>r.sale&&/특별공급/.test(r.n)&&w.test(r.n)&&r.m(x)).map(r=>incJudge(r,I).st);return V.length>0&&V.every(v=>v==='over')}
 const spDone=x=>{const r=rowOf(x,'특별공급');return !!r&&endOf(r)<today()};
 function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
  const kind=String(x.kind||''),tags=Array.isArray(x.tags)?x.tags.join(' '):'',cond=Array.isArray(x.conditions)?x.conditions.join(' '):'';
@@ -1257,6 +1260,7 @@ function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
   else if(P.acct==='24+'){s+=5;ok.push('통장 가입 기간 요건을 채웠을 가능성이 높습니다.')}}
  const mine=Object.keys(SPN).filter(k=>P.sp[k]);
  // 임대는 자료의 대상(who)을 내 조건과 맞춰 봅니다.
+ if(rent&&P.acct==='none'&&/통장 가입자|통장이 있어야/.test(cond)){s-=40;no.push('임대지만 청약통장이 있어야 신청할 수 있습니다.')}
  const wc=rent&&x.who?[P.sp.newlywed?'n':'',P.me||''].filter(Boolean):null;
  if(wc){const hit=wc.filter(k=>String(x.who).indexOf(k)>=0),un=String(x.who).indexOf('?')>=0;
   if(x.who==='*'){s+=5;ok.push('무주택 세대면 누구나 넣을 수 있는 모집입니다.')}
@@ -1265,7 +1269,7 @@ function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
   else{s-=40;no.push('신청 대상이 '+whoText(x)+'입니다. 해당하는지 먼저 확인하세요.')}}
  else if(Array.isArray(x.tags)&&x.tags.indexOf('신혼부부')>=0){if(P.sp.newlywed){s+=25;ok.push('신혼부부·예비부부를 위한 모집입니다.')}else{s-=40;no.push('신혼부부·예비부부 중심 모집이라 자격을 먼저 확인하세요.')}}
  else if(spDone(x)&&mine.length)no.push('특별공급 접수는 끝났습니다.');
- else if(isObj(x.sp)&&mine.length){const y=mine.filter(k=>x.sp[k]>0),z=mine.filter(k=>!(x.sp[k]>0));if(y.length){s+=10;ok.push(y.map(k=>SPL[k]+' 특별공급 '+Number(x.sp[k]).toLocaleString('ko-KR')+'세대').join(', ')+'가 있습니다.')}if(z.length)no.push(z.map(k=>SPL[k]).join('·')+' 특별공급 물량은 없습니다.')}
+ else if(isObj(x.sp)&&mine.length){const y0=mine.filter(k=>x.sp[k]>0),ov=y0.filter(k=>spOver(x,k)),y=y0.filter(k=>ov.indexOf(k)<0);if(ov.length)no.push('넣어 둔 소득이나 자산이 '+ov.map(k=>SPL[k]).join('·')+' 특별공급 기준을 넘습니다.');const z=mine.filter(k=>!(x.sp[k]>0));if(y.length){s+=10;ok.push(y.map(k=>SPL[k]+' 특별공급 '+Number(x.sp[k]).toLocaleString('ko-KR')+'세대').join(', ')+'가 있습니다.')}if(z.length)no.push(z.map(k=>SPL[k]).join('·')+' 특별공급 물량은 없습니다.')}
  else{const m=/특별\s*([\d,]+)/.exec(String(x.unitsNote||''));if(m&&mine.length){s+=10;ok.push('특별공급 '+m[1]+'세대가 있어 '+mine.map(k=>SPN[k]).join('·')+' 유형을 확인해 볼 만합니다.')}}
  // 소득 기준 화면에 넣은 값이 있으면 임대 공고의 소득·자산 기준도 봅니다.
  const I=S.inc||{};if(rent&&I.size&&I.pay!=null){const V=RULES.filter(r=>!r.sale&&r.m(x)).map(r=>incJudge(r,I).st);if(V.length){if(V.every(v=>v==='over')){s-=35;over=true;no.push('넣어 둔 소득이나 자산이 이 유형의 기준을 넘습니다. 소득 기준 화면에서 확인하세요.')}else if(V.some(v=>v==='ok'||v==='part')){s+=5;ok.push('넣어 둔 소득과 자산이 기준 안에 들어옵니다.')}}}
@@ -1282,6 +1286,7 @@ function renderRec(){renderDiag();const R=$('rec');if(rows===null){R.innerHTML='
  const res=rows.map(x=>Object.assign({},x,{_s:stateOf(x,t)})).filter(x=>x._s&&x._s!=='ended'&&!doneFor(x,t)&&inRegion(x,'metro')).map(x=>({x:x,j:judge(x,P,g)})).filter(r=>r.j).sort((a,b)=>b.j.s-a.j.s||a.x.start.localeCompare(b.x.start));
  const any=P.budget||P.cash||P.home||P.seoul||P.acct||P.me||P.want!=='any'||Object.keys(P.sp).some(k=>P.sp[k]);
  $('rec-note').textContent=(any?'입력한 조건에 잘 맞는 순서입니다.':'조건을 넣으면 순서가 바뀝니다.')+(g==null?' 가점 계산기를 채우면 가점도 반영합니다.':' 가점 '+g+'점을 반영했습니다.');
+ const I=S.inc||{},hi=I.size&&I.pay!=null;$('rec-inc').hidden=!any;$('rec-inc').innerHTML=hi?'가구원 '+Number(I.size)+'명, 월 소득 '+Number(I.pay).toLocaleString('ko-KR')+'만 원을 임대와 특별공급 기준에 반영했습니다. <a href="#gajeom" data-togv="inc">소득 고치기</a>':'소득을 넣으면 임대와 특별공급의 소득 기준도 함께 봅니다. <a href="#gajeom" data-togv="inc">소득 넣기</a>';
  if(!any){$('p-go').hidden=true;R.innerHTML='<div class="note">위에서 조건을 하나 이상 넣으면 맞는 공고를 이유와 함께 순서대로 보여 드립니다.</div>';return}
  if(!res.length){R.innerHTML='<div class="note">지금 비교할 공고가 없습니다.</div>';return}
  const one=(r,i)=>{const c=r.j.s>=70?'good':r.j.s<45?'bad':'',lab=r.j.s>=70?'잘 맞음':r.j.s<45?'맞지 않음':'조건부';
