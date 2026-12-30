@@ -573,7 +573,14 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
     <button type="button" data-bv="move" aria-pressed="false" aria-label="다른 기기로 옮기기">옮기기</button>
   </div>
   <div class="panel" data-bp="apply" style="margin-top:14px">
-    <h2>청약홈 신청 순서</h2>
+    <h2>신청 순서</h2>
+    <div class="seg" role="group" aria-label="신청할 집의 종류" id="ap">
+      <button type="button" data-ap="sale" aria-pressed="true">아파트 분양</button>
+      <button type="button" data-ap="free" aria-pressed="false">무순위</button>
+      <button type="button" data-ap="rent" aria-pressed="false">공공임대</button>
+    </div>
+    <div data-aq="sale">
+    <p class="sub" style="margin:12px 0">청약홈에서 신청합니다. LH 공공분양은 LH청약플러스에서 받기도 하니 공고 카드의 신청 사이트를 확인하세요.</p>
     <ol class="steps">
       <li><b>청약통장과 예치금 확인</b>접수일이 아니라 입주자모집공고일 기준으로 가입 기간과 예치금이 채워져 있어야 합니다. 서울 민영주택은 전용 85㎡ 이하 300만 원, 102㎡ 이하 600만 원, 135㎡ 이하 1,000만 원입니다.</li>
       <li><b>공고문에서 내 자격 확인</b>공급 유형(특별공급·일반공급), 거주 요건, 무주택 여부, 재당첨 제한, 분양가와 납부 일정을 봅니다.</li>
@@ -583,6 +590,33 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
       <li><b>당첨자 발표 조회</b>발표일에 청약홈 당첨조회에서 확인합니다. 발표일이 같은 단지는 한 곳만 넣을 수 있고, 겹쳐 넣으면 모두 무효입니다.</li>
       <li><b>서류 제출과 계약</b>당첨되면 견본주택에 자격 서류를 내고 계약 기간에 계약금을 납부합니다. 계약금은 보통 분양가의 10~20%입니다.</li>
     </ol>
+    <button type="button" class="btn2" style="margin-top:14px" data-dgk="sale">분양 공고 보기</button>
+    </div>
+    <div data-aq="free" hidden>
+    <p class="sub" style="margin:12px 0">청약홈에서 신청합니다. 청약통장과 가점은 보지 않습니다.</p>
+    <ol class="steps">
+      <li><b>어떤 물량인지 확인</b>공고 이름에 무순위(사후접수), 불법행위 재공급, 임의공급 가운데 무엇이라고 적혔는지 봅니다. 종류마다 자격이 다릅니다. 조합원 취소분은 이름이 비슷해도 일반 분양처럼 통장과 순위를 봅니다.</li>
+      <li><b>내 자격 확인</b>사후접수는 무주택 세대구성원이 대상이고, 그 지역에 사는 사람만 받는 공고도 있습니다. 불법행위 재공급은 그 지역에 사는 무주택 세대주만 받는 경우가 많습니다. 임의공급은 사업자가 자격을 정합니다.</li>
+      <li><b>돈 낼 날부터 보기</b>이미 지었거나 거의 다 지은 집이 많아 계약금부터 잔금까지 기간이 짧습니다. 계약일과 잔금일을 먼저 확인하세요.</li>
+      <li><b>접수일에 신청</b>하루나 이틀만 받는 공고가 많습니다. 청약홈에 인증서로 로그인해 청약신청 메뉴에서 아파트가 아니라 무순위를 고릅니다.</li>
+      <li><b>발표 확인</b>추첨으로 뽑습니다. 예비 순번을 받았다면 앞사람이 포기하거나 부적격일 때 연락이 옵니다.</li>
+      <li><b>서류 제출과 계약</b>발표 뒤 며칠 안에 서류를 내고 계약하는 일이 많습니다. 당첨되면 재당첨 제한을 받는 공고도 있으니 신청 전에 공고문에서 확인하세요.</li>
+    </ol>
+    <button type="button" class="btn2" style="margin-top:14px" data-dgk="free">무순위·취소분 공고 보기</button>
+    </div>
+    <div data-aq="rent" hidden>
+    <p class="sub" style="margin:12px 0">청약홈이 아니라 집을 내놓은 기관의 사이트에서 신청합니다.</p>
+    <ol class="steps">
+      <li><b>내 신청 유형 찾기</b>같은 단지라도 청년, 신혼부부, 고령자처럼 유형마다 자격과 임대료가 다릅니다. 공고문에서 내 유형의 집이 있는지 먼저 봅니다.</li>
+      <li><b>소득과 자산 확인</b>세대 전체의 소득과 자산, 자동차 값을 봅니다. <a href="#gajeom" data-togv="inc">소득 기준</a>에서 미리 견주어 볼 수 있습니다.</li>
+      <li><b>신청할 사이트에 가입</b>LH 공고는 LH청약플러스, SH 공고는 SH 인터넷청약입니다. 그 밖의 공고는 공고문에 적힌 기관입니다. 접수일 전에 인증서로 로그인해 보세요.</li>
+      <li><b>접수 기간에 신청</b>단지와 유형을 고르고 제출한 뒤 접수 내역을 확인합니다. 마지막 날은 오후 4시나 5시에 끝나는 공고도 있습니다.</li>
+      <li><b>서류 낼 사람인지 확인</b>당첨자보다 서류제출대상자를 먼저 발표합니다. 이름이 있으면 기한 안에 서류를 내야 합니다. 내지 않으면 심사를 받지 못합니다.</li>
+      <li><b>심사 뒤 당첨자 발표</b>소득과 자산을 심사한 뒤 발표하므로 몇 달이 걸릴 수 있습니다. 그동안 바뀐 주소와 연락처는 기관에 알려 두세요.</li>
+      <li><b>계약하거나 순번 기다리기</b>당첨되면 계약금을 내고 계약합니다. 예비입주자는 빈집이 나올 때 순번대로 연락을 받습니다.</li>
+    </ol>
+    <button type="button" class="btn2" style="margin-top:14px" data-dgk="rent">공공임대 공고 보기</button>
+    </div>
   </div>
   <div class="panel" id="won-guide" data-bp="won" hidden style="margin-top:14px">
     <h2>당첨된 뒤 할 일</h2>
@@ -1205,6 +1239,9 @@ $('big').addEventListener('click',()=>{S.big=S.big?0:1;save();setBig()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#list button,#mine-list button,#shared-body button,#cmp-out button');if(!b)return;const k=Object.keys(b.dataset)[0],v=b.dataset[k],box=b.closest('#list')?'list':b.closest('#shared-body')?'shared-body':'mine-list';setTimeout(()=>{if(document.activeElement&&document.activeElement!==document.body)return;const n=Array.prototype.find.call($(box).querySelectorAll('button'),q=>q.dataset[k]===v);if(n)n.focus({preventScroll:true})},0)},true);
 $('shared-close').addEventListener('click',()=>{location.hash='gonggo'});
 const showBv=k=>{document.querySelectorAll('#bv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===k));document.querySelectorAll('#v-bangbeop [data-bp]').forEach(p=>{p.hidden=p.dataset.bp!==k})};
+const showAp=k=>{document.querySelectorAll('#ap button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ap===k));document.querySelectorAll('[data-aq]').forEach(p=>{p.hidden=p.dataset.aq!==k})};
+$('ap').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showAp(b.dataset.ap)});
+if(((S.prof||{}).want)==='rent')showAp('rent');
 $('bv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showBv(b.dataset.bv)});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a[data-won]'))setTimeout(()=>{showBv('won');const w=$('won-guide'),t=w.querySelector('h2');w.scrollIntoView();t.tabIndex=-1;t.focus({preventScroll:true})},150)});
 $('f-more').addEventListener('click',()=>{S.wide=S.wide?0:1;save();render()});
