@@ -1115,6 +1115,9 @@ const RULES=[
 {n:'행복주택 · 신혼부부, 한부모, 고령자',p:100,d:120,add:1,asset:34500,car:4542,m:x=>/행복주택/.test(x.kind)},
 {n:'행복주택 · 청년(만 19~39세 미혼)',p:100,add:1,asset:25100,car:4542,m:x=>/행복주택/.test(x.kind)&&!(x.tags||[]).includes('신혼부부')},
 {n:'국민임대',p:70,add:1,asset:34500,car:4542,m:x=>/국민임대/.test(x.kind)},
+{n:'청년 매입임대, 청년안심주택 청년 · 내 소득만 볼 때',p:100,add:1,asset:25100,car:4542,m:x=>/청년안심주택/.test(x.kind)||/매입임대/.test(x.kind)&&(x.tags||[]).includes('청년')},
+{n:'신혼·신생아 매입임대Ⅰ, 청년안심주택 신혼부부Ⅰ',p:70,d:90,add:1,asset:34500,m:x=>/청년안심주택/.test(x.kind)||/매입임대Ⅰ/.test(x.name)},
+{n:'신혼·신생아 매입임대Ⅱ, 청년안심주택 신혼부부Ⅱ',p:130,d:200,add:1,asset:36200,m:x=>/청년안심주택/.test(x.kind)||/매입임대Ⅱ/.test(x.name)},
 {n:'SH 일반주택형 미리내집',p:130,d:200,small:1,asset:36200,m:x=>/^sh-mirinae-general/.test(x.id)},
 {n:'SH 미리내집(장기전세Ⅱ)',p:120,d:180,max:150,dmax:200,asset:66200,car:4542,m:x=>/^sh-mirinae-\d/.test(x.id)},
 {n:'SH 장기전세',p:105,d:140,max:150,dmax:200,asset:66200,car:4542,m:x=>/^sh-jangjeon/.test(x.id)},
@@ -1240,11 +1243,12 @@ function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
  if(P.want==='rent'&&!rent){s-=40;no.push('임대·전세가 아니라 분양입니다.')}
  if(P.want!=='any'&&((P.want==='rent')===rent)){s+=10;ok.push(rent?'원하시는 임대·전세입니다.':'원하시는 분양 주택입니다.')}
  const B=parseFloat(P.budget)*10000,pm=Number(x.priceMin);
- if(B>0){if(pm>0){if(B>=pm){s+=20;ok.push('가장 저렴한 주택형('+won(pm)+')이 예산 안에 들어옵니다.')}else{s-=45;no.push('가장 저렴한 주택형도 최고가 기준 '+won(pm)+'이라 예산을 넘습니다.')}}else no.push('금액이 확인되지 않아 공고문에서 봐야 합니다.')}
+ if(B>0){if(pm>0){if(B>=pm){s+=20;ok.push('가장 저렴한 주택형('+won(pm)+')이 예산 안에 들어옵니다.')}else{s-=45;no.push('가장 저렴한 주택형도 최고가 기준 '+won(pm)+'이라 예산을 넘습니다.')}}else if(rent){if(!(x.dep>0))no.push('보증금과 월세는 공고문에서 확인하세요.')}else no.push('금액이 확인되지 않아 공고문에서 봐야 합니다.')}
  const C=parseFloat(P.cash)*10000;if(C>0){const q=cashOk(x,pm,C);if(q===true){s+=8;ok.push('대출을 가장 많이 받으면 가진 돈으로 가장 저렴한 주택형까지 가능합니다.')}else if(q===false){s-=35;over=true;no.push('대출을 가장 많이 받아도 내 돈이 '+cashMin(x).replace(/ \(.*/,'')+' 필요해 가진 돈을 넘습니다.')}
   const dq=depOk(x,C);if(dq===true){s+=8;ok.push('확인된 가장 낮은 보증금('+won(x.dep)+')이 가진 돈 안에 들어옵니다.')}else if(dq===false)no.push('확인된 가장 낮은 보증금이 '+won(x.dep)+'이라 보증금 대출이 필요할 수 있습니다.')}
  if(seoul){s+=8;if(S.gu&&String(x.district||'').indexOf(S.gu)>=0){s+=10;ok.push('관심 지역으로 고른 '+S.gu+' 공고입니다.')}else if(!rent&&!free&&localHere(x))ok.push('서울 거주자라 해당지역으로 먼저 접수합니다.')}
  else if(!rent&&!free){s-=5;no.push('서울 거주자는 기타지역이라 배정 순서에서 밀릴 수 있습니다.')}
+ else if(/서울·경기·인천에 사는/.test(cond))ok.push('서울에 살아도 신청할 수 있습니다.');
  else{s-=5;no.push('해당 지역 거주자만 받는지 공고문에서 확인하세요.')}
  if(need2(x)&&P.seoul&&P.seoul!=='2+'){s-=15;no.push('서울 2년 이상 거주자를 먼저 뽑는 지역이라 기타지역으로 밀릴 수 있습니다.')}
  if(!isRentSite(x)&&!free){
@@ -1263,6 +1267,8 @@ function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
  else if(spDone(x)&&mine.length)no.push('특별공급 접수는 끝났습니다.');
  else if(isObj(x.sp)&&mine.length){const y=mine.filter(k=>x.sp[k]>0),z=mine.filter(k=>!(x.sp[k]>0));if(y.length){s+=10;ok.push(y.map(k=>SPL[k]+' 특별공급 '+Number(x.sp[k]).toLocaleString('ko-KR')+'세대').join(', ')+'가 있습니다.')}if(z.length)no.push(z.map(k=>SPL[k]).join('·')+' 특별공급 물량은 없습니다.')}
  else{const m=/특별\s*([\d,]+)/.exec(String(x.unitsNote||''));if(m&&mine.length){s+=10;ok.push('특별공급 '+m[1]+'세대가 있어 '+mine.map(k=>SPN[k]).join('·')+' 유형을 확인해 볼 만합니다.')}}
+ // 소득 기준 화면에 넣은 값이 있으면 임대 공고의 소득·자산 기준도 봅니다.
+ const I=S.inc||{};if(rent&&I.size&&I.pay!=null){const V=RULES.filter(r=>!r.sale&&r.m(x)).map(r=>incJudge(r,I).st);if(V.length){if(V.every(v=>v==='over')){s-=35;over=true;no.push('넣어 둔 소득이나 자산이 이 유형의 기준을 넘습니다. 소득 기준 화면에서 확인하세요.')}else if(V.some(v=>v==='ok'||v==='part')){s+=5;ok.push('넣어 둔 소득과 자산이 기준 안에 들어옵니다.')}}}
  if(P.home==='no'){if(pub){s-=60;no.push('무주택 세대만 신청할 수 있습니다.')}else if(etc){ok.push('오피스텔·도시형은 집이 있어도 신청할 수 있는 경우가 많습니다.')}else if(pvt){s-=25;no.push('민간임대는 무주택자만 받는 물량이 많습니다. 공고문에서 확인하세요.')}else if(free){s-=25;no.push('무순위는 무주택자만 받는 공고가 많습니다. 공고문에서 확인하세요.')}else{s-=10;no.push('주택이 있으면 가점제에서 불리해 추첨제 물량만 기대할 수 있습니다.')}}
  else if(P.home==='yes'&&pub){s+=5;ok.push('무주택 요건에 맞습니다.')}
  if(g!=null&&!rent&&!free){if(g>=60){s+=8;ok.push('가점 '+g+'점으로 가점제에서도 경쟁해 볼 수 있습니다.')}else if(g<40)no.push('가점 '+g+'점이라 추첨제 물량 중심으로 봐야 합니다.')}
