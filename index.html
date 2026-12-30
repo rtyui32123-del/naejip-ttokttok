@@ -209,6 +209,9 @@ html.big main>*:not(.tabs){zoom:1.18}
 .pill.open{background:var(--open-soft);color:var(--open)}
 .pill.soon{background:var(--soon-soft);color:var(--soon)}
 .pill.last{background:var(--last-soft);color:var(--last)}
+.pill.tm{border:0;font-family:inherit;line-height:inherit;min-height:24px;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.pill.tm[aria-expanded="true"]{outline:1.5px solid var(--accent)}
+.tmx{margin:0;font-size:13.5px;color:var(--ink);background:var(--bg);border-radius:10px;padding:8px 12px}.tmx:empty{display:none}
 .pill.plain{background:var(--bg);color:var(--sub)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;margin:0}
 .facts div{min-width:0}
@@ -672,11 +675,13 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
       <div><dt>특별공급</dt><dd>신혼부부, 생애최초, 다자녀, 신생아, 노부모부양, 기관추천처럼 조건이 맞는 가구에 따로 배정되는 물량입니다. 일반공급보다 하루 먼저 접수합니다.</dd></div>
       <div><dt>1순위와 2순위</dt><dd>통장 가입 기간과 예치금을 채우면 1순위입니다. 규제지역은 세대주 요건과 과거 5년 내 당첨 이력도 봅니다.</dd></div>
       <div><dt>가점제와 추첨제</dt><dd>가점제는 점수가 높은 순서로, 추첨제는 무작위로 뽑습니다. 면적이 작을수록 추첨 비율이 높은 편입니다.</dd></div>
-      <div><dt>임의공급</dt><dd>무순위까지 거친 뒤에도 남은 집을 사업자가 정한 조건으로 파는 물량입니다. 통장 없이 신청하는 경우가 많지만, 미분양이 남은 까닭과 자금 일정을 먼저 살펴보세요.</dd></div>
-      <div><dt>오피스텔·도시형</dt><dd>아파트와 청약 방식이 다릅니다. 통장 대신 청약신청금을 내고 추첨으로 뽑는 경우가 많고, 취득세와 대출 조건도 아파트와 다를 수 있습니다.</dd></div>
-      <div><dt>무순위·취소분</dt><dd>계약 취소나 미계약으로 다시 나온 물량입니다. 통장 없이 넣을 수 있는 경우가 많지만 물량이 적고 잔금 기한이 짧습니다.</dd></div>
       <div><dt>장기전세·미리내집</dt><dd>SH가 공급하는 전세형 공공임대입니다. 청약홈이 아니라 SH 인터넷청약시스템에서 신청하고 소득·자산 기준이 있습니다.</dd></div>
     </dl>
+  </div>
+  <div class="panel" data-bp="word" hidden style="margin-top:14px">
+    <h2>공고 카드에 나오는 말</h2>
+    <p class="sub">공고 카드에서 점선 밑줄이 있는 말을 눌러도 같은 설명이 나옵니다.</p>
+    <dl class="terms" id="terms"></dl>
   </div>
   <div class="panel" data-bp="apply" style="margin-top:16px">
     <h2>신청 버튼은 직접 눌러야 합니다</h2>
@@ -728,6 +733,31 @@ const goText=s=>s.go||s.name+'에서 신청하기';
 const isRentSite=x=>x.site==='sh'||x.site==='lh'||x.site==='local';
 const TODO=['공고문 원문 읽기','통장 가입 기간·예치금 확인','인증서 로그인 확인','계약금 자금 계획','신청 완료'];
 /* 인터넷 접수 없이 방문만 받는 공고: 자료의 태그로 표시 */
+/* 카드 태그 설명. 카드에서 누르면 바로 아래, 신청 방법 탭 용어 화면에는 모아서 보임 */
+const TERM=[
+[/^민영 분양$/,'민영 분양','건설사나 조합이 파는 아파트입니다. 가점과 추첨으로 뽑고, 지역과 면적에 맞는 예치금이 통장에 있어야 합니다.'],
+[/^공공 분양$/,'공공 분양','LH 같은 공공기관이 나서서 파는 아파트입니다. 무주택 세대만 신청할 수 있고, 청약통장에 오래 꾸준히 넣은 사람이 유리합니다.'],
+[/^무순위$/,'무순위','미계약이나 부적격으로 남은 집을 다시 뽑습니다. 청약통장과 가점 없이 추첨합니다.'],
+[/오피스텔/,'오피스텔','아파트와 청약 방식이 다릅니다. 통장을 쓰지 않고 추첨하며, 청약신청금을 먼저 내는 경우가 많습니다.'],
+[/행복주택/,'행복주택','청년, 신혼부부, 고령자 등에게 주변 시세의 60~80%로 빌려주는 공공임대입니다. 소득과 자산 기준이 있습니다.'],
+[/영구임대/,'영구임대','기초생활수급자처럼 형편이 어려운 세대에게 아주 낮은 임대료로 오래 빌려주는 공공임대입니다.'],
+[/50년임대/,'50년 임대','무주택 세대에게 오랫동안 빌려주는 공공임대입니다. 정해진 기간마다 다시 계약합니다.'],
+[/매입임대/,'매입임대','공공기관이 이미 지은 집을 사들여 빌려주는 임대주택입니다.'],
+[/임대 전세/,'공공 전세','월세 없이 보증금만 내는 공공임대입니다. SH의 장기전세와 미리내집이 여기에 듭니다.'],
+[/^분양가상한제$/,'분양가상한제','땅값과 건축비를 따져 분양가를 일정 금액 아래로 묶은 집입니다. 시세보다 쌀 수 있는 대신 되팔기와 재당첨이 제한되고, 직접 살아야 하는 기간이 붙기도 합니다.'],
+[/^투기과열지구$/,'투기과열지구','서울 전체와 경기 일부에 걸린 규제입니다. 1순위는 세대주이면서 통장 가입 기간이 2년 이상이어야 하고, 당첨되면 10년 동안 다른 청약에 제한을 받습니다. 대출 한도도 낮습니다.'],
+[/^재건축$/,'재건축','낡은 아파트를 헐고 새로 짓는 곳입니다. 조합원 몫을 뺀 나머지를 일반에 분양합니다.'],
+[/^정비사업$/,'정비사업','재개발이나 재건축으로 짓는 곳입니다. 조합원 몫을 뺀 나머지를 일반에 분양합니다.'],
+[/^가로주택정비$/,'가로주택정비','작은 구역의 낡은 집들을 묶어 새로 짓는 소규모 정비사업입니다. 단지가 작은 편입니다.'],
+[/^후분양$/,'후분양','거의 다 지은 뒤에 파는 집입니다. 입주가 빨라 잔금까지 준비할 시간이 짧습니다.'],
+[/^즉시 입주$/,'즉시 입주','이미 다 지은 집입니다. 계약하고 곧 잔금을 내야 하니 돈 계획을 먼저 세우세요.'],
+[/^취소분$/,'취소분','조합원 자격이 취소되어 나온 집을 일반에 파는 물량입니다. 일반 분양처럼 통장과 순위를 봅니다.'],
+[/^불법행위 재공급$/,'불법행위 재공급','부정한 방법으로 당첨된 계약을 취소하고 다시 파는 집입니다. 그 지역에 사는 무주택 세대주만 받는 경우가 많습니다.'],
+[/^임의공급$/,'임의공급','무순위까지 거치고도 남은 집을 사업자가 정한 조건으로 팝니다. 미분양이 남은 까닭을 살펴보세요.'],
+[/^예비입주자$/,'예비입주자','지금 빈집에 들어가는 것이 아니라, 빈집이 나올 때 들어갈 순번을 미리 뽑습니다. 오래 기다릴 수 있습니다.'],
+[/^방문 접수$/,'방문 접수','인터넷이 아니라 정해진 장소에 찾아가 신청합니다. 서류와 신분증을 챙기세요.']];
+const termOf=s=>TERM.find(q=>q[0].test(String(s)));
+const tagPill=(s,c)=>termOf(s)?'<button type="button" class="pill tm'+c+'" data-tm="'+esc(s)+'" aria-expanded="false">'+esc(s)+'</button>':'<span class="pill'+c+'">'+esc(s)+'</span>';
 const onsite=x=>Array.isArray(x.tags)&&x.tags.indexOf('방문 접수')>=0;
 const STEPS_ONSITE=['공고문에서 자격과 접수 장소, 필요한 서류를 확인합니다.','서류를 떼고 신분증을 챙깁니다.','접수 기간 안에 접수 장소를 직접 찾아가 신청합니다.','접수증을 받아 두고 발표일을 확인합니다.'];
 function todoName(x,i){return i===3&&kindOf(x)==='rent'?'보증금 마련 계획':i===2&&onsite(x)?'신분증·서류 준비':i!==1?TODO[i]:noAcct(x)?'신청 자격·청약신청금 확인':kindOf(x)==='rent'?'신청 자격·소득 기준 확인':TODO[i]}
@@ -846,7 +876,7 @@ function card(x,t,fit){const st=stateOf(x,t);
  const fav=!!S.fav[x.id],md=myDay(x,t);
  return '<article class="card '+(st==='soon'?'':st)+'" data-id="'+esc(x.id)+'">'+
  '<div class="chead"><div><h3>'+esc(x.name)+'</h3><div class="where">'+esc([x.region,x.district,x.dong].filter(Boolean).join(' '))+(x.builder?' · '+esc(x.builder):'')+'</div></div></div>'+
- '<div class="pills">'+stPill+(isNew(x,t)?'<span class="pill open">새 공고</span>':'')+(fit!=null?'<span class="pill '+(fit>=70?'open':fit<45?'plain':'soon')+' num">내 조건 '+(fit>=70?'잘 맞음':fit<45?'맞지 않음':'조건부')+'</span>':'')+(x.kind?'<span class="pill">'+esc(x.kind)+'</span>':'')+(Array.isArray(x.tags)?x.tags.map(g=>'<span class="pill plain">'+esc(g)+'</span>').join(''):'')+'</div>'+
+ '<div class="pills">'+stPill+(isNew(x,t)?'<span class="pill open">새 공고</span>':'')+(fit!=null?'<span class="pill '+(fit>=70?'open':fit<45?'plain':'soon')+' num">내 조건 '+(fit>=70?'잘 맞음':fit<45?'맞지 않음':'조건부')+'</span>':'')+(x.kind?tagPill(x.kind,''):'')+(Array.isArray(x.tags)?x.tags.map(g=>tagPill(g,' plain')).join(''):'')+'</div><p class="tmx" role="status"></p>'+
  '<dl class="facts"><div><dt>'+esc(x.priceLabel||'분양가')+'</dt><dd class="num">'+esc(priceText(x))+(x.priceNote?' <span class="sub" style="font-weight:400">'+esc(x.priceNote)+'</span>':'')+(x._hit&&x._hit.length&&x._hit.length<(x.types||[]).length?'<span class="hit">고른 조건에 맞는 주택형 '+x._hit.length+'개: '+esc(x._hit.slice(0,3).map(q=>q.n.replace('전용 ','')+' '+won(q.p)).join(', '))+(x._hit.length>3?' 등':'')+'</span>':'')+'</dd></div>'+
  '<div><dt>공급</dt><dd class="num">'+esc(x.units?Number(x.units).toLocaleString('ko-KR')+'세대':'공고문 확인')+(x.unitsNote?' <span class="sub" style="font-weight:400">'+esc(x.unitsNote)+'</span>':'')+'</dd></div>'+
  (spMine(x)?'<div><dt>내 특별공급</dt><dd class="num">'+esc(spMine(x))+'</dd></div>':'')+
@@ -1265,6 +1295,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 $('shared-close').addEventListener('click',()=>{location.hash='gonggo'});
 const showBv=k=>{document.querySelectorAll('#bv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===k));document.querySelectorAll('#v-bangbeop [data-bp]').forEach(p=>{p.hidden=p.dataset.bp!==k})};
 const showAp=k=>{document.querySelectorAll('#ap button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ap===k));document.querySelectorAll('[data-aq]').forEach(p=>{p.hidden=p.dataset.aq!==k})};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-tm]');if(!b)return;const o=b.getAttribute('aria-expanded')!=='true',P=b.parentElement;P.querySelectorAll('[data-tm]').forEach(q=>q.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded',o);P.nextElementSibling.textContent=o?termOf(b.dataset.tm)[2]:''});
+$('terms').innerHTML=TERM.map(q=>'<div><dt>'+esc(q[1])+'</dt><dd>'+esc(q[2])+'</dd></div>').join('');
 $('ap').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showAp(b.dataset.ap)});
 if(((S.prof||{}).want)==='rent')showAp('rent');
 $('bv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showBv(b.dataset.bv)});
