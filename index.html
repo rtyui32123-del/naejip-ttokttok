@@ -149,6 +149,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 #cmp-go{position:fixed;right:16px;bottom:16px;z-index:19;box-shadow:0 3px 12px rgba(0,0,0,.2)}
 @media (max-width:640px){#cmp-go{bottom:calc(76px + env(safe-area-inset-bottom))}}
 .clash{background:var(--last-soft);color:var(--last);border-radius:12px;padding:8px 12px;font-size:14px}
+.dgh{display:block;font-weight:400;font-size:13px;color:var(--sub);margin:4px 0 0 14px}
 .cmps{margin:0 0 12px;padding:10px 12px 10px 28px;background:var(--accent-soft);border-radius:12px;font-size:14px;display:flex;flex-direction:column;gap:4px}
 .cmpt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
 .cmpt td,.cmpt thead th{vertical-align:top;text-align:left;padding:2px 8px 8px 0;overflow-wrap:anywhere;word-break:keep-all}
@@ -1181,18 +1182,20 @@ function diagnose(){const P=S.prof||{},D=S.dates||{},F=S.fam||{},I=S.inc||{},t=t
  add('신생아 특별공급',[house(),first(),P.sp&&P.sp.newborn?['ok','2세 미만 자녀가 있는 것으로 표시했습니다. 뱃속 아기도 됩니다.']:['need','2세 미만 자녀(뱃속 아기 포함)가 있으면 신생아를 표시해 주세요.'],inc(/신생아/)]);
  add('다자녀 특별공급',[house(),half(),P.sp&&P.sp.multi?['ok','다자녀로 표시했습니다.']:+F.kid>=2?['chk','자녀 '+F.kid+'명을 넣었습니다. 미성년 자녀가 2명 이상이면 됩니다.']:['need','미성년 자녀가 2명 이상이면 다자녀를 표시해 주세요.']]);
  add('노부모 부양 특별공급',[house(),first(),F.par&&F.head||P.sp&&P.sp.parent?['chk','만 65세 이상 부모를 3년 넘게 같은 등본에서 모신 세대주여야 합니다.']:['need','부모님을 모시고 있으면 노부모 부양을 표시해 주세요.']]);
- add('무순위·취소분',[own?['no','무주택자만 받는 공고가 대부분입니다.']:house(),['ok','청약통장과 가점은 보지 않습니다. 그 지역에 사는 사람만 받는 공고가 있습니다.']]);
+ add('무순위',[own?['no','무주택자만 받는 공고가 대부분입니다.']:house(),['ok','청약통장과 가점은 보지 않습니다. 그 지역에 사는 사람만 받는 공고가 있습니다.']]);
  add('공공임대·장기전세',[house(),inc(/행복주택|국민임대|미리내집|장기전세/)]);
  return out}
 // 진단 종류에 맞는 지금 공고. k: 목록 유형 필터 값
-function diagRows(n){const t=today(),sp=/특별공급/.test(n),k=/무순위/.test(n)?'free':/임대/.test(n)?'rent':'sale';
- return {k:k,L:(rows||[]).filter(x=>{const s=stateOf(x,t);return s&&s!=='ended'&&!doneFor(x,t)&&kindOf(x)===k&&inRegion(x,(S.prof||{}).scope==='seoul'?'seoul':'metro')&&(k!=='sale'||(sp?/특별\s*[\d,]+/.test(String(x.unitsNote||'')):x.kind==='민영 분양'&&isReg(x)))}).map(x=>{const w=k!=='sale'?null:rowOf(x,sp?'특별공급':localHere(x)?'1순위 해당지역':'1순위 기타지역'),d=k!=='sale'?{a:myDate(x),b:myEnd(x)}:w?{a:w.date,b:endOf(w)}:null;return {x:x,d:d}}).filter(q=>q.d&&q.d.b>=t&&!(q.d.b===t&&!canToday(q.x,t))).sort((a,b)=>a.d.a.localeCompare(b.d.a))}}
+function diagRows(n){const t=today(),sp=/특별공급/.test(n),k=/무순위/.test(n)?'free':/임대/.test(n)?'rent':'sale',P=S.prof||{},
+ me=[P.sp&&P.sp.newlywed?'n':'',P.me||''].filter(Boolean),sk=sp?Object.keys(SPL).find(q=>n.indexOf(SPL[q])===0):'',
+ fit=x=>k==='free'?/무순위/.test(String(x.kind||'')):k==='rent'?!me.length||me.some(q=>whoOk(x,q)!==false):!sk||!isObj(x.sp)||x.sp[sk]>0;
+ return {k:k,L:(rows||[]).filter(x=>{const s=stateOf(x,t);return s&&s!=='ended'&&!doneFor(x,t)&&kindOf(x)===k&&fit(x)&&inRegion(x,(S.prof||{}).scope==='seoul'?'seoul':'metro')&&(k!=='sale'||(sp?/특별\s*[\d,]+/.test(String(x.unitsNote||'')):x.kind==='민영 분양'&&isReg(x)))}).map(x=>{const w=k!=='sale'?null:rowOf(x,sp?'특별공급':localHere(x)?'1순위 해당지역':'1순위 기타지역'),d=k!=='sale'?{a:myDate(x),b:myEnd(x)}:w?{a:w.date,b:endOf(w)}:null;return {x:x,d:d}}).filter(q=>q.d&&q.d.b>=t&&!(q.d.b===t&&!canToday(q.x,t))).sort((a,b)=>(a.x.startUnknown?1:0)-(b.x.startUnknown?1:0)||a.d.a.localeCompare(b.d.a))}}
 function diagLinks(r){if(r.s==='no')return '';const q=diagRows(r.n);return q.L.length?'<p>지금 공고 '+q.L.length+'건'+(q.L.length>3?' 중 접수일이 빠른 3건':'')+q.L.slice(0,3).map(({x,d})=>'<a href="#g-'+esc(x.id)+'">'+esc(x.name)+' · '+(d.a<=today()?esc(d.b===today()?'오늘':fmtD(d.b)+'까지'):esc(fmtD(d.a)))+'</a>').join('')+'</p>'+(q.L.length>3?'<button type="button" class="fav" data-dgk="'+q.k+'" aria-label="'+esc(r.n)+' 공고 목록 보기">목록에서 보기</button>':''):'<p>지금은 맞는 공고가 없습니다.</p>'}
-function renderDiag(){const T={ok:['open','노려 볼 만함'],chk:['soon','확인 필요'],need:['','정보 필요'],no:['last','어려움']},O=['ok','chk','need','no'],L=diagnose(),M={ok:'✓',chk:'!',need:'?',no:'✕'},W={ok:'맞음',chk:'확인',need:'입력 필요',no:'안 맞음'};
+function renderDiag(){const T={ok:['open','노려 볼 만함'],chk:['soon','확인 필요'],need:['','정보 필요'],no:['last','어려움']},O=['ok','chk','need','no'],A0=diagnose(),ask=A0.filter(r=>r.s==='need'&&r.L.some(v=>v[0]==='need'&&/표시해 주세요/.test(v[1]))),L=A0.filter(r=>ask.indexOf(r)<0),M={ok:'✓',chk:'!',need:'?',no:'✕'},W={ok:'맞음',chk:'확인',need:'입력 필요',no:'안 맞음'};
  if(!hasProf()&&myScore()==null&&!(S.inc&&S.inc.size)){$('dg-share').hidden=true;$('dg-out').innerHTML='<p>위에서 주택 보유와 청약통장만 골라도 볼 수 있습니다.</p>';return}
  $('dg-share').hidden=!L.some(r=>r.s==='ok'||r.s==='chk');
  const op=[...document.querySelectorAll('#dg-out details[open]')].map(d=>d.dataset.n);
- $('dg-out').innerHTML=L.sort((a,b)=>O.indexOf(a.s)-O.indexOf(b.s)).map(r=>'<details data-n="'+esc(r.n)+'"'+(op.indexOf(r.n)>=0?' open':'')+'><summary><span class="pill '+T[r.s][0]+'">'+T[r.s][1]+'</span> '+esc(r.n)+'</summary>'+r.L.map(v=>'<p><b aria-hidden="true">'+(v[2]?'·':M[v[0]])+'</b> <span class="vh">'+(v[2]?'참고':W[v[0]])+': </span>'+esc(v[1])+'</p>').join('')+diagLinks(r)+'</details>').join('')}
+ $('dg-out').innerHTML=L.sort((a,b)=>O.indexOf(a.s)-O.indexOf(b.s)).map(r=>'<details data-n="'+esc(r.n)+'"'+(op.indexOf(r.n)>=0?' open':'')+'><summary><span class="pill '+T[r.s][0]+'">'+T[r.s][1]+'</span> '+esc(r.n)+(r.s==='need'?'<span class="dgh">'+esc((r.L.find(v=>v[0]==='need')||['',''])[1])+'</span>':'')+'</summary>'+r.L.map(v=>'<p><b aria-hidden="true">'+(v[2]?'·':M[v[0]])+'</b> <span class="vh">'+(v[2]?'참고':W[v[0]])+': </span>'+esc(v[1])+'</p>').join('')+diagLinks(r)+'</details>').join('')+(ask.length?'<p class="dga">'+esc(ask.map(r=>r.n.replace(' 특별공급','')).join(', '))+' 특별공급은 해당하면 위의 <b>해당하는 특별공급 유형</b>에 표시해 주세요. 함께 살펴봅니다.</p>':'')}
 // 옮기기 코드: DK1. + 저장값. 정해 둔 항목만 내보내고 가져옵니다.
 const MV={o:['fav','todo','calc','dates','fam','inc','prof','pay'],a:['cmp','seen'],s:['region','gu']};
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
