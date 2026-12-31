@@ -758,6 +758,7 @@ const TERM=[
 [/통합공공임대/,'통합공공임대','여러 공공임대를 하나로 합친 유형입니다. 소득에 따라 임대료가 달라지고 신청할 수 있는 소득 폭이 넓습니다.'],
 [/영구임대/,'영구임대','기초생활수급자처럼 형편이 어려운 세대에게 아주 낮은 임대료로 오래 빌려주는 공공임대입니다.'],
 [/50년임대/,'50년 임대','무주택 세대에게 오랫동안 빌려주는 공공임대입니다. 정해진 기간마다 다시 계약합니다.'],
+[/집주인임대/,'집주인임대','개인이 가진 집을 LH가 맡아 대신 빌려주는 임대주택입니다. 신청은 LH에 합니다.'],
 [/매입임대/,'매입임대','공공기관이 이미 지은 집을 사들여 빌려주는 임대주택입니다.'],
 [/임대 전세/,'공공 전세','월세 없이 보증금만 내는 공공임대입니다. SH의 장기전세와 미리내집이 여기에 듭니다.'],
 [/^분양가상한제$/,'분양가상한제','땅값과 건축비를 따져 분양가를 일정 금액 아래로 묶은 집입니다. 시세보다 쌀 수 있는 대신 되팔기와 재당첨이 제한되고, 직접 살아야 하는 기간이 붙기도 합니다.'],
@@ -961,13 +962,16 @@ function render(){const t=today();markNew();renderShared(t);renderGuide();render
  $('s-songpa').textContent=live.filter(x=>inRegion(x,'seoul',S.gu)).length;$('s-gu-label').textContent=(S.gu||'서울')+' 공고';
  $('s-fav').textContent=live.filter(x=>S.fav[x.id]).length;
  renderCmp(live,t);
- const seen=Array.isArray(S.seen)?S.seen:[],rec=S.status==='recent';let v=rec?live.filter(x=>seen.indexOf(x.id)>=0):live.filter(x=>inRegion(x,S.region,S.gu));
+ const seen=Array.isArray(S.seen)?S.seen:[],rec=S.status==='recent',wk=/^rent-(.)$/.exec(S.kind||'');
+ const pick=v=>{
  if(S.status==='open')v=v.filter(x=>x._s!=='soon'&&!doneFor(x,t));
  if(S.status==='soon')v=v.filter(x=>x._s==='soon');
  if(S.status==='fav')v=v.filter(x=>S.fav[x.id]);
  if(S.budget>0||S.size||S.cash>0)v=v.filter(x=>{const q=hitTypes(x,S.size,S.budget,S.cash);x._hit=q;return !q||q.length});
- const wk=/^rent-(.)$/.exec(S.kind||'');if(S.kind)v=v.filter(x=>wk?kindOf(x)==='rent'&&whoOk(x,wk[1])!==false:S.kind==='buy'?kindOf(x)!=='rent':kindOf(x)===S.kind);
+ if(S.kind)v=v.filter(x=>wk?kindOf(x)==='rent'&&whoOk(x,wk[1])!==false:S.kind==='buy'?kindOf(x)!=='rent':kindOf(x)===S.kind);
  if(S.q){const q=String(S.q).replace(/\s/g,'').toLowerCase();v=v.filter(x=>[x.name,x.district,x.dong,x.builder,x.kind].join('').replace(/\s/g,'').toLowerCase().indexOf(q)>=0)}
+ return v};
+ let v=pick(rec?live.filter(x=>seen.indexOf(x.id)>=0):live.filter(x=>inRegion(x,S.region,S.gu)));
  const rank={last:0,open:1,soon:2},hp=hasProf(),g=gajeom();
  if(hp)v.forEach(x=>{const j=judge(x,S.prof,g);x._fit=j?j.s:0});
  $('fit-note').innerHTML=rec&&!S.sort?'자세히 펼쳐 본 공고를 지역과 상관없이 최근 순서로 보여 드립니다. 접수가 끝난 공고는 빠집니다.':S.sort==='end'?'마감이 빠른 공고부터 보여 드립니다.':S.sort==='price'?'분양가가 낮은 공고부터 보여 드립니다. 임대처럼 분양가가 없는 공고는 뒤에 나옵니다.':hp?'저장해 둔 내 조건에 잘 맞는 공고부터 보여 드립니다. 로그인 없이 이 기기에 저장되어 다음에 열어도 그대로입니다. <a href="#chucheon">조건 고치기</a>':!S.seenGuide?'':'내 조건을 한 번 저장해 두면 로그인 없이도 열 때마다 나에게 맞는 공고가 먼저 나옵니다. <a href="#chucheon">내 조건 입력하기</a>';
@@ -979,9 +983,12 @@ function render(){const t=today();markNew();renderShared(t);renderGuide();render
  if(S.cash>0){const a=v.filter(x=>cashOk(x,Number(x.priceMin),S.cash)===true).length,r=v.filter(x=>depOk(x,S.cash)===true).length,o=v.filter(x=>depOk(x,S.cash)===false).length,no=v.length-a-r-o,W=won(S.cash);
   $('fit-note').innerHTML='<b>'+(a||r?W+'으로 '+[a?'살 수 있는 분양 '+a+'건':'',r?'보증금을 낼 수 있는 임대 '+r+'건':''].filter(Boolean).join(', ')+'이 있습니다.':W+'으로 바로 되는 공고가 지금 고른 조건에는 없습니다.'+(S.region==='metro'?'':' 지역을 넓혀 보세요.'))+'</b>'+(a?' 분양은 대출을 가장 많이 받는다고 본 '+(((S.prof||{}).sp||{}).first?'생애최초':'무주택자')+' 기준이며, 소득에 따라 대출이 더 적을 수 있고 취득세와 옵션비는 따로 듭니다.':'')+(o?' 보증금이 더 비싼 임대 '+o+'건은 보증금 대출이 필요할 수 있습니다.':'')+(no?' 금액을 계산하지 못한 공고 '+no+'건은 뒤에 보여 드립니다.':'')+' '+$('fit-note').innerHTML}
  document.querySelectorAll('.sum button').forEach(b=>{const k=b.dataset.sum;b.setAttribute('aria-pressed',k==='seoul'?(S.region==='seoul'&&S.status==='all'):(S.region==='metro'&&S.status===k))});
- if(!v.length){L.innerHTML='<div class="note">'+(S.status==='fav'?'찜한 공고가 없습니다. 공고 카드의 <b>찜하기</b>를 누르면 여기에 모입니다.':rec?(seen.some(i=>live.some(x=>x.id===i))?'최근 본 공고 중 고른 조건에 맞는 것이 없습니다. 유형, 예산, 가진 돈, 면적을 넓혀 보세요.':'최근 본 공고가 없습니다. 카드의 <b>조건·일정·신청 순서 보기</b>를 펼치면 여기에 모입니다.'):S.region==='seoul'&&S.gu&&S.status==='all'&&!S.budget&&!S.cash&&!S.q&&!S.kind&&!S.size?'지금 '+esc(S.gu)+'에는 접수 중이거나 예정된 공고가 없습니다. 새 공고가 올라오면 이 목록에 나타납니다. 구를 <b>서울 전체</b>로 바꾸면 다른 구의 공고가 보입니다. 서울 거주자는 서울 어느 구의 단지든 해당지역으로 신청할 수 있습니다.':(S.q?'검색어에 맞는 공고가 없습니다. 검색어를 지우거나 지역을 넓혀 보세요.':'조건에 맞는 공고가 없습니다. 지역, 유형, 예산, 가진 돈, 면적을 넓혀 보세요.'))+'</div>';return}
+ /* 결과가 적으면 지역을 넓혔을 때 몇 건이 더 있는지 세어서 알려 줌 */
+ const wide=v.length>3||rec||S.status==='fav'||S.region==='metro'?'':[S.gu&&S.region==='seoul'?['seoul','서울 전체']:null,['metro','서울·경기·인천 전체']].filter(Boolean).map(r=>{const n=pick(live.filter(x=>inRegion(x,r[0]))).length;return n>v.length?'<button type="button" class="fav" data-wide="'+r[0]+'">'+r[1]+' '+n+'건 보기</button>':''}).join('');
+ const wideBox=wide?'<div class="note">'+(v.length?'지금 고른 지역에는 '+v.length+'건뿐입니다.':'지역을 넓히면 같은 조건의 공고가 있습니다.')+' 다른 지역의 집은 사는 곳에 따라 신청할 수 없거나 순서가 뒤일 수 있으니 공고문의 거주 조건을 확인하세요.<div class="acts" style="margin-top:10px">'+wide+'</div></div>':'';
+ if(!v.length){L.innerHTML='<div class="note">'+(S.status==='fav'?'찜한 공고가 없습니다. 공고 카드의 <b>찜하기</b>를 누르면 여기에 모입니다.':rec?(seen.some(i=>live.some(x=>x.id===i))?'최근 본 공고 중 고른 조건에 맞는 것이 없습니다. 유형, 예산, 가진 돈, 면적을 넓혀 보세요.':'최근 본 공고가 없습니다. 카드의 <b>조건·일정·신청 순서 보기</b>를 펼치면 여기에 모입니다.'):S.region==='seoul'&&S.gu&&S.status==='all'&&!S.budget&&!S.cash&&!S.q&&!S.kind&&!S.size?'지금 '+esc(S.gu)+'에는 접수 중이거나 예정된 공고가 없습니다. 새 공고가 올라오면 이 목록에 나타납니다. 구를 <b>서울 전체</b>로 바꾸면 다른 구의 공고가 보입니다. 서울 거주자는 서울 어느 구의 단지든 해당지역으로 신청할 수 있습니다.':(S.q?'검색어에 맞는 공고가 없습니다. 검색어를 지우거나 지역을 넓혀 보세요.':'조건에 맞는 공고가 없습니다. 지역, 유형, 예산, 가진 돈, 면적을 넓혀 보세요.'))+'</div>'+wideBox;return}
  const sid=sharedId();if(sid)v=v.filter(x=>x.id!==sid);
- L.innerHTML=v.length?v.map(x=>card(x,t,hp?x._fit:null)).join(''):'<div class="note">이 조건에 맞는 공고는 위에 보이는 공고뿐입니다.</div>'}
+ L.innerHTML=(v.length?v.map(x=>card(x,t,hp?x._fit:null)).join(''):'<div class="note">이 조건에 맞는 공고는 위에 보이는 공고뿐입니다.</div>')+wideBox}
 function toggleAlert(id){const x=(rows||[]).find(r=>r.id===id);if(!x)return;const t=today(),z=s=>s.replace(/-/g,''),next=s=>new Date(utc(s)+864e5).toISOString().slice(0,10),ic=s=>String(s==null?'':s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
  // 내 접수일·발표·계약만 담음. 다른 지역·순위 날짜는 잘못 신청할 수 있어 뺌. sn: 원래 순서(다시 넣어도 겹치지 않게)
  const reg=isReg(x),mine=reg?myRows(x):[],url=typeof x.url==='string'&&x.url.indexOf('https://')===0?x.url:'';
@@ -1086,6 +1093,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.al){toggleAlert(b.dataset.al)}
  else if(b.dataset.rid){const id=b.dataset.rid,o=S.todo[id]=S.todo[id]||{};if(b.dataset.res)o.r=b.dataset.res;else delete o.r;save();render()}
  else if(b.dataset.applied){const id=b.dataset.applied;S.todo[id]=S.todo[id]||{};S.todo[id][4]=S.todo[id][4]?0:1;save();render()}
+ else if(b.dataset.wide){S.region=b.dataset.wide==='seoul'?'seoul':'metro';S.gu='';save();render();$('f-region').scrollIntoView({block:'start'});const n=$('f-region').querySelector('[data-k='+S.region+']');if(n)n.focus({preventScroll:true})}
  else if(b.dataset.dgk){S.kind=b.dataset.dgk;S.region=(S.prof||{}).scope==='seoul'?'seoul':'metro';S.gu='';S.status='all';S.budget=S.cash=0;S.size='';S.q='';$('f-q').value='';save();render();location.hash='gonggo';setTimeout(()=>{$('list').scrollIntoView({block:'start'});const n=$('list').querySelector('button');if(n)n.focus({preventScroll:true})},80)}
  else if(b.dataset.gv){S.gv=b.dataset.gv;save();showGv();if(S.gv==='past')loadPast();if(!b.closest('#gv')){$('v-gajeom').scrollIntoView({block:'start'});$('gv').querySelector('[aria-pressed=true]').focus({preventScroll:true})}}
  else if(b.dataset.cmp){const id=b.dataset.cmp,C=Array.isArray(S.cmp)?S.cmp.filter(i=>(rows||[]).some(x=>x.id===i&&stateOf(x,today())!=='ended')):[];if(C.indexOf(id)>=0)S.cmp=C.filter(i=>i!==id);else S.cmp=C.concat(id).slice(-3);const cd=b.closest('#list')&&b.closest('.card'),y=cd?cd.getBoundingClientRect().top:0;save();render();if(cd){const n=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(n)scrollBy(0,n.getBoundingClientRect().top-y)}}
