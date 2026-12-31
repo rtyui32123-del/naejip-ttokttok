@@ -175,6 +175,8 @@ html.big main>*:not(.tabs){zoom:1.18}
 @media (max-width:480px){.card .acts{gap:4px}.card .acts button{padding-left:9px;padding-right:9px;white-space:nowrap}#f-status{gap:4px}#f-status button{padding-left:9px;padding-right:9px}}
 .list{display:flex;flex-direction:column;gap:12px}
 .note{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:14px 16px;color:var(--sub);font-size:14px}
+/* 화면 밖 카드는 다가갈 때 그림 */
+#list>.card{content-visibility:auto;contain-intrinsic-size:auto 460px}
 .card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--soon);border-radius:18px;box-shadow:0 2px 0 var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .card.open{border-left-color:var(--open)}
 .card.last{border-left-color:var(--last)}
@@ -1480,7 +1482,9 @@ $('v-chucheon').addEventListener('change',e=>{const el=e.target,P=S.prof;if(el.d
 $('p-budget').addEventListener('input',e=>{S.prof.budget=e.target.value;save();renderRec()});
 $('p-cash').addEventListener('input',e=>{S.prof.cash=e.target.value;save();renderRec()});
 $('rec').addEventListener('toggle',e=>{if(e.target.id==='rec-bad')recBad=e.target.open},true);
-$('rec').addEventListener('click',e=>{if(e.target.id==='rec-more'){const n=$('rec').querySelectorAll('.rrow').length-$('rec').querySelectorAll('.rbad .rrow').length;recAll=true;renderRec();const d=$('rec').querySelectorAll('.rrow')[n],a=d&&d.querySelector('button');if(a)a.focus({preventScroll:true});return}const b=e.target.closest('button[data-see]');if(!b)return;const id=b.dataset.see;S.openIds[id]=1;sawIt(id);S.region='metro';S.status='all';S.budget=S.cash=0;S.kind='';S.size='';S.q='';$('f-q').value='';save();render();window._keep=1;setTimeout(()=>{window._keep=0},500);location.hash='gonggo';route();const c=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(c)c.scrollIntoView({block:'start'})});
+$('rec').addEventListener('click',e=>{if(e.target.id==='rec-more'){const n=$('rec').querySelectorAll('.rrow').length-$('rec').querySelectorAll('.rbad .rrow').length;recAll=true;renderRec();const d=$('rec').querySelectorAll('.rrow')[n],a=d&&d.querySelector('button');if(a)a.focus({preventScroll:true});return}const b=e.target.closest('button[data-see]');if(!b)return;const id=b.dataset.see;S.openIds[id]=1;sawIt(id);S.region='metro';S.status='all';S.budget=S.cash=0;S.kind='';S.size='';S.q='';$('f-q').value='';save();render();window._keep=1;setTimeout(()=>{window._keep=0},500);location.hash='gonggo';route();const c=Array.prototype.find.call(document.querySelectorAll('#list .card'),q=>q.dataset.id===id);if(c)goCard(c)});
+/* 화면 밖 카드는 높이를 어림해 두므로, 그려진 뒤 자리를 다시 맞춤 */
+function goCard(c){let n=0;const f=()=>{c.scrollIntoView({block:'start'});if(++n<6)requestAnimationFrame(f)};f()}
 const VIEWS=['gonggo','iljeong','chucheon','gajeom','bangbeop'];
 function route(){let v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='gonggo';
  VIEWS.forEach(k=>{$('v-'+k).hidden=k!==v});document.querySelector('main').dataset.v=v;if(v==='chucheon'){renderRec();loadPast()}if(v==='iljeong'){renderCal();loadUp()}if(v==='gajeom'){showGv();incCalc(false);loadPast()}
@@ -1508,7 +1512,7 @@ $('inst-close').addEventListener('click',()=>{S.seenInst=1;save();renderInst()})
 $('inst-go').addEventListener('click',async()=>{const e=instEv;if(!e)return;instEv=null;try{await e.prompt()}catch(x){}renderInst()});
 if(['seoul','gi','metro'].indexOf(S.region)<0)S.region='seoul';if(GUS.indexOf(S.gu)<0)S.gu='';if(S.city!=='인천'&&CITY.indexOf(S.city)<0)S.city='';
 setupCalc();fillProf();$('cal-mine').checked=!!S.calMine;route();render();
-const phase=()=>{const n=nowHM();return today()+n.slice(0,2)+(n.slice(3)>='30'?'b':'a')};let tick=phase();setInterval(()=>{const k=phase();if(rows&&k!==tick){tick=k;drawAll()}},30000);
+const phase=()=>{const n=nowHM();return today()+n.slice(0,2)+(n.slice(3)>='30'?'b':'a')};let tick=phase();const tock=()=>{const k=phase();if(rows&&k!==tick){tick=k;drawAll()}};setInterval(tock,30000);
 let lastRaw='',lastTry=0,busy=false,failNow=false;
 function netState(){const N=$('net'),old=meta&&isDate(meta.updatedAt)?diff(today(),meta.updatedAt):0;let m='',err=false;
  if(rows===null&&loadFailed){err=true;m=navigator.onLine===false?'인터넷에 연결되어 있지 않아 공고를 불러오지 못했습니다.':'공고를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'}
@@ -1527,7 +1531,7 @@ async function load(){if(busy)return;busy=true;lastTry=Date.now();if(rows===null
  clearTimeout(tm);busy=false;if(changed)drawAll();else netState()}
 $('net-retry').addEventListener('click',load);
 addEventListener('online',load);addEventListener('offline',netState);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastTry>300000)load()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;tock();if(Date.now()-lastTry>300000)load()});
 load();setInterval(load,600000);
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script>
