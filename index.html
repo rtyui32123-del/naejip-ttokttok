@@ -296,6 +296,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
         <option value="rent-s">임대 · 한부모</option>
         <option value="rent-o">임대 · 고령자</option>
         <option value="rent-l">임대 · 수급자·저소득</option>
+        <option value="rent-f">임대 · 소득·자산 안 봄</option>
         <option value="etc">오피스텔 등</option>
       </select>
     </label>
@@ -925,7 +926,9 @@ const SZ={s:[0,59],m:[60,84],l:[85,1e4]};
 /* 가진 돈으로 되는지: 계산할 수 없는 공고(임대, 오피스텔 등)는 null */
 /* 임대 대상. 자료의 who: y 청년, n 신혼부부, s 한부모, o 고령자, l 저소득, * 누구나, ? 더 있거나 확인 안 됨. 없으면 ?로 봅니다 */
 const WHO={y:'청년',n:'신혼부부',s:'한부모',o:'고령자',l:'수급자·저소득'};
-function whoOk(x,k){const w=String(x.who||'?');return w.indexOf(k)>=0||w==='*'?true:w.indexOf('?')>=0?null:false}
+/* 소득·자산 기준이 없는 임대: 태그로 확인된 것은 true, 정리 자료에만 없는 것은 null(확인 필요) */
+function freeInc(x){const g=(Array.isArray(x.tags)?x.tags:[]).join(' '),c=(Array.isArray(x.conditions)?x.conditions:[]).join(' ');return /소득·자산 안 봄/.test(g)?true:/소득·자산 기준이 없음/.test(c)?null:false}
+function whoOk(x,k){if(k==='f')return freeInc(x);const w=String(x.who||'?');return w.indexOf(k)>=0||w==='*'?true:w.indexOf('?')>=0?null:false}
 function whoText(x){const w=String(x.who||'');if(w==='*')return '무주택 세대 누구나';const a=Object.keys(WHO).filter(k=>w.indexOf(k)>=0).map(k=>WHO[k]);return a.length?a.join('·')+(w.indexOf('?')>=0?' 등':''):''}
 function cashOk(x,p,cash){const g=regOf(x),k=kindOf(x);if(!g||!(p>0)||(k!=='sale'&&k!=='free'))return null;return p-loanMax(p,((S.prof||{}).sp||{}).first||g==='n'?70:40)<=cash}
 /* 임대 보증금(자료의 dep, 만 원, 확인된 가장 낮은 값)을 가진 돈으로 낼 수 있는지. 대출로 낼 수도 있어 넘어도 숨기지 않습니다 */
@@ -985,7 +988,7 @@ function render(){const t=today();markNew();renderShared(t);renderGuide();render
  v.sort((a,b)=>(doneFor(a,t)-doneFor(b,t))||(S.cash>0?cashSure(b,S.cash)-cashSure(a,S.cash):0)||(wk?(whoOk(a,wk[1])===null)-(whoOk(b,wk[1])===null):0)||(!rec&&!S.sort?(myLast(b,t)&&!(b._fit<45))-(myLast(a,t)&&!(a._fit<45)):0)||(rec&&!S.sort?seen.indexOf(a.id)-seen.indexOf(b.id):S.sort==='end'?a.end.localeCompare(b.end):S.sort==='price'?P(a)-P(b):hp?b._fit-a._fit:0)||rank[a._s]-rank[b._s]||(a._s==='soon'?(a.startUnknown?a.end:a.start).localeCompare(b.startUnknown?b.end:b.start):a.end.localeCompare(b.end))||String(a.name).localeCompare(String(b.name)));
  const nw=metro.filter(x=>isNew(x,t)).length;if(nw)$('fit-note').innerHTML='<b>새로 올라온 공고가 '+nw+'건 있습니다.</b> '+$('fit-note').innerHTML;
  const unk=S.budget||S.size?v.filter(x=>!x._hit&&!(S.size?/전용 \d+/.test(x.priceNote||''):Number(x.priceMin)>0)).length:0;if(unk)$('fit-note').innerHTML+=' '+(S.size?'면적':'금액')+'을 확인하지 못한 공고 '+unk+'건도 함께 보여 드립니다.';
- if(wk){const no=v.filter(x=>whoOk(x,wk[1])===null).length;if(no)$('fit-note').innerHTML+=' '+WHO[wk[1]]+' 대상인지 확인하지 못한 공고 '+no+'건도 함께 보여 드립니다. 공고문에서 자격을 확인하세요.'}
+ if(wk){const no=v.filter(x=>whoOk(x,wk[1])===null).length;if(wk[1]==='f'){if(v.length)$('fit-note').innerHTML+=' 무주택이면 소득이나 재산이 많아도 넣어 볼 수 있는 임대입니다.'+(no?' 이 가운데 '+no+'건은 정리된 자료에 기준이 없을 뿐이니 공고문에서 꼭 확인하세요.':'')}else if(no)$('fit-note').innerHTML+=' '+WHO[wk[1]]+' 대상인지 확인하지 못한 공고 '+no+'건도 함께 보여 드립니다. 공고문에서 자격을 확인하세요.'}
  if(S.cash>0){const a=v.filter(x=>cashOk(x,Number(x.priceMin),S.cash)===true).length,r=v.filter(x=>depOk(x,S.cash)===true).length,o=v.filter(x=>depOk(x,S.cash)===false).length,no=v.length-a-r-o,W=won(S.cash);
   $('fit-note').innerHTML='<b>'+(a||r?W+'으로 '+[a?'살 수 있는 분양 '+a+'건':'',r?'보증금을 낼 수 있는 임대 '+r+'건':''].filter(Boolean).join(', ')+'이 있습니다.':W+'으로 바로 되는 공고가 지금 고른 조건에는 없습니다.'+(S.region==='metro'?'':' 지역을 넓혀 보세요.'))+'</b>'+(a?' 분양은 대출을 가장 많이 받는다고 본 '+(((S.prof||{}).sp||{}).first?'생애최초':'무주택자')+' 기준이며, 소득에 따라 대출이 더 적을 수 있고 취득세와 옵션비는 따로 듭니다.':'')+(o?' 보증금이 더 비싼 임대 '+o+'건은 보증금 대출이 필요할 수 있습니다.':'')+(no?' 금액을 계산하지 못한 공고 '+no+'건은 뒤에 보여 드립니다.':'')+' '+$('fit-note').innerHTML}
  document.querySelectorAll('.sum button').forEach(b=>{const k=b.dataset.sum;b.setAttribute('aria-pressed',k==='seoul'?(S.region==='seoul'&&S.status==='all'):(S.region==='metro'&&S.status===k))});
@@ -1121,7 +1124,7 @@ document.addEventListener('change',e=>{const el=e.target;
  if(el.dataset&&el.dataset.plan){const id=el.dataset.plan,x=(rows||[]).find(r=>r.id===id),bx=el.closest('.plan');S.pay=S.pay&&typeof S.pay==='object'?S.pay:{};S.pay[id]=Object.assign({},S.pay[id],{[el.dataset.k]:el.value});save();if(x&&bx){const i=el.id;bx.outerHTML=planHTML(x);const n=$(i);if(n)n.focus({preventScroll:true})}return}
  if(el.id==='f-budget'){S.budget=+el.value;save();render()}
  else if(el.id==='f-cash'){S.cash=+el.value;save();render()}
- else if(el.id==='f-kind'){S.kind=(['buy','sale','free','rent','etc'].indexOf(el.value)>=0||/^rent-[ynsol]$/.test(el.value))?el.value:'';save();render()}
+ else if(el.id==='f-kind'){S.kind=(['buy','sale','free','rent','etc'].indexOf(el.value)>=0||/^rent-[ynsolf]$/.test(el.value))?el.value:'';save();render()}
  else if(el.id==='f-size'){S.size=SZ[el.value]?el.value:'';save();render()}
  else if(el.id==='f-sort'){S.sort=['end','price'].indexOf(el.value)>=0?el.value:'';save();render()}
  else if(el.id==='f-gu'){S.gu=GUS.indexOf(el.value)>=0?el.value:'';save();render()}
@@ -1192,7 +1195,8 @@ function incCalc(user){const I={},O=$('inc-out');I.size=+$('inc-size').value||0;
   return '<div><span class="pill '+T[v.st][0]+'">'+T[v.st][1]+'</span><h3>'+esc(r.n)+'</h3><p>'+esc(v.lim.join(' · '))+'</p>'+(v.over.length?'<p><b>'+esc(v.over.join(', '))+'</b> 기준을 넘습니다. 2023년 3월 28일 이후 태어난 자녀가 있으면 한도를 더해 주기도 합니다.</p>':'')+v.may.concat(v.tip||[]).map(s=>'<p>'+esc(s)+'</p>').join('')+(v.miss.length&&v.st!=='over'?'<p>아직 안 본 것: '+esc(v.miss.join(', '))+'</p>':'')+
   (L.length?'<details class="fold"><summary>지금 공고 '+L.length+'건 보기</summary><p>'+L.sort((a,b)=>a.end<b.end?-1:1).map(x=>'<a href="#g-'+esc(x.id)+'">'+esc(x.name)+'</a>').join('')+'</p></details>':'<p>지금 올라온 공고는 없습니다.</p>')+'</div>'};
  const grp=(A,n)=>A.length?'<details class="fold"><summary>'+n+' '+A.length+'개 보기</summary><div class="rbad">'+A.map(one).join('')+'</div></details>':'';
- O.innerHTML=(inn.length?'<p class="psum"><b>'+J.length+'개 유형 중 '+inn.length+'개를 살펴볼 만합니다.</b> 소득과 자산만 본 결과이고, 가족 구성이나 나이 조건은 공고문에서 확인하세요.</p>':ov.length?'<p class="psum"><b>넣은 값으로는 기준 안에 드는 유형이 없습니다.</b> 일반공급에는 소득 기준이 없는 경우가 많습니다.</p>':'')+inn.map(one).join('')+grp(ov,'기준을 넘는 유형')+grp(nn,'값을 더 넣어야 하는 유형')}
+ const fr=ov.length?(rows||[]).filter(x=>kindOf(x)==='rent'&&freeInc(x)!==false&&stateOf(x,t)&&stateOf(x,t)!=='ended'&&!doneFor(x,t)&&inRegion(x,(S.prof||{}).scope==='seoul'?'seoul':'metro')).length:0;
+ O.innerHTML=(inn.length?'<p class="psum"><b>'+J.length+'개 유형 중 '+inn.length+'개를 살펴볼 만합니다.</b> 소득과 자산만 본 결과이고, 가족 구성이나 나이 조건은 공고문에서 확인하세요.</p>':ov.length?'<p class="psum"><b>넣은 값으로는 기준 안에 드는 유형이 없습니다.</b> 일반공급에는 소득 기준이 없는 경우가 많습니다.</p>':'')+(fr?'<div><h3>소득이 기준을 넘어도 넣을 수 있는 임대</h3><p>소득과 자산을 보지 않거나 기준이 따로 적혀 있지 않은 임대가 지금 '+fr+'건 있습니다. 무주택이어야 하고, 신청 전에 공고문을 확인하세요.</p><button type="button" class="btn2" data-dgk="rent-f" style="margin-top:8px">'+fr+'건 보러 가기</button></div>':'')+inn.map(one).join('')+grp(ov,'기준을 넘는 유형')+grp(nn,'값을 더 넣어야 하는 유형')}
 function myScore(){return [S.calc.home,S.calc.fam,S.calc.acc].every(v=>v!==''&&v!=null)?+S.calc.home+ +S.calc.fam+accSum():null}
 // 공고 카드 안: 같은 구(시)의 지난 당첨 가점을 먼저, 모자라면 같은 시·도의 최근 단지로 채워 세 곳까지
 /* 지난 특별공급: 유형별 배정 세대(u)와 신청 건수(q)를 더한 경쟁률 */
@@ -1323,6 +1327,7 @@ function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
  else if(isObj(x.sp)&&mine.length){const y0=mine.filter(k=>x.sp[k]>0),ov=y0.filter(k=>spOver(x,k)),y=y0.filter(k=>ov.indexOf(k)<0);if(ov.length)no.push('넣어 둔 소득이나 자산이 '+ov.map(k=>SPL[k]).join('·')+' 특별공급 기준을 넘습니다.');const z=mine.filter(k=>!(x.sp[k]>0));if(y.length){s+=10;ok.push(y.map(k=>SPL[k]+' 특별공급 '+Number(x.sp[k]).toLocaleString('ko-KR')+'세대').join(', ')+'가 있습니다.')}if(z.length)no.push(z.map(k=>SPL[k]).join('·')+' 특별공급 물량은 없습니다.')}
  else{const m=/특별\s*([\d,]+)/.exec(String(x.unitsNote||''));if(m&&mine.length){s+=10;ok.push('특별공급 '+m[1]+'세대가 있어 '+mine.map(k=>SPN[k]).join('·')+' 유형을 확인해 볼 만합니다.')}}
  // 소득 기준 화면에 넣은 값이 있으면 임대 공고의 소득·자산 기준도 봅니다.
+ if(rent&&freeInc(x)){s+=5;ok.push('소득과 자산을 보지 않는 임대입니다.')}
  const I=S.inc||{};if(rent&&I.size&&I.pay!=null){const V=RULES.filter(r=>!r.sale&&r.m(x)).map(r=>incJudge(r,I).st);if(V.length){if(V.every(v=>v==='over')){s-=35;over=true;no.push('넣어 둔 소득이나 자산이 이 유형의 기준을 넘습니다. 소득 기준 화면에서 확인하세요.')}else if(V.some(v=>v==='ok'||v==='part')){s+=5;ok.push('넣어 둔 소득과 자산이 기준 안에 들어옵니다.')}}}
  if(P.home==='no'){if(pub){s-=60;no.push('무주택 세대만 신청할 수 있습니다.')}else if(etc){ok.push('오피스텔·도시형은 집이 있어도 신청할 수 있는 경우가 많습니다.')}else if(pvt){s-=25;no.push('민간임대는 무주택자만 받는 물량이 많습니다. 공고문에서 확인하세요.')}else if(free){s-=25;no.push('무순위는 무주택자만 받는 공고가 많습니다. 공고문에서 확인하세요.')}else{s-=10;no.push('주택이 있으면 가점제에서 불리해 추첨제 물량만 기대할 수 있습니다.')}}
  else if(P.home==='yes'&&pub){s+=5;ok.push('무주택 요건에 맞습니다.')}
