@@ -9,7 +9,7 @@ const md = (s) => `${+s.slice(5, 7)}/${+s.slice(8)}(${'일월화수목금토'[ne
 const won = (v) => { const e = Math.floor(v / 10000), m = v % 10000; return ((e ? e + '억 ' : '') + (m || !e ? m.toLocaleString('ko-KR') + '만' : '')).trim(); };
 export function summary(x) {
   const min = Number(x.priceMin), max = Number(x.priceMax);
-  const price = min > 0 ? `${won(min)}${max > min ? '~' + won(max) : ''} 원` : x.priceNote || '금액은 공고문 확인';
+  const price = min > 0 ? `${won(min)}${max > min ? '~' + won(max) : ''} 원` : x.rent?.d ? `보증금 ${x.rent.d}${x.rent.m ? ', 월세 ' + x.rent.m : ''}` : x.priceNote || '금액은 공고문 확인';
   const when = x.startUnknown ? `${md(x.end)} 마감` : x.start === x.end ? `${md(x.start)} 하루 접수` : `${md(x.start)}~${md(x.end)} 접수`;
   return { where: [x.region, x.district].filter(Boolean).join(' '), price, when, win: isDate(x.winner) ? `발표 ${md(x.winner)}` : '' };
 }

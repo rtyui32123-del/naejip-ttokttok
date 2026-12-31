@@ -225,7 +225,8 @@ html.big main>*:not(.tabs){zoom:1.18}
 .pill.plain{background:var(--bg);color:var(--sub)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;margin:0}
 .facts div{min-width:0}
-@media (max-width:640px){.facts{grid-template-columns:1fr 1fr;gap:8px 12px}.facts div:first-child{grid-column:1/-1}}
+@media (max-width:640px){.facts{grid-template-columns:1fr 1fr;gap:8px 12px}.facts div:first-child:not(.hf){grid-column:1/-1}}
+.facts .fn{grid-column:1/-1;margin-top:-4px}.facts .fn dd{font-weight:400;font-size:14px;color:var(--sub)}
 @media (max-width:640px){.facts .dt1{font-size:14px;letter-spacing:-.045em;word-spacing:-.06em}}
 .facts dt{font-size:12px;color:var(--sub)}
 .facts dd{margin:0;font-weight:700}
@@ -742,6 +743,8 @@ const DOW=['일','월','화','수','목','금','토'];
 const fmtD=s=>{if(!isDate(s))return '';const d=new Date(utc(s));return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' ('+DOW[d.getUTCDay()]+')'};
 const diff=(a,b)=>Math.round((utc(a)-utc(b))/864e5);
 function won(m){m=Number(m);if(!isFinite(m)||m<=0)return '';const e=Math.floor(m/10000),r=Math.round(m%10000);return (e?e+'억':'')+(r?(e?' ':'')+r.toLocaleString('ko-KR')+'만':'')+(e&&!r?'':'')+(e||r?' 원':'')}
+/* 임대 금액: rent {d 보증금, m 월세, n 덧붙임} */
+const rentOf=x=>isObj(x.rent)&&x.rent.d?x.rent:null,rentText=x=>{const r=rentOf(x);return r?'보증금 '+r.d+(r.m==='없음'?', 월세 없음':r.m?', 월세 '+r.m:''):''};
 function priceText(x){const a=won(x.priceMin),b=won(x.priceMax);if(a&&b&&a!==b)return a.replace(' 원','')+' ~ '+b;return a||b||(x.priceNote?'':'공고문 확인')}
 const SITES={applyhome:{name:'청약홈',url:'https://www.applyhome.co.kr',hours:'접수 09:00~17:30',steps:['공고문에서 자격과 분양가를 확인합니다.','청약홈에 인증서로 로그인합니다.','청약신청 메뉴에서 이 단지와 주택형을 고릅니다.','거주지, 무주택 기간, 부양가족 수를 입력하고 제출합니다.','청약신청 내역에서 접수 여부를 확인합니다.']},
 sh:{name:'SH 인터넷청약',url:'https://www.i-sh.co.kr',hours:'',steps:['SH 누리집에서 모집공고문과 단지별 물량을 확인합니다.','SH 인터넷청약시스템에 인증서로 로그인합니다.','단지와 면적을 고르고 세대 구성, 소득, 자산을 입력합니다.','제출 후 접수 내역을 확인하고 서류심사 대상자 발표를 기다립니다.']},
@@ -926,7 +929,7 @@ function card(x,t,fit){const st=stateOf(x,t);
  return '<article class="card '+(st==='soon'?'':st)+'" data-id="'+esc(x.id)+'">'+
  '<div class="chead"><div><h3>'+esc(x.name)+'</h3><div class="where">'+esc([x.region,x.district,x.dong].filter(Boolean).join(' '))+(x.builder?' · '+esc(x.builder):'')+'</div></div></div>'+
  '<div class="pills">'+stPill+(isNew(x,t)?'<span class="pill open">새 공고</span>':'')+(fit!=null?'<span class="pill '+(fit>=70?'open':fit<45?'plain':'soon')+' num">내 조건 '+(fit>=70?'잘 맞음':fit<45?'맞지 않음':'조건부')+'</span>':'')+(x.kind?tagPill(x.kind,''):'')+(Array.isArray(x.tags)?x.tags.map(g=>tagPill(g,' plain')).join(''):'')+'</div><p class="tmx" role="status"></p>'+
- '<dl class="facts"><div><dt>'+esc(x.priceLabel||'분양가')+'</dt><dd class="num">'+esc(priceText(x))+(x.priceNote?' <span class="sub" style="font-weight:400">'+esc(x.priceNote)+'</span>':'')+(x._hit&&x._hit.length&&x._hit.length<(x.types||[]).length?'<span class="hit">고른 조건에 맞는 주택형 '+x._hit.length+'개: '+esc(x._hit.slice(0,3).map(q=>q.n.replace('전용 ','')+' '+won(q.p)).join(', '))+(x._hit.length>3?' 등':'')+'</span>':'')+'</dd></div>'+
+ '<dl class="facts">'+(rentOf(x)?'<div class="hf"><dt>보증금</dt><dd class="num">'+esc(x.rent.d)+'</dd></div><div class="hf"><dt>월세</dt><dd class="num">'+esc(x.rent.m||'공고문 확인')+'</dd></div>'+(x.rent.n?'<div class="fn"><dt class="vh">금액 참고</dt><dd>'+esc(x.rent.n)+'</dd></div>':''):'<div><dt>'+esc(x.priceLabel||'분양가')+'</dt><dd class="num">'+esc(priceText(x))+(x.priceNote?' <span class="sub" style="font-weight:400">'+esc(x.priceNote)+'</span>':'')+(x._hit&&x._hit.length&&x._hit.length<(x.types||[]).length?'<span class="hit">고른 조건에 맞는 주택형 '+x._hit.length+'개: '+esc(x._hit.slice(0,3).map(q=>q.n.replace('전용 ','')+' '+won(q.p)).join(', '))+(x._hit.length>3?' 등':'')+'</span>':'')+'</dd></div>')+
  '<div><dt>공급</dt><dd class="num">'+esc(x.units?Number(x.units).toLocaleString('ko-KR')+'세대':'공고문 확인')+(x.unitsNote?' <span class="sub" style="font-weight:400">'+esc(x.unitsNote)+'</span>':'')+'</dd></div>'+
  (spMine(x)?'<div><dt>내 특별공급</dt><dd class="num">'+esc(spMine(x))+'</dd></div>':'')+
  (rk1Sum(x)?'<div><dt>1순위 결과</dt><dd>'+esc(rk1Sum(x))+'</dd></div>':'')+
@@ -970,7 +973,7 @@ function cmpSum(L){if(L.length<2)return '';const o=[],W={};L.filter(x=>isReg(x)&
  const C=L.map(x=>({n:x.name,c:cashNum(x)}));if(C.every(q=>q.c!=null)){C.sort((a,b)=>a.c-b.c);const d=C[C.length-1].c-C[0].c;if(d>0)o.push('필요한 내 돈이 가장 적은 곳은 <b>'+esc(C[0].n)+'</b>입니다. 가장 많이 드는 곳과 '+esc(won(d))+' 차이입니다.')}
  if(hasProf()){const g=gajeom(),J=L.map(x=>({n:x.name,j:judge(x,S.prof,g)})).filter(q=>q.j).sort((a,b)=>b.j.s-a.j.s);if(J.length>1&&J[0].j.s>=45&&J[0].j.s-J[1].j.s>=10)o.push('내 조건에 더 맞는 곳은 <b>'+esc(J[0].n)+'</b>입니다.')}
  return o.length?'<ul class="cmps">'+o.map(q=>'<li>'+q+'</li>').join('')+'</ul>':''}
-function cmpTable(L,got){const g=gajeom(),hp=hasProf(),R=[['지역',x=>[x.region,x.district,x.dong].filter(Boolean).join(' ')],['유형',x=>x.kind],['금액',x=>Number(x.priceMin)>0?priceText(x):(x.priceNote||'공고문 확인')],['전용면적',x=>{const m=/전용 (\d+(?:~\d+)?㎡)/.exec(x.priceNote||'');return m?m[1]:'공고문 확인'}],['공급',x=>x.units?Number(x.units).toLocaleString('ko-KR')+'세대'+(x.unitsNote?' ('+x.unitsNote+')':''):'공고문 확인'],['접수 기간',x=>x.startUnknown?fmtD(x.end)+' 마감':span(x.start,x.end)],['내 접수일',x=>x.startUnknown?'확인 필요':fmtD(myDate(x))],['당첨자 발표',x=>fmtD(x.winner)||'공고문 확인'],['당첨 시 계약금',x=>downPay(x)||'공고문 확인'],...(mySp().length?[['내 특별공급',x=>spMine(x)||(kindOf(x)==='rent'?'해당 없음':'공고문 확인')]]:[]),['대출 최대일 때 내 돈 (가장 저렴한 주택형)',cashMin],['입주',x=>{const m=/입주 예정 (\d{4}년 \d{1,2}월)/.exec((x.conditions||[]).join(' / '));return m?m[1]:'공고문 확인'}]];
+function cmpTable(L,got){const g=gajeom(),hp=hasProf(),R=[['지역',x=>[x.region,x.district,x.dong].filter(Boolean).join(' ')],['유형',x=>x.kind],['금액',x=>Number(x.priceMin)>0?priceText(x):(rentText(x)||x.priceNote||'공고문 확인')],['전용면적',x=>{const m=/전용 (\d+(?:~\d+)?㎡)/.exec(x.priceNote||'');return m?m[1]:'공고문 확인'}],['공급',x=>x.units?Number(x.units).toLocaleString('ko-KR')+'세대'+(x.unitsNote?' ('+x.unitsNote+')':''):'공고문 확인'],['접수 기간',x=>x.startUnknown?fmtD(x.end)+' 마감':span(x.start,x.end)],['내 접수일',x=>x.startUnknown?'확인 필요':fmtD(myDate(x))],['당첨자 발표',x=>fmtD(x.winner)||'공고문 확인'],['당첨 시 계약금',x=>downPay(x)||'공고문 확인'],...(mySp().length?[['내 특별공급',x=>spMine(x)||(kindOf(x)==='rent'?'해당 없음':'공고문 확인')]]:[]),['대출 최대일 때 내 돈 (가장 저렴한 주택형)',cashMin],['입주',x=>{const m=/입주 예정 (\d{4}년 \d{1,2}월)/.exec((x.conditions||[]).join(' / '));return m?m[1]:'공고문 확인'}]];
  if(hp)R.push(['내 조건',x=>{const j=judge(x,S.prof,g);return !j?'고른 지역 밖':j.s>=70?'잘 맞음':j.s<45?'맞지 않음':'조건부'}]);
  return cmpSum(L)+'<table class="cmpt"><thead><tr>'+L.map(x=>'<th scope="col">'+(got?'<a href="#g-'+esc(x.id)+'">'+esc(x.name)+'</a></th>':esc(x.name)+'<br><button type="button" class="fav" data-cmp="'+esc(x.id)+'" aria-label="'+esc(x.name)+' 비교에서 빼기">빼기</button></th>')).join('')+'</tr></thead><tbody>'+R.map(r=>'<tr class="rl"><th colspan="'+L.length+'" scope="rowgroup">'+r[0]+'</th></tr><tr>'+L.map(x=>'<td>'+esc(r[1](x))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 function sawIt(id){S.seen=[id].concat((Array.isArray(S.seen)?S.seen:[]).filter(i=>i!==id)).slice(0,12)}
@@ -1045,7 +1048,7 @@ function shareCmp(){const t=today(),L=(S.cmp||[]).map(i=>(rows||[]).find(x=>x.id
  sendShare('청약 공고 비교','[청약 비교]\n'+L.map(x=>'· '+x.name+' ('+[x.region,x.district].filter(Boolean).join(' ')+') '+(Number(x.priceMin)>0?priceText(x)+', ':'')+'접수 '+(x.startUnknown?'~ '+fmtD(x.end):span(x.start,x.end))).join('\n'),HOME+'#c-'+L.map(x=>x.id).join('.'))}
 async function shareIt(id){const x=(rows||[]).find(r=>r.id===id);if(!x)return;const url=HOME+'data/g/'+id+'.html',t=today();
  const st=isReg(x)?[['특별공급','특별공급'],['1순위 해당지역','1순위(그 지역 거주)'],['1순위 경기지역','1순위(경기 거주)'],['1순위 기타지역','1순위(다른 지역)'],['2순위','2순위']].map(k=>{const s=rowOf(x,k[0]);return s&&(endOf(s)>t||endOf(s)===t&&canToday(x,t))?k[1]+' '+span(s.date,endOf(s)):''}).filter(Boolean):[],tip=(Array.isArray(x.tags)?x.tags:[]).filter(g=>/^(PC로만 신청|방문 접수|소득·자산 안 봄)$/.test(g));
- const text=['[청약] '+x.name,[x.region,x.district,x.dong].filter(Boolean).join(' ')+(x.kind?' · '+x.kind:''),(x.priceLabel||'분양가')+' '+(priceText(x)||x.priceNote||'공고문 확인'),'접수 '+(x.startUnknown?'시작일 미확인 ~ '+fmtD(x.end):span(x.start,x.end))+(x.site&&x.site!=='applyhome'&&isHM(x.closeTime)?' '+x.closeTime+' 마감':''),...st.map(s=>'· '+s),isDate(x.winner)?'발표 '+fmtD(x.winner):'',tip.length?'※ '+tip.join(', '):''].filter(Boolean).join('\n');
+ const text=['[청약] '+x.name,[x.region,x.district,x.dong].filter(Boolean).join(' ')+(x.kind?' · '+x.kind:''),rentText(x)||(x.priceLabel||'분양가')+' '+(priceText(x)||x.priceNote||'공고문 확인'),'접수 '+(x.startUnknown?'시작일 미확인 ~ '+fmtD(x.end):span(x.start,x.end))+(x.site&&x.site!=='applyhome'&&isHM(x.closeTime)?' '+x.closeTime+' 마감':''),...st.map(s=>'· '+s),isDate(x.winner)?'발표 '+fmtD(x.winner):'',tip.length?'※ '+tip.join(', '):''].filter(Boolean).join('\n');
  sendShare(x.name,text,url)}
 function renderShared(t){const B=$('shared'),id=sharedId(),cs=sharedCmp();$('shared-h').textContent=cs.length?'공유받은 비교':location.hash===landed?'공유받은 공고':'고른 공고';
  if(cs.length&&rows!==null){B.hidden=false;const L=cs.map(i=>rows.find(x=>x.id===i)).filter(x=>x&&stateOf(x,t)&&stateOf(x,t)!=='ended'),lost=cs.length-L.length;
@@ -1387,7 +1390,7 @@ function renderRec(){renderDiag();const R=$('rec');if(rows===null){R.innerHTML='
  if(!res.length){R.innerHTML='<div class="note">지금 비교할 공고가 없습니다.</div>';return}
  const one=(r,i)=>{const c=r.j.s>=70?'good':r.j.s<45?'bad':'',lab=r.j.s>=70?'잘 맞음':r.j.s<45?'맞지 않음':'조건부';
   return '<div class="rrow '+c+'"><div class="rhead"><h3>'+(i+1)+'. '+esc(r.x.name)+'</h3><span class="pill '+(c==='good'?'open':c==='bad'?'plain':'soon')+' num">'+lab+'</span></div>'+
-  '<div class="where">'+esc([r.x.region,r.x.district].filter(Boolean).join(' '))+' · '+esc(priceText(r.x)||r.x.priceNote||'')+' · 접수 '+(r.x.startUnknown?'시작일 미확인 ~ '+esc(fmtD(r.x.end)):esc(span(r.x.start,r.x.end)))+'</div>'+
+  '<div class="where">'+esc([r.x.region,r.x.district].filter(Boolean).join(' '))+' · '+esc(priceText(r.x)||rentText(r.x)||r.x.priceNote||'')+' · 접수 '+(r.x.startUnknown?'시작일 미확인 ~ '+esc(fmtD(r.x.end)):esc(span(r.x.start,r.x.end)))+'</div>'+
   '<ul class="why">'+r.j.ok.map(w=>'<li class="y">'+esc(w)+'</li>').join('')+r.j.no.map(w=>'<li class="n">'+esc(w)+'</li>').join('')+'</ul>'+
   '<button type="button" data-see="'+esc(r.x.id)+'">일정과 신청 순서 보기</button></div>'};
  // 처음에는 다섯 건만, 맞지 않는 공고는 접어 둡니다.
