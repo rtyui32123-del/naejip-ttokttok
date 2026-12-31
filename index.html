@@ -741,9 +741,10 @@ function priceText(x){const a=won(x.priceMin),b=won(x.priceMax);if(a&&b&&a!==b)r
 const SITES={applyhome:{name:'청약홈',url:'https://www.applyhome.co.kr',hours:'접수 09:00~17:30',steps:['공고문에서 자격과 분양가를 확인합니다.','청약홈에 인증서로 로그인합니다.','청약신청 메뉴에서 이 단지와 주택형을 고릅니다.','거주지, 무주택 기간, 부양가족 수를 입력하고 제출합니다.','청약신청 내역에서 접수 여부를 확인합니다.']},
 sh:{name:'SH 인터넷청약',url:'https://www.i-sh.co.kr',hours:'',steps:['SH 누리집에서 모집공고문과 단지별 물량을 확인합니다.','SH 인터넷청약시스템에 인증서로 로그인합니다.','단지와 면적을 고르고 세대 구성, 소득, 자산을 입력합니다.','제출 후 접수 내역을 확인하고 서류심사 대상자 발표를 기다립니다.']},
 lh:{name:'LH청약플러스',url:'https://apply.lh.or.kr',hours:'',steps:['LH청약플러스에서 공고문을 확인합니다.','인증서로 로그인해 단지와 주택형을 고릅니다.','자격 정보를 입력하고 제출한 뒤 접수 내역을 확인합니다.']},
+hug:{name:'HUG 안심전세포털',url:'https://www.khug.or.kr/jeonse/index.jsp',hours:'',steps:['컴퓨터(PC)에서 HUG 안심전세포털을 엽니다. 휴대폰으로는 신청할 수 없습니다.','든든전세주택 공고문과 집 목록에서 위치와 보증금을 비교합니다.','인증서로 로그인해 한 집만 골라 신청합니다.','접수 내역을 확인하고, 서류제출 대상자 발표일에 다시 들어가 봅니다.']},
 local:{name:'공급 기관',go:'공고 보고 신청하기',url:'https://www.myhome.go.kr',hours:'',steps:['공고문에서 자격과 신청 방법(인터넷, 방문, 우편)을 확인합니다.','공고문에 적힌 기관의 청약센터에 회원가입하거나 로그인합니다.','단지와 유형을 고르고 자격 정보를 입력합니다.','접수 기간이 끝나기 전에 접수 내역을 확인합니다.']}};
 const goText=s=>s.go||s.name+'에서 신청하기';
-const isRentSite=x=>x.site==='sh'||x.site==='lh'||x.site==='local';
+const isRentSite=x=>x.site==='sh'||x.site==='lh'||x.site==='hug'||x.site==='local';
 const TODO=['공고문 원문 읽기','통장 가입 기간·예치금 확인','인증서 로그인 확인','계약금 자금 계획','신청 완료'];
 /* 인터넷 접수 없이 방문만 받는 공고: 자료의 태그로 표시 */
 /* 카드 태그 설명. 카드에서 누르면 바로 아래, 신청 방법 탭 용어 화면에는 모아서 보임 */
@@ -760,6 +761,9 @@ const TERM=[
 [/50년임대/,'50년 임대','무주택 세대에게 오랫동안 빌려주는 공공임대입니다. 정해진 기간마다 다시 계약합니다.'],
 [/집주인임대/,'집주인임대','개인이 가진 집을 LH가 맡아 대신 빌려주는 임대주택입니다. 신청은 LH에 합니다.'],
 [/매입임대/,'매입임대','공공기관이 이미 지은 집을 사들여 빌려주는 임대주택입니다.'],
+[/든든전세/,'든든전세','주택도시보증공사(HUG)가 집주인 대신 보증금을 물어준 집을 사들여 전세로 빌려주는 공공임대입니다. 소득과 자산을 보지 않아 경쟁이 매우 높습니다.'],
+[/^소득·자산 안 봄$/,'소득·자산 안 봄','소득이나 재산이 많아도 무주택이면 신청할 수 있는 공고입니다.'],
+[/^PC로만 신청$/,'PC로만 신청','휴대폰으로는 신청할 수 없습니다. 컴퓨터와 인증서를 미리 준비하세요.'],
 [/임대 전세/,'공공 전세','월세 없이 보증금만 내는 공공임대입니다. SH의 장기전세와 미리내집이 여기에 듭니다.'],
 [/^분양가상한제$/,'분양가상한제','땅값과 건축비를 따져 분양가를 일정 금액 아래로 묶은 집입니다. 시세보다 쌀 수 있는 대신 되팔기와 재당첨이 제한되고, 직접 살아야 하는 기간이 붙기도 합니다.'],
 [/^투기과열지구$/,'투기과열지구','서울 전체와 경기 일부에 걸린 규제입니다. 1순위는 세대주이면서 통장 가입 기간이 2년 이상이어야 하고, 당첨되면 10년 동안 다른 청약에 제한을 받습니다. 대출 한도도 낮습니다.'],
@@ -857,13 +861,15 @@ const isHM=s=>/^\d{2}:\d{2}$/.test(s||'');
 function lateToday(x){if(!x.site||x.site==='applyhome')return nowHM()>='17:30';return isHM(x.closeTime)&&today()===x.end&&nowHM()>=x.closeTime}
 function opensAt(x,t){const o=!x.site||x.site==='applyhome'?'09:00':(isHM(x.openTime)&&t===x.start?x.openTime:'');return o&&nowHM()<o?o:''}
 function closesAt(x){return !x.site||x.site==='applyhome'?'17:30':(isHM(x.closeTime)?x.closeTime:'')}
-function canToday(x,t){return !offDay(t)&&!lateToday(x)}
+/* anyday: 주말에도 인터넷으로 받는 공고 */
+function canToday(x,t){return (x.anyday||!offDay(t))&&!lateToday(x)}
 // 마지막 날 접수 시각이 지나 더는 넣을 수 없는 공고
 function doneFor(x,t){const s=stateOf(x,t);return (s==='last'||s==='open')&&!canToday(x,t)&&!nextOpen(t,x.end)}
 function nextOpen(t,end){for(let d=addDay(t,1);d<=end;d=addDay(d,1))if(!offDay(d))return d;return ''}
 function stateOf(x,t){if(!isDate(x.start)||!isDate(x.end))return null;if(x.end<t)return 'ended';if(x.startUnknown)return 'soon';if(x.start<=t)return x.end===t?'last':'open';return 'soon'}
 const GUS=['강남구','강동구','강북구','강서구','관악구','광진구','구로구','금천구','노원구','도봉구','동대문구','동작구','마포구','서대문구','서초구','성동구','성북구','송파구','양천구','영등포구','용산구','은평구','종로구','중구','중랑구'];
-function inRegion(x,k,gu){const r=String(x.region||''),d=String(x.district||'');if(k==='seoul')return r==='서울'&&(!gu||d.indexOf(gu)>=0||d.indexOf('전역')>=0);if(k==='gi')return r==='경기'||r==='인천';return ['서울','경기','인천'].indexOf(r)>=0}
+/* regions: 한 공고가 여러 시·도의 집을 함께 모집할 때 */
+function inRegion(x,k,gu){const r=String(x.region||''),d=String(x.district||'');if(Array.isArray(x.regions)&&k==='gi')return x.regions.some(v=>v==='경기'||v==='인천');if(k==='seoul')return r==='서울'&&(!gu||d.indexOf(gu)>=0||d.indexOf('전역')>=0);if(k==='gi')return r==='경기'||r==='인천';return ['서울','경기','인천'].indexOf(r)>=0}
 function isReg(x){return !!rowOf(x,'1순위 해당지역')}
 function need2(x){if(x.region!=='서울'||!isReg(x))return false;const c=Array.isArray(x.conditions)?x.conditions.join(' '):'',g=Array.isArray(x.tags)?x.tags.join(' '):'';return /서울 2년 이상/.test(c)||g.indexOf('투기과열지구')>=0}
 function localHere(x){if(x.region!=='서울')return false;const r=(S.prof||{}).seoul;return !(need2(x)&&r&&r!=='2+')}
@@ -1035,7 +1041,7 @@ function myDate(x){const t=today(),r=myRows(x);return (r.find(m=>m.end>=t)||r[r.
 function myEnd(x){const t=today(),r=myRows(x);return (r.find(m=>m.end>=t)||r[r.length-1]).end}
 function tel(p){p=String(p||'').replace(/[^0-9-]/g,'');if(p.indexOf('-')>=0)return p;if(/^1\d{7}$/.test(p))return p.slice(0,4)+'-'+p.slice(4);const m=/^(02|0\d{2})(\d{3,4})(\d{4})$/.exec(p);return m?m[1]+'-'+m[2]+'-'+m[3]:p}
 function syncKeep(t){S.keep=S.keep&&typeof S.keep==='object'?S.keep:{};const ids={};Object.keys(S.fav).forEach(i=>{ids[i]=1});Object.keys(S.todo).forEach(i=>{const o=S.todo[i]||{};if(Object.keys(o).some(k=>o[k]))ids[i]=1});
- (rows||[]).forEach(x=>{if(ids[x.id])S.keep[x.id]={id:x.id,name:x.name,region:x.region,district:x.district,site:x.site,url:x.url,openTime:x.openTime,closeTime:x.closeTime,start:x.start,end:x.end,winner:x.winner,schedule:x.schedule,kind:x.kind,tags:x.tags,conditions:x.conditions,startUnknown:x.startUnknown}});
+ (rows||[]).forEach(x=>{if(ids[x.id])S.keep[x.id]={id:x.id,name:x.name,region:x.region,district:x.district,site:x.site,url:x.url,openTime:x.openTime,closeTime:x.closeTime,start:x.start,end:x.end,winner:x.winner,schedule:x.schedule,kind:x.kind,tags:x.tags,conditions:x.conditions,startUnknown:x.startUnknown,anyday:x.anyday}});
  Object.keys(S.keep).forEach(i=>{const k=S.keep[i]||{},last=(Array.isArray(k.schedule)?k.schedule:[]).reduce((m,s)=>{const d=s&&(isDate(s.end)?s.end:s.date);return isDate(d)&&d>m?d:m},isDate(k.winner)?k.winner:String(k.end||''));if(!ids[i]||!isDate(k.start)||!isDate(k.end)||!isDate(last)||diff(t,last)>((S.todo[i]||{}).r==='won'?45:7))delete S.keep[i]});save()}
 /* 발표 뒤: S.todo[id].r 에 won·wait·lost */
 function resOf(x,t,r,site){const rent=kindOf(x)==='rent',ct=rowOf(x,'계약'),dp=rent?'':downPay(x);
