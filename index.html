@@ -1036,8 +1036,9 @@ async function sendShare(title,text,url){if(navigator.share){try{await navigator
  showAlertMsg()}
 function shareCmp(){const t=today(),L=(S.cmp||[]).map(i=>(rows||[]).find(x=>x.id===i)).filter(x=>x&&stateOf(x,t)&&stateOf(x,t)!=='ended');if(L.length<2)return;
  sendShare('청약 공고 비교','[청약 비교]\n'+L.map(x=>'· '+x.name+' ('+[x.region,x.district].filter(Boolean).join(' ')+') '+(Number(x.priceMin)>0?priceText(x)+', ':'')+'접수 '+(x.startUnknown?'~ '+fmtD(x.end):span(x.start,x.end))).join('\n'),HOME+'#c-'+L.map(x=>x.id).join('.'))}
-async function shareIt(id){const x=(rows||[]).find(r=>r.id===id);if(!x)return;const url=HOME+'#g-'+id;
- const text=['[청약] '+x.name,[x.region,x.district,x.dong].filter(Boolean).join(' ')+(x.kind?' · '+x.kind:''),(x.priceLabel||'분양가')+' '+(priceText(x)||x.priceNote||'공고문 확인'),'접수 '+(x.startUnknown?'시작일 미확인 ~ '+fmtD(x.end):span(x.start,x.end))+(isDate(x.winner)?' · 발표 '+fmtD(x.winner):'')].join('\n');
+async function shareIt(id){const x=(rows||[]).find(r=>r.id===id);if(!x)return;const url=HOME+'data/g/'+id+'.html',t=today();
+ const st=isReg(x)?[['특별공급','특별공급'],['1순위 해당지역','1순위(그 지역 거주)'],['1순위 경기지역','1순위(경기 거주)'],['1순위 기타지역','1순위(다른 지역)'],['2순위','2순위']].map(k=>{const s=rowOf(x,k[0]);return s&&(endOf(s)>t||endOf(s)===t&&canToday(x,t))?k[1]+' '+span(s.date,endOf(s)):''}).filter(Boolean):[],tip=(Array.isArray(x.tags)?x.tags:[]).filter(g=>/^(PC로만 신청|방문 접수|소득·자산 안 봄)$/.test(g));
+ const text=['[청약] '+x.name,[x.region,x.district,x.dong].filter(Boolean).join(' ')+(x.kind?' · '+x.kind:''),(x.priceLabel||'분양가')+' '+(priceText(x)||x.priceNote||'공고문 확인'),'접수 '+(x.startUnknown?'시작일 미확인 ~ '+fmtD(x.end):span(x.start,x.end))+(x.site&&x.site!=='applyhome'&&isHM(x.closeTime)?' '+x.closeTime+' 마감':''),...st.map(s=>'· '+s),isDate(x.winner)?'발표 '+fmtD(x.winner):'',tip.length?'※ '+tip.join(', '):''].filter(Boolean).join('\n');
  sendShare(x.name,text,url)}
 function renderShared(t){const B=$('shared'),id=sharedId(),cs=sharedCmp();$('shared-h').textContent=cs.length?'공유받은 비교':location.hash===landed?'공유받은 공고':'고른 공고';
  if(cs.length&&rows!==null){B.hidden=false;const L=cs.map(i=>rows.find(x=>x.id===i)).filter(x=>x&&stateOf(x,t)&&stateOf(x,t)!=='ended'),lost=cs.length-L.length;

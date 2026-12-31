@@ -364,6 +364,8 @@ async function main() {
     await writeFile(FILE, JSON.stringify({ updatedAt: KEY ? t : cur.updatedAt, listings }, null, 1) + '\n');
     console.log(`저장: ${listings.length}건 (이전 ${old.length}건)`);
   } else console.log('변동 없음');
+  // 카톡 미리보기용 쪽. 실패해도 공고 갱신은 그대로 둡니다.
+  try { const { writePages } = await import('./pages.mjs'); await writePages(listings, t); } catch (e) { console.log('공유용 쪽은 건너뜁니다:', e.message); }
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) main().catch((e) => { console.error(e); process.exit(1); });
