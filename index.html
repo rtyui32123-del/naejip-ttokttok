@@ -704,6 +704,17 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
     <dl class="terms" id="terms"></dl>
   </div>
   <div class="panel" data-bp="apply" style="margin-top:16px">
+    <h2>당첨이 취소되는 흔한 이유</h2>
+    <p class="sub">2022년부터 2026년 7월까지 나온 부적격 판정 3만 2,646건을 이유별로 나눈 것입니다. 신청하기 전에 이 네 가지를 다시 보세요.</p>
+    <ol class="steps">
+      <li><b>가족이 가진 집 (20.9%)</b>같은 등본의 가족과 배우자의 집, 분양권, 입주권까지 셉니다. 가족에게 먼저 물어보고 청약홈의 청약자격확인에서 주택 소유를 조회하세요.</li>
+      <li><b>무주택 기간 (14.3%)</b>만 30세가 된 날부터 셉니다. 그 전에 혼인신고를 했으면 신고한 날부터이고, 집을 판 적이 있으면 판 뒤부터입니다.</li>
+      <li><b>부양가족 수 (9.3%)</b>나는 빼고 셉니다. 부모님은 3년 넘게 같은 등본에 있고 집이 없어야 합니다.</li>
+      <li><b>거주지 (7.1%)</b>해당지역은 그 지역에 살고 필요한 기간을 채운 사람만 고릅니다. 기간은 공고문마다 다릅니다.</li>
+    </ol>
+    <p class="sub">한국부동산원 자료를 다룬 보도의 수치이며 나머지는 다른 이유입니다. 아파트 공고 카드의 "신청 전에 틀리기 쉬운 곳"에서는 내가 넣은 값에 맞춰 보여 드립니다.</p>
+  </div>
+  <div class="panel" data-bp="apply" style="margin-top:16px">
     <h2>신청 버튼은 직접 눌러야 합니다</h2>
     <p class="sub">청약 접수는 본인 인증서로 로그인해 본인이 제출해야 효력이 있어 이 앱이 대신 넣지 않습니다. 대신 공고마다 내 접수일, 준비 체크리스트, 신청 사이트 바로가기를 붙여 두었습니다.</p>
   </div>
@@ -922,6 +933,16 @@ function myDay(x,t){if(!isReg(x)||x.startUnknown)return '';const r=myRows(x);if(
 const foldOpen={};
 function fold(x,k,n,body,sum){if(!body)return '';const key=x.id+'|'+k;return '<details class="fold box" data-f="'+esc(key)+'"'+(foldOpen[key]?' open':'')+'><summary>'+n+(sum?' <span>'+esc(sum)+'</span>':'')+'</summary>'+body+'</details>'}
 function planSum(x){const c=cashMin(x);return /원/.test(c)?'필요한 내 돈 '+c.replace(' (','부터 ('):''}
+/* 당첨이 취소되는 흔한 이유를 이 공고와 내가 넣은 값에 맞춰 보임 */
+function errHTML(x,t){if(!isReg(x)||doneFor(x,t))return '';const pv=x.kind==='민영 분양',z=zoneOf(x),L=[],lab=k=>{const o=S.calc[k]!==''&&S.calc[k]!=null?$('c-'+k).selectedOptions[0]:null;return o?o.textContent:''},a=(k,w)=>L.push('<li><b>'+k+'</b> '+w+'</li>');
+ a('가족의 집','같은 등본의 가족과 배우자가 가진 집, 분양권, 입주권도 셉니다. 배우자는 따로 살아도 봅니다. 청약홈의 청약자격확인에서 주택 소유를 조회해 보세요.');
+ if(pv){a('무주택 기간','만 30세가 된 날부터 셉니다. 그 전에 혼인신고를 했으면 신고한 날부터, 집을 판 적이 있으면 판 뒤부터입니다.'+(lab('home')?' 내 가점에 넣은 값은 <b>'+esc(lab('home'))+'</b>입니다.':''));
+ a('부양가족 수','나는 빼고 셉니다. 부모님은 3년 넘게 같은 등본에 있고 집이 없어야 하고, 만 30세 이상 자녀는 미혼이고 1년 넘게 같은 등본에 있어야 합니다.'+(lab('fam')?' 내 가점에 넣은 값은 <b>'+esc(lab('fam'))+'</b>입니다.':''))}
+ a('거주지',esc(liveNm())+'에 사는 것으로 보면 이 공고에서는 <b>'+esc(z)+'</b>입니다. 필요한 거주 기간을 못 채웠으면 달라지니 공고문에서 확인하고 고르세요.');
+ if(regOf(x)==='y')a('1순위 자격','규제지역이라 세대주가 신청해야 하고, 세대원 가운데 지난 5년 안에 당첨된 사람이 없어야 합니다.');
+ const w=isDate(x.winner)?(rows||[]).filter(r=>r.id!==x.id&&r.winner===x.winner&&isReg(r)).map(r=>r.name):[];
+ a('겹치는 신청',(w.length?'<b>'+esc(w.join(', '))+'</b>도 당첨자 발표일이 '+esc(fmtD(x.winner))+'로 같아 한 곳만 넣어야 합니다.':isDate(x.winner)?'당첨자 발표일이 '+esc(fmtD(x.winner))+'로 같은 다른 단지에는 함께 넣지 마세요.':'당첨자 발표일이 같은 단지에는 함께 넣지 마세요.'));
+ return '<ul class="c">'+L.join('')+'</ul><p class="sub" style="margin:8px 0 0">틀리게 넣으면 당첨돼도 취소될 수 있고, 수도권은 1년 동안 다른 분양에 당첨될 수 없습니다. '+(pv?'<a href="#gajeom" data-togv="calc">가점 다시 계산하기</a>':'정확한 요건은 공고문을 따르세요.')+'</p>'}
 /* 펼친 카드에서도 추천 탭과 같은 판정을 이유와 함께 보임 */
 function mineHTML(x,t){const s=stateOf(x,t);if(!s||s==='ended'||doneFor(x,t))return '';if(!hasProf())return '<div><h4>내 조건과 맞춰 보기</h4><p class="sub" style="margin:0"><a href="#chucheon">내 조건을 넣으면</a> 이 공고와 맞는 점과 주의할 점을 여기에 보여 드립니다.</p></div>';
  const j=judge(Object.assign({},x,{_s:s}),S.prof,gajeom());if(!j||!(j.ok.length+j.no.length))return '';
@@ -931,6 +952,7 @@ function moreHTML(x,t){const site=SITES[x.site]||SITES.applyhome,sc=Array.isArra
  mineHTML(x,t)+(Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4>'+condHtml(x)+'</div>':'')+
  '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(onsite(x)?'공고 보기 (방문 접수)':byMail(x)?'공고 보기 (이메일 접수)':goText(site))+'</a><small>'+(byMail(x)&&/^[\w.+-]+@[\w.-]+$/.test(String(x.mail||''))?'보낼 곳 <a href="mailto:'+esc(x.mail)+'">'+esc(x.mail)+'</a> (공고문과 맞는지 확인)'+(site.hours||x.phone?' · ':''):'')+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
  rk1HTML(x,t)+spHTML(x)+fold(x,'pl','돈 계획',planHTML(x),planSum(x))+fold(x,'li','당첨되면 생기는 제한',limHTML(x))+(x.kind==='민영 분양'&&isReg(x)?fold(x,'pa','지난 당첨 가점','<div class="pastin" data-p="'+esc(x.id)+'">'+pastIn(x)+'</div>'):'')+
+ fold(x,'er','신청 전에 틀리기 쉬운 곳',errHTML(x,t))+
  fold(x,'st',esc(byMail(x)?'이메일':onsite(x)?'방문':site.name)+' 신청 순서','<ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+(onsite(x)?STEPS_ONSITE:byMail(x)?STEPS_MAIL:noAcct(x)?STEPS_NOACCT:site.steps).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>')+
  '<div><h4>내 준비 상태</h4><div class="todo">'+TODO.map((l,i)=>'<label for="td-'+esc(x.id)+'-'+i+'"><input type="checkbox" id="td-'+esc(x.id)+'-'+i+'" data-todo="'+esc(x.id)+'" data-i="'+i+'"'+(td[i]?' checked':'')+'><span>'+esc(todoName(x,i))+'</span></label>'+(i===0&&/^https:/.test(String(x.url||''))?'<a class="td-a" href="'+esc(x.url)+'" target="_blank" rel="noopener">공고문 있는 곳 열기</a>':i===0&&x.site==='lh'?'<a class="td-a" href="https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancList.do?mi=1026" target="_blank" rel="noopener">LH 임대 공고 목록에서 찾기</a>':'')).join('')+'</div></div>'+
  (x.source?'<p class="sub" style="margin:0;font-size:12px">출처: '+esc(x.source)+'</p>':'')}
