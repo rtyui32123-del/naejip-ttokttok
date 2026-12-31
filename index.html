@@ -791,7 +791,10 @@ const termOf=s=>TERM.find(q=>q[0].test(String(s)));
 const tagPill=(s,c)=>termOf(s)?'<button type="button" class="pill tm'+c+'" data-tm="'+esc(s)+'" aria-expanded="false">'+esc(s)+'</button>':'<span class="pill'+c+'">'+esc(s)+'</span>';
 const onsite=x=>Array.isArray(x.tags)&&x.tags.indexOf('방문 접수')>=0;
 const STEPS_ONSITE=['공고문에서 자격과 접수 장소, 필요한 서류를 확인합니다.','서류를 떼고 신분증을 챙깁니다.','접수 기간 안에 접수 장소를 직접 찾아가 신청합니다.','접수증을 받아 두고 발표일을 확인합니다.'];
-function todoName(x,i){return i===3&&kindOf(x)==='rent'?'보증금 마련 계획':i===2&&onsite(x)?'신분증·서류 준비':i!==1?TODO[i]:noAcct(x)?'신청 자격·청약신청금 확인':kindOf(x)==='rent'?'신청 자격·소득 기준 확인':TODO[i]}
+/* 청약 사이트 대신 이메일로 받는 공고: 태그 '이메일 접수', 주소는 mail */
+const byMail=x=>Array.isArray(x.tags)&&x.tags.indexOf('이메일 접수')>=0;
+const STEPS_MAIL=['공고문에서 자격과 신청서 양식을 내려받습니다. 구글폼을 먼저 쓰라는 공고도 있습니다.','등본, 소득·자산 서류처럼 떼는 데 시간이 걸리는 것부터 준비합니다.','신청서에 서명하고, 서류를 공고문에 적힌 형식(PDF, 압축 파일 등)과 파일 이름으로 묶습니다.','마감 시각 전에 공고문에 적힌 주소로 보내고, 보낸 편지함에 첨부 파일이 들어 있는지 봅니다.','받았다는 답이 없으면 전화나 카카오톡 채널로 확인합니다.'];
+function todoName(x,i){if(byMail(x)&&(i===2||i===4))return i===2?'신청서·서류 파일 준비':'이메일 보내고 접수 확인';return i===3&&kindOf(x)==='rent'?'보증금 마련 계획':i===2&&onsite(x)?'신분증·서류 준비':i!==1?TODO[i]:noAcct(x)?'신청 자격·청약신청금 확인':kindOf(x)==='rent'?'신청 자격·소득 기준 확인':TODO[i]}
 function planOf(x){const c=Array.isArray(x.conditions)?x.conditions.join(' / '):'',g=k=>{const m=new RegExp(k+'\\s*(\\d{1,3})\\s*%').exec(c);return m?+m[1]:null},a=g('계약금'),b=g('중도금'),z=g('잔금');
  if(a!=null&&z!=null&&a+(b||0)+z===100)return {a:a,b:b||0,z:z,known:true};
  const p=(S.pay||{})[x.id]||{};const pa=p.a!=null&&p.a!==''?+p.a:a,pb=p.b!=null&&p.b!==''?+p.b:b;return pa!=null&&pb!=null&&pa+pb<=100?{a:pa,b:pb,z:100-pa-pb,known:false}:{a:pa,b:pb,z:null,known:false}}
@@ -922,9 +925,9 @@ function planSum(x){const c=cashMin(x);return /원/.test(c)?'필요한 내 돈 '
 function moreHTML(x,t){const site=SITES[x.site]||SITES.applyhome,sc=Array.isArray(x.schedule)?x.schedule:[],url=typeof x.url==='string'&&x.url.indexOf('https://')===0?x.url:site.url,td=S.todo[x.id]||{};
  return (sc.length?'<div><h4>일정</h4><ul class="sched">'+sc.map(s=>{const d=s&&s.date,e=s&&s.end,c=isDate(d)?((isDate(e)?e:d)<t?'past':(d<=t?'now':'')):'';return '<li class="'+c+'"><time class="num">'+esc(fmtD(d))+(isDate(e)?' ~ '+esc(fmtD(e)):'')+'</time><span>'+esc(s&&s.label)+'</span></li>'}).join('')+'</ul></div>':'')+
  (Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4><ul class="c">'+(/무순위/.test(String(x.kind||''))&&!x.conditions.some(c=>/무주택|통장 없이/.test(c))?'<li>청약통장과 가점 없이 추첨으로 뽑습니다. 무주택 세대만 신청할 수 있습니다.</li>':'')+x.conditions.map(c=>'<li>'+esc(noAcct(x)?String(c).replace('통장 가입 기간·예치금·거주 요건','신청 자격·거주 요건'):c)+'</li>').join('')+'</ul></div>':'')+
- '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(onsite(x)?'공고 보기 (방문 접수)':goText(site))+'</a><small>'+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
+ '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(onsite(x)?'공고 보기 (방문 접수)':byMail(x)?'공고 보기 (이메일 접수)':goText(site))+'</a><small>'+(byMail(x)&&/^[\w.+-]+@[\w.-]+$/.test(String(x.mail||''))?'보낼 곳 <a href="mailto:'+esc(x.mail)+'">'+esc(x.mail)+'</a> (공고문과 맞는지 확인)'+(site.hours||x.phone?' · ':''):'')+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
  rk1HTML(x,t)+spHTML(x)+fold(x,'pl','돈 계획',planHTML(x),planSum(x))+fold(x,'li','당첨되면 생기는 제한',limHTML(x))+(x.kind==='민영 분양'&&isReg(x)?fold(x,'pa','지난 당첨 가점','<div class="pastin" data-p="'+esc(x.id)+'">'+pastIn(x)+'</div>'):'')+
- fold(x,'st',esc(site.name)+' 신청 순서','<ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+(onsite(x)?STEPS_ONSITE:noAcct(x)?STEPS_NOACCT:site.steps).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>')+
+ fold(x,'st',esc(byMail(x)?'이메일':onsite(x)?'방문':site.name)+' 신청 순서','<ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+(onsite(x)?STEPS_ONSITE:byMail(x)?STEPS_MAIL:noAcct(x)?STEPS_NOACCT:site.steps).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>')+
  '<div><h4>내 준비 상태</h4><div class="todo">'+TODO.map((l,i)=>'<label for="td-'+esc(x.id)+'-'+i+'"><input type="checkbox" id="td-'+esc(x.id)+'-'+i+'" data-todo="'+esc(x.id)+'" data-i="'+i+'"'+(td[i]?' checked':'')+'><span>'+esc(todoName(x,i))+'</span></label>'+(i===0&&/^https:/.test(String(x.url||''))?'<a class="td-a" href="'+esc(x.url)+'" target="_blank" rel="noopener">공고문 있는 곳 열기</a>':i===0&&x.site==='lh'?'<a class="td-a" href="https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancList.do?mi=1026" target="_blank" rel="noopener">LH 임대 공고 목록에서 찾기</a>':'')).join('')+'</div></div>'+
  (x.source?'<p class="sub" style="margin:0;font-size:12px">출처: '+esc(x.source)+'</p>':'')}
 function card(x,t,fit){const st=stateOf(x,t);
@@ -1081,7 +1084,7 @@ function myDate(x){const t=today(),r=myRows(x);return (r.find(m=>m.end>=t)||r[r.
 function myEnd(x){const t=today(),r=myRows(x);return (r.find(m=>m.end>=t)||r[r.length-1]).end}
 function tel(p){p=String(p||'').replace(/[^0-9-]/g,'');if(p.indexOf('-')>=0)return p;if(/^1\d{7}$/.test(p))return p.slice(0,4)+'-'+p.slice(4);const m=/^(02|0\d{2})(\d{3,4})(\d{4})$/.exec(p);return m?m[1]+'-'+m[2]+'-'+m[3]:p}
 function syncKeep(t){S.keep=S.keep&&typeof S.keep==='object'?S.keep:{};const ids={};Object.keys(S.fav).forEach(i=>{ids[i]=1});Object.keys(S.todo).forEach(i=>{const o=S.todo[i]||{};if(Object.keys(o).some(k=>o[k]))ids[i]=1});
- (rows||[]).forEach(x=>{if(ids[x.id])S.keep[x.id]={id:x.id,name:x.name,region:x.region,district:x.district,site:x.site,url:x.url,openTime:x.openTime,closeTime:x.closeTime,start:x.start,end:x.end,winner:x.winner,schedule:x.schedule,kind:x.kind,tags:x.tags,conditions:x.conditions,startUnknown:x.startUnknown,anyday:x.anyday}});
+ (rows||[]).forEach(x=>{if(ids[x.id])S.keep[x.id]={id:x.id,name:x.name,region:x.region,district:x.district,site:x.site,url:x.url,openTime:x.openTime,closeTime:x.closeTime,start:x.start,end:x.end,winner:x.winner,schedule:x.schedule,kind:x.kind,tags:x.tags,conditions:x.conditions,startUnknown:x.startUnknown,anyday:x.anyday,mail:x.mail}});
  Object.keys(S.keep).forEach(i=>{const k=S.keep[i]||{},last=(Array.isArray(k.schedule)?k.schedule:[]).reduce((m,s)=>{const d=s&&(isDate(s.end)?s.end:s.date);return isDate(d)&&d>m?d:m},isDate(k.winner)?k.winner:String(k.end||''));if(!ids[i]||!isDate(k.start)||!isDate(k.end)||!isDate(last)||diff(t,last)>((S.todo[i]||{}).r==='won'?45:7))delete S.keep[i]});save()}
 /* 발표 뒤: S.todo[id].r 에 won·wait·lost */
 function resOf(x,t,r,site){const rent=kindOf(x)==='rent',ct=rowOf(x,'계약'),dp=rent?'':downPay(x);
@@ -1114,10 +1117,10 @@ function stage(x,t){const td=S.todo[x.id]||{},applied=!!td[4],md=myDate(x),site=
  if(t<md&&!x.startUnknown){const i=[0,1,2,3].find(k=>!td[k]);return {n:0,msg:'내 접수일 '+fmtD(md)+'까지 D-'+diff(md,t)+'. '+(i==null?'준비를 마쳤습니다. 접수일에 신청만 하면 됩니다.':'지금 할 일: '+todoName(x,i)+'.'),act:i===0?'공고 보러 가기':''}}
  if(x.startUnknown)return {n:0,msg:'접수 시작일이 확인되지 않은 공고입니다. '+fmtD(x.end)+' 마감이니 '+site.name+'에서 접수 기간을 먼저 확인하세요.',act:'접수 기간 확인하기'};
  if(t>=md&&t<=myEnd(x)&&!canToday(x,t)){const n=nextOpen(t,myEnd(x)),n2=n||nextOpen(t,x.end);return n?{n:1,msg:(offDay(t)?'오늘은 주말·공휴일이라 보통 접수하지 않습니다. ':'오늘 접수 시간은 끝났습니다. ')+(n===myEnd(x)?'마지막 접수일은 '+fmtD(n)+'입니다.':'다음 접수일은 '+fmtD(n)+'이고 '+fmtD(myEnd(x))+'까지입니다.'),act:''}:{n:1,msg:'내 접수일의 접수 시간이 끝났습니다. 신청하셨다면 아래 버튼을 눌러 주세요.'+(n2?' 신청하지 못했다면 '+fmtD(n2)+' 이후 접수 대상인지 공고문에서 확인하세요.':''),act:''}}
- if(t>=md&&t<=myEnd(x))return {n:1,msg:(md===myEnd(x)?'오늘이 내 접수일입니다. ':'지금이 내 접수 기간입니다 ('+fmtD(myEnd(x))+'까지). ')+(site.hours?site.hours.replace('접수 ','')+' 사이에 ':'')+'신청하세요.',act:onsite(x)?'공고 보고 방문하기':goText(site)};
+ if(t>=md&&t<=myEnd(x))return {n:1,msg:(md===myEnd(x)?'오늘이 내 접수일입니다. ':'지금이 내 접수 기간입니다 ('+fmtD(myEnd(x))+'까지). ')+(site.hours?site.hours.replace('접수 ','')+' 사이에 ':'')+'신청하세요.',act:onsite(x)?'공고 보고 방문하기':byMail(x)?'공고 보고 이메일 보내기':goText(site)};
  const shut=!canToday(x,t);if(shut&&!nextOpen(t,x.end))return {n:1,msg:'접수가 끝났습니다. 신청하셨다면 아래 버튼을 눌러 주세요.',act:''};
  const nx=(Array.isArray(x.schedule)?x.schedule:[]).find(s=>s&&isDate(s.date)&&(shut?s.date>t:s.date>=t)&&s.date<=x.end&&/순위|접수/.test(String(s.label||'')));
- return {n:1,msg:'접수 기간입니다 ('+fmtD(x.end)+'까지).'+(nx?' 남은 접수: '+fmtD(nx.date)+' '+nx.label+'.':''),act:onsite(x)?'공고 보고 방문하기':goText(site)}}
+ return {n:1,msg:'접수 기간입니다 ('+fmtD(x.end)+'까지).'+(nx?' 남은 접수: '+fmtD(nx.date)+' '+nx.label+'.':''),act:onsite(x)?'공고 보고 방문하기':byMail(x)?'공고 보고 이메일 보내기':goText(site)}}
 // 찜한 공고 가운데 오늘 해야 하거나 바로 다음 접수일인 것만 맨 위에. h: 오늘 꼭 할 일
 function urgeOf(x,t){const td=S.todo[x.id]||{},site=SITES[x.site]||SITES.applyhome;
  if(td[4]){const w=x.winner,k=docOf(x,t);if(td.d==='no'&&!td.r)return null;if(k&&k.live&&!td.r&&!(isDate(w)&&t>=w)){const z=t===k.e,on=k.q&&t>=k.q&&t>k.a;return {h:z?1:0,k:z?'0':'1',na:1,m:z?'오늘 서류 제출 마감':on?'지금 서류 제출 기간 ('+fmtD(k.e)+'까지)':t===k.a?'오늘 서류 대상자 발표':'서류 대상자가 발표됐습니다',s:site.name+'에서 대상인지 확인하세요. 대상인데 서류를 '+(k.e&&!z?fmtD(k.e)+'까지 ':'')+'내지 않으면 탈락합니다.',act:'대상자 확인하러 가기'}}
@@ -1128,7 +1131,7 @@ function urgeOf(x,t){const td=S.todo[x.id]||{},site=SITES[x.site]||SITES.applyho
  if(x.startUnknown){const d=diff(x.end,t);return d>=0&&d<=1?{h:1,k:'0',m:(d?'내일':'오늘')+' 접수 마감',s:'접수 시각을 확인하지 못했습니다. '+site.name+'에서 바로 확인하세요.',act:'확인하러 가기'}:null}
  const a=myDate(x),b=myEnd(x);
  if(t>=a&&t<=b&&canToday(x,t)){const n=nextOpen(t,b),o=opensAt(x,t),c=closesAt(x);if(n&&!o&&t!==a)return null;return n?{h:0,k:'1',m:(o?'오늘 '+o+'부터 접수 시작':'오늘 접수 시작'),s:fmtD(b)+'까지 신청할 수 있습니다.',act:'신청하러 가기'}:{h:1,k:'0',m:'오늘'+(c?' '+c+'까지':'')+' 신청해야 해요',s:(o?o+'부터 접수합니다. ':'')+'내 접수일이 오늘로 끝납니다.',act:'신청하러 가기'}}
- const nx=t<a?a:(t<=b?nextOpen(t,b):'');if(nx&&nx===nextOpen(t,nx)){const last=!nextOpen(nx,b),w=diff(nx,t)===1?'내일 '+fmtD(nx):fmtD(nx);return t<a||last?{h:0,k:'1',m:w+(last?(t<a&&a===b?' 하루만 접수':' 접수 마지막 날'):' 접수 시작'),s:onsite(x)?'신분증과 서류를 챙겨 접수 장소로 직접 가야 합니다.':'인증서 로그인이 되는지 오늘 미리 확인해 두세요.',act:'공고 보러 가기'}:null}
+ const nx=t<a?a:(t<=b?nextOpen(t,b):'');if(nx&&nx===nextOpen(t,nx)){const last=!nextOpen(nx,b),w=diff(nx,t)===1?'내일 '+fmtD(nx):fmtD(nx);return t<a||last?{h:0,k:'1',m:w+(last?(t<a&&a===b?' 하루만 접수':' 접수 마지막 날'):' 접수 시작'),s:onsite(x)?'신분증과 서류를 챙겨 접수 장소로 직접 가야 합니다.':byMail(x)?'이메일로 신청합니다. 서류를 떼는 데 시간이 걸리니 오늘 준비해 두세요.':'인증서 로그인이 되는지 오늘 미리 확인해 두세요.',act:'공고 보러 가기'}:null}
  return null}
 function renderUrge(){const U=$('urge'),t=today(),L=rows===null?[]:Object.keys(S.fav).map(i=>rows.find(r=>r.id===i)||(S.keep||{})[i]).filter(x=>x&&isDate(x.end)).map(x=>{const u=urgeOf(x,t),v=u&&!u.na?rival(x,t):'';if(v)u.s='찜한 다른 곳('+v+')과 발표일이 같아 둘 중 한 곳만 신청해야 합니다. '+u.s;return {x:x,u:u}}).filter(r=>r.u).sort((a,b)=>a.u.k.localeCompare(b.u.k)||myDate(a.x).localeCompare(myDate(b.x)));
  U.hidden=!L.length;U.classList.toggle('calm',!L.some(r=>r.u.h));

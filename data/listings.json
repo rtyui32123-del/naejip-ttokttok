@@ -2451,7 +2451,8 @@
    "source": "주거나침반 공고 정리",
    "closeTime": "18:00",
    "anyday": true,
-   "phone": "070-4355-5949"
+   "phone": "070-4355-5949",
+   "mail": "ablehub1@daum.net"
   },
   {
    "manual": true,
@@ -2511,7 +2512,8 @@
    "dong": "장안동",
    "winner": "2027-01-05",
    "anyday": true,
-   "phone": "070-4355-5949"
+   "phone": "070-4355-5949",
+   "mail": "ablehub1@daum.net"
   },
   {
    "manual": true,
@@ -2571,7 +2573,8 @@
    "dong": "창동",
    "winner": "2027-01-05",
    "anyday": true,
-   "phone": "070-4355-5949"
+   "phone": "070-4355-5949",
+   "mail": "ablehub1@daum.net"
   },
   {
    "manual": true,
@@ -2637,7 +2640,8 @@
    "source": "주거나침반 공고 정리",
    "closeTime": "23:59",
    "winner": "2027-02-12",
-   "anyday": true
+   "anyday": true,
+   "mail": "baekamfd@naver.com"
   },
   {
    "manual": true,
