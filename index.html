@@ -752,7 +752,7 @@ const TODO=['공고문 원문 읽기','통장 가입 기간·예치금 확인','
 const TERM=[
 [/^민영 분양$/,'민영 분양','건설사나 조합이 파는 아파트입니다. 가점과 추첨으로 뽑고, 지역과 면적에 맞는 예치금이 통장에 있어야 합니다.'],
 [/^공공 분양$/,'공공 분양','LH 같은 공공기관이 나서서 파는 아파트입니다. 무주택 세대만 신청할 수 있고, 청약통장에 오래 꾸준히 넣은 사람이 유리합니다.'],
-[/^무순위$/,'무순위','미계약이나 부적격으로 남은 집을 다시 뽑습니다. 청약통장과 가점 없이 추첨합니다.'],
+[/^무순위$/,'무순위','미계약이나 부적격으로 남은 집을 다시 뽑습니다. 청약통장과 가점 없이 추첨하며, 무주택 세대만 신청할 수 있습니다.'],
 [/오피스텔/,'오피스텔','아파트와 청약 방식이 다릅니다. 통장을 쓰지 않고 추첨하며, 청약신청금을 먼저 내는 경우가 많습니다.'],
 [/행복주택/,'행복주택','청년, 신혼부부, 고령자 등에게 주변 시세의 60~80%로 빌려주는 공공임대입니다. 소득과 자산 기준이 있습니다.'],
 [/^지분적립형$/,'지분적립형','처음에는 분양가의 25%만 내고 입주해 20년에 걸쳐 나머지 지분을 사는 분양입니다. 아직 사지 않은 지분에는 임대료를 내고, 되팔기와 거주 의무 제한이 일반 분양보다 깁니다.'],
@@ -792,7 +792,7 @@ function regOf(x){if(share25(x))return '';if(x.region==='서울')return 'y';if(x
 /* 당첨되면 생기는 제한. 규제지역은 모두 투기과열지구이기도 해서 재당첨 10년. 2026-12 확인: 전매는 주택법 시행령, 거주의무는 주택법 제57조의2 */
 /* 특별공급 유형별 세대수(자료의 sp). 내 유형은 맞춤 추천에 표시한 것 */
 const SPL={newlywed:'신혼부부',newborn:'신생아',first:'생애최초',multi:'다자녀',parent:'노부모 부양',inst:'기관추천',youth:'청년',move:'이전기관',etc:'기타'};
-const mySp=()=>{const p=(S.prof||{}).sp||{};return Object.keys(SPL).filter(k=>p[k])};
+const mySp=()=>{const p=(S.prof||{}).sp||{};if(ownsHome())return [];return Object.keys(SPL).filter(k=>p[k])};
 const spQ=(x,k)=>isObj(x.spq)&&isObj(x.spq[k])&&x.spq[k].u>0?rateT(x.spq[k]):'';
 function spMine(x){if(!isObj(x.sp))return '';const m=mySp();return m.map(k=>SPL[k]+' '+(Number(x.sp[k])||0).toLocaleString('ko-KR')+'세대'+(spQ(x,k)?' ('+spQ(x,k).replace(/ \(.*/,'')+')':'')).join(' · ')}
 function spHTML(x){if(!isObj(x.sp))return '';const L=Object.keys(SPL).filter(k=>Number(x.sp[k])>0),m=mySp();if(!L.length)return '';
@@ -875,7 +875,9 @@ function isReg(x){return !!rowOf(x,'1순위 해당지역')}
 function need2(x){if(x.region!=='서울'||!isReg(x))return false;const c=Array.isArray(x.conditions)?x.conditions.join(' '):'',g=Array.isArray(x.tags)?x.tags.join(' '):'';return /서울 2년 이상/.test(c)||g.indexOf('투기과열지구')>=0}
 function localHere(x){if(x.region!=='서울')return false;const r=(S.prof||{}).seoul;return !(need2(x)&&r&&r!=='2+')}
 function rowOf(x,k){return (Array.isArray(x.schedule)?x.schedule:[]).find(s=>s&&String(s.label||'').indexOf(k)>=0&&isDate(s.date))||null}
-function hasSp(){const p=(S.prof||{}).sp||{};return Object.keys(p).some(k=>p[k])}
+/* 집이 있으면 특별공급·공공·무순위는 신청할 수 없음 */
+const ownsHome=()=>(S.prof||{}).home==='no'||!(S.prof||{}).home&&!!(S.dates||{}).own;
+function hasSp(){const p=(S.prof||{}).sp||{};return !ownsHome()&&Object.keys(p).some(k=>p[k])}
 function endOf(s){return isDate(s.end)?s.end:s.date}
 function myRows(x){const o=[];if(isReg(x)){const sp=rowOf(x,'특별공급');if(sp&&hasSp())o.push({date:sp.date,end:endOf(sp),label:'특별공급 접수일'});const g=rowOf(x,localHere(x)?'해당지역':'기타지역');if(g)o.push({date:g.date,end:endOf(g),label:localHere(x)?'서울 거주자 1순위 접수일':(x.region==='서울'?'서울 거주 2년 미만 1순위 접수일':'서울 거주자는 기타지역 1순위')})}
  if(!o.length)o.push({date:x.start,end:x.end,label:'접수일'});return o}
@@ -896,7 +898,7 @@ function fold(x,k,n,body,sum){if(!body)return '';const key=x.id+'|'+k;return '<d
 function planSum(x){const c=cashMin(x);return /원/.test(c)?'필요한 내 돈 '+c.replace(' (','부터 ('):''}
 function moreHTML(x,t){const site=SITES[x.site]||SITES.applyhome,sc=Array.isArray(x.schedule)?x.schedule:[],url=typeof x.url==='string'&&x.url.indexOf('https://')===0?x.url:site.url,td=S.todo[x.id]||{};
  return (sc.length?'<div><h4>일정</h4><ul class="sched">'+sc.map(s=>{const d=s&&s.date,e=s&&s.end,c=isDate(d)?((isDate(e)?e:d)<t?'past':(d<=t?'now':'')):'';return '<li class="'+c+'"><time class="num">'+esc(fmtD(d))+(isDate(e)?' ~ '+esc(fmtD(e)):'')+'</time><span>'+esc(s&&s.label)+'</span></li>'}).join('')+'</ul></div>':'')+
- (Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4><ul class="c">'+(/무순위/.test(String(x.kind||''))&&!x.conditions.some(c=>/무주택|통장 없이/.test(c))?'<li>청약통장과 가점 없이 추첨으로 뽑습니다. 무주택 세대만 받는 공고가 많습니다.</li>':'')+x.conditions.map(c=>'<li>'+esc(noAcct(x)?String(c).replace('통장 가입 기간·예치금·거주 요건','신청 자격·거주 요건'):c)+'</li>').join('')+'</ul></div>':'')+
+ (Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4><ul class="c">'+(/무순위/.test(String(x.kind||''))&&!x.conditions.some(c=>/무주택|통장 없이/.test(c))?'<li>청약통장과 가점 없이 추첨으로 뽑습니다. 무주택 세대만 신청할 수 있습니다.</li>':'')+x.conditions.map(c=>'<li>'+esc(noAcct(x)?String(c).replace('통장 가입 기간·예치금·거주 요건','신청 자격·거주 요건'):c)+'</li>').join('')+'</ul></div>':'')+
  '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(onsite(x)?'공고 보기 (방문 접수)':goText(site))+'</a><small>'+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
  rk1HTML(x,t)+spHTML(x)+fold(x,'pl','돈 계획',planHTML(x),planSum(x))+fold(x,'li','당첨되면 생기는 제한',limHTML(x))+(x.kind==='민영 분양'&&isReg(x)?fold(x,'pa','지난 당첨 가점','<div class="pastin" data-p="'+esc(x.id)+'">'+pastIn(x)+'</div>'):'')+
  fold(x,'st',esc(site.name)+' 신청 순서','<ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+(onsite(x)?STEPS_ONSITE:noAcct(x)?STEPS_NOACCT:site.steps).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>')+
@@ -1234,7 +1236,7 @@ function diagnose(){const P=S.prof||{},D=S.dates||{},F=S.fam||{},I=S.inc||{},t=t
  add('신생아 특별공급',[house(),first(),P.sp&&P.sp.newborn?['ok','2세 미만 자녀가 있는 것으로 표시했습니다. 뱃속 아기도 됩니다.']:['need','2세 미만 자녀(뱃속 아기 포함)가 있으면 신생아를 표시해 주세요.'],inc(/신생아/)]);
  add('다자녀 특별공급',[house(),half(),P.sp&&P.sp.multi?['ok','다자녀로 표시했습니다.']:+F.kid>=2?['chk','자녀 '+F.kid+'명을 넣었습니다. 미성년 자녀가 2명 이상이면 됩니다.']:['need','미성년 자녀가 2명 이상이면 다자녀를 표시해 주세요.']]);
  add('노부모 부양 특별공급',[house(),first(),F.par&&F.head||P.sp&&P.sp.parent?['chk','만 65세 이상 부모를 3년 넘게 같은 등본에서 모신 세대주여야 합니다.']:['need','부모님을 모시고 있으면 노부모 부양을 표시해 주세요.']]);
- add('무순위',[own?['no','무주택자만 받는 공고가 대부분입니다.']:house(),['ok','청약통장과 가점은 보지 않습니다. 그 지역에 사는 사람만 받는 공고가 있습니다.']]);
+ add('무순위',[own?['no','무주택 세대만 신청할 수 있습니다. 2025년 6월부터 바뀐 규칙입니다.']:house(),['ok','청약통장과 가점은 보지 않습니다. 그 지역에 사는 사람만 받는 공고가 있습니다.']]);
  add('공공임대·장기전세',[house(),inc(/행복주택|국민임대|미리내집|장기전세/)]);
  return out}
 // 진단 종류에 맞는 지금 공고. k: 목록 유형 필터 값
@@ -1291,7 +1293,7 @@ function gajeom(){const v=[S.calc.home,S.calc.fam,S.calc.acc];return v.every(x=>
 /* 특별공급 유형별 소득·자산 기준을 넘는지. 다자녀·노부모 민영은 소득표가 없어 보지 않음 */
 function spOver(x,k){const I=S.inc||{},w={newlywed:/신혼부부/,first:/생애최초/,newborn:/신생아/}[k];if(!w||!I.size||I.pay==null)return false;const V=RULES.filter(r=>r.sale&&/특별공급/.test(r.n)&&w.test(r.n)&&r.m(x)).map(r=>incJudge(r,I).st);return V.length>0&&V.every(v=>v==='over')}
 const spDone=x=>{const r=rowOf(x,'특별공급');return !!r&&endOf(r)<today()};
-function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
+function judge(x,P,g){let s=50,over=false,cap=0;const own=P.home==='no'||!P.home&&!!(S.dates||{}).own;const ok=[],no=[];
  const kind=String(x.kind||''),tags=Array.isArray(x.tags)?x.tags.join(' '):'',cond=Array.isArray(x.conditions)?x.conditions.join(' '):'';
  const rent=kind.indexOf('임대')>=0,etc=kindOf(x)==='etc',pvt=kind.indexOf('민간임대')>=0,pub=(rent&&!pvt)||kind.indexOf('공공 분양')>=0,free=(kind+tags).indexOf('무순위')>=0||etc||pvt,seoul=x.region==='서울';
  if(P.scope==='seoul'&&!seoul)return null;
@@ -1302,7 +1304,7 @@ function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
  if(P.want!=='any'&&((P.want==='rent')===rent)){s+=10;ok.push(rent?'원하시는 임대·전세입니다.':'원하시는 분양 주택입니다.')}
  const B=parseFloat(P.budget)*10000,pm=Number(x.priceMin);
  if(B>0){if(pm>0){if(B>=pm){s+=20;ok.push('가장 저렴한 주택형('+won(pm)+')이 예산 안에 들어옵니다.')}else{s-=45;no.push('가장 저렴한 주택형도 최고가 기준 '+won(pm)+'이라 예산을 넘습니다.')}}else if(rent){if(!(x.dep>0))no.push('보증금과 월세는 공고문에서 확인하세요.')}else no.push('금액이 확인되지 않아 공고문에서 봐야 합니다.')}
- const C=parseFloat(P.cash)*10000;if(C>0){const q=cashOk(x,pm,C);if(q===true){s+=8;ok.push('대출을 가장 많이 받으면 가진 돈으로 가장 저렴한 주택형까지 가능합니다.')}else if(q===false){s-=35;over=true;no.push('대출을 가장 많이 받아도 내 돈이 '+cashMin(x).replace(/ \(.*/,'')+' 필요해 가진 돈을 넘습니다.')}
+ const C=parseFloat(P.cash)*10000;if(C>0){const q=cashOk(x,pm,C);if(q===true&&own)no.push('집이 있으면 주택담보대출이 안 되거나 지금 집을 파는 조건이 붙을 수 있습니다. 은행에서 먼저 확인하세요.');else if(q===true){s+=8;ok.push('대출을 가장 많이 받으면 가진 돈으로 가장 저렴한 주택형까지 가능합니다.')}else if(q===false){s-=35;over=true;no.push('대출을 가장 많이 받아도 내 돈이 '+cashMin(x).replace(/ \(.*/,'')+' 필요해 가진 돈을 넘습니다.')}
   const dq=depOk(x,C);if(dq===true){s+=8;ok.push('확인된 가장 낮은 보증금('+won(x.dep)+')이 가진 돈 안에 들어옵니다.')}else if(dq===false)no.push('확인된 가장 낮은 보증금이 '+won(x.dep)+'이라 보증금 대출이 필요할 수 있습니다.')}
  if(seoul){s+=8;if(S.gu&&String(x.district||'').indexOf(S.gu)>=0){s+=10;ok.push('관심 지역으로 고른 '+S.gu+' 공고입니다.')}else if(!rent&&!free&&localHere(x))ok.push('서울 거주자라 해당지역으로 먼저 접수합니다.')}
  else if(!rent&&!free){s-=5;no.push('서울 거주자는 기타지역이라 배정 순서에서 밀릴 수 있습니다.')}
@@ -1313,7 +1315,7 @@ function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
   if(P.acct==='none'){s-=40;no.push('청약통장이 있어야 신청할 수 있습니다.')}
   else if(/24개월/.test(cond)&&(P.acct==='<6'||P.acct==='6-24')){s-=20;no.push('일반공급 1순위는 통장 가입 24개월이 필요합니다.')}
   else if(P.acct==='24+'){s+=5;ok.push('통장 가입 기간 요건을 채웠을 가능성이 높습니다.')}}
- const mine=Object.keys(SPN).filter(k=>P.sp[k]);
+ const mine=own?[]:Object.keys(SPN).filter(k=>P.sp[k]);
  // 임대는 자료의 대상(who)을 내 조건과 맞춰 봅니다.
  if(rent&&P.acct==='none'&&/통장 가입자|통장이 있어야/.test(cond)){s-=40;no.push('임대지만 청약통장이 있어야 신청할 수 있습니다.')}
  const wc=rent&&x.who?[P.sp.newlywed?'n':'',P.me||''].filter(Boolean):null;
@@ -1329,12 +1331,12 @@ function judge(x,P,g){let s=50,over=false;const ok=[],no=[];
  // 소득 기준 화면에 넣은 값이 있으면 임대 공고의 소득·자산 기준도 봅니다.
  if(rent&&freeInc(x)){s+=5;ok.push('소득과 자산을 보지 않는 임대입니다.')}
  const I=S.inc||{};if(rent&&I.size&&I.pay!=null){const V=RULES.filter(r=>!r.sale&&r.m(x)).map(r=>incJudge(r,I).st);if(V.length){if(V.every(v=>v==='over')){s-=35;over=true;no.push('넣어 둔 소득이나 자산이 이 유형의 기준을 넘습니다. 소득 기준 화면에서 확인하세요.')}else if(V.some(v=>v==='ok'||v==='part')){s+=5;ok.push('넣어 둔 소득과 자산이 기준 안에 들어옵니다.')}}}
- if(P.home==='no'){if(pub){s-=60;no.push('무주택 세대만 신청할 수 있습니다.')}else if(etc){ok.push('오피스텔·도시형은 집이 있어도 신청할 수 있는 경우가 많습니다.')}else if(pvt){s-=25;no.push('민간임대는 무주택자만 받는 물량이 많습니다. 공고문에서 확인하세요.')}else if(free){s-=25;no.push('무순위는 무주택자만 받는 공고가 많습니다. 공고문에서 확인하세요.')}else{s-=10;no.push('주택이 있으면 가점제에서 불리해 추첨제 물량만 기대할 수 있습니다.')}}
+ if(own){if(pub){s-=60;over=true;no.push('무주택 세대만 신청할 수 있습니다.')}else if(etc){ok.push('오피스텔·도시형은 집이 있어도 신청할 수 있는 경우가 많습니다.')}else if(pvt){s-=25;no.push('민간임대는 무주택자만 받는 물량이 많습니다. 공고문에서 확인하세요.')}else if(/임의공급/.test(kind+tags)){s-=5;no.push('임의공급은 집이 있어도 받는 곳이 있습니다. 공고문에서 확인하세요.')}else if(free){s-=60;over=true;no.push('무순위는 무주택 세대만 신청할 수 있습니다.')}else{s-=20;cap=69;no.push('집이 있으면 가점제는 어렵고, 추첨 물량도 무주택자에게 먼저 돌아가 남는 물량만 기대할 수 있습니다.'+(regOf(x)==='y'?' 규제지역이라 세대에 집이 두 채 이상이면 1순위로 넣을 수 없습니다.':''));if(Object.keys(SPN).some(k=>P.sp[k])&&/특별\s*[\d,]+/.test(String(x.unitsNote||'')))no.push('표시한 특별공급은 무주택 세대만 신청할 수 있습니다.')}}
  else if(P.home==='yes'&&pub){s+=5;ok.push('무주택 요건에 맞습니다.')}
  if(g!=null&&!rent&&!free){if(g>=60){s+=8;ok.push('가점 '+g+'점으로 가점제에서도 경쟁해 볼 수 있습니다.')}else if(g<40)no.push('가점 '+g+'점이라 추첨제 물량 중심으로 봐야 합니다.')}
  if(rk1Sum(x)){const r2=r2Of(x,today()),k=x.rk1.some(r=>r.q<r.u);if(r2&&k&&P.acct!=='none'){s+=5;ok.push('1순위 신청이 모자라 '+fmtD(r2.date)+' 2순위에 물량이 남아 있습니다.')}else if(r2&&!k){s-=20;no.push('1순위에서 모두 채워져 2순위 기회가 없을 수 있습니다.')}}
  if(x._s==='last'){s+=3;ok.push('오늘이 접수 마감일입니다.')}else if(x._s==='open')s+=3;
- return {s:Math.round(over?Math.min(s,44):s),ok:ok,no:no}}
+ return {s:Math.round(over?Math.min(s,44):cap?Math.min(s,cap):s),ok:ok,no:no}}
 function fillProf(){const P=S.prof;$('p-text').value=P.text||'';$('p-budget').value=P.budget||'';$('p-cash').value=P.cash||'';['want','home','seoul','acct','me','scope'].forEach(k=>{$('p-'+k).value=P[k]||(k==='want'?'any':k==='scope'?'metro':'')});Object.keys(SPN).forEach(k=>{$('p-sp-'+k).checked=!!P.sp[k]})}
 let recAll=false,recBad=false;
 function renderRec(){renderDiag();const R=$('rec');if(rows===null){R.innerHTML='<div class="note">'+(loadFailed?'공고를 불러오지 못했습니다.':'공고를 불러오는 중입니다.')+'</div>';return}
