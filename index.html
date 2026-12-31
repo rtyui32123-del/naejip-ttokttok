@@ -241,7 +241,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .sched li.past{color:var(--sub);text-decoration:line-through}
 .sched li.now{font-weight:700}
 .sched li.now time{color:var(--open)}
-.more ul.c{margin:0;padding-left:18px;font-size:14px}
+.more ul.c{margin:0;padding-left:18px;font-size:14px}.more .cg{margin:8px 0 2px;font-size:13px;font-weight:700}.more h4+.cg{margin-top:0}
 .todo{display:flex;flex-direction:column;gap:4px;font-size:14px}
 .todo label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
 .go{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -924,7 +924,7 @@ function fold(x,k,n,body,sum){if(!body)return '';const key=x.id+'|'+k;return '<d
 function planSum(x){const c=cashMin(x);return /원/.test(c)?'필요한 내 돈 '+c.replace(' (','부터 ('):''}
 function moreHTML(x,t){const site=SITES[x.site]||SITES.applyhome,sc=Array.isArray(x.schedule)?x.schedule:[],url=typeof x.url==='string'&&x.url.indexOf('https://')===0?x.url:site.url,td=S.todo[x.id]||{};
  return (sc.length?'<div><h4>일정</h4><ul class="sched">'+sc.map(s=>{const d=s&&s.date,e=s&&s.end,c=isDate(d)?((isDate(e)?e:d)<t?'past':(d<=t?'now':'')):'';return '<li class="'+c+'"><time class="num">'+esc(fmtD(d))+(isDate(e)?' ~ '+esc(fmtD(e)):'')+'</time><span>'+esc(s&&s.label)+'</span></li>'}).join('')+'</ul></div>':'')+
- (Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4><ul class="c">'+(/무순위/.test(String(x.kind||''))&&!x.conditions.some(c=>/무주택|통장 없이/.test(c))?'<li>청약통장과 가점 없이 추첨으로 뽑습니다. 무주택 세대만 신청할 수 있습니다.</li>':'')+x.conditions.map(c=>'<li>'+esc(noAcct(x)?String(c).replace('통장 가입 기간·예치금·거주 요건','신청 자격·거주 요건'):c)+'</li>').join('')+'</ul></div>':'')+
+ (Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4>'+condHtml(x)+'</div>':'')+
  '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(onsite(x)?'공고 보기 (방문 접수)':byMail(x)?'공고 보기 (이메일 접수)':goText(site))+'</a><small>'+(byMail(x)&&/^[\w.+-]+@[\w.-]+$/.test(String(x.mail||''))?'보낼 곳 <a href="mailto:'+esc(x.mail)+'">'+esc(x.mail)+'</a> (공고문과 맞는지 확인)'+(site.hours||x.phone?' · ':''):'')+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
  rk1HTML(x,t)+spHTML(x)+fold(x,'pl','돈 계획',planHTML(x),planSum(x))+fold(x,'li','당첨되면 생기는 제한',limHTML(x))+(x.kind==='민영 분양'&&isReg(x)?fold(x,'pa','지난 당첨 가점','<div class="pastin" data-p="'+esc(x.id)+'">'+pastIn(x)+'</div>'):'')+
  fold(x,'st',esc(byMail(x)?'이메일':onsite(x)?'방문':site.name)+' 신청 순서','<ol class="c" style="margin:0;padding-left:20px;font-size:14px">'+(onsite(x)?STEPS_ONSITE:byMail(x)?STEPS_MAIL:noAcct(x)?STEPS_NOACCT:site.steps).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>')+
@@ -955,6 +955,11 @@ const SZ={s:[0,59],m:[60,84],l:[85,1e4]};
 /* 임대 대상. 자료의 who: y 청년, n 신혼부부, s 한부모, o 고령자, l 저소득, * 누구나, ? 더 있거나 확인 안 됨. 없으면 ?로 봅니다 */
 const WHO={y:'청년',n:'신혼부부',s:'한부모',o:'고령자',l:'수급자·저소득'};
 /* 소득·자산 기준이 없는 임대: 태그로 확인된 것은 true, 정리 자료에만 없는 것은 null(확인 필요) */
+/* 조건이 다섯 줄 이상이면 종류별로 묶음. 적힌 문장은 그대로 두고 자리만 나눔 */
+const CG=['신청할 수 있는 사람','순위·가점','소득·자산','신청·서류','집·계약·입주'];
+function condKind(c){c=String(c);return /^(입주|거주 기간|기본 거주|최장|보증금|계약금|빈집|신규|재당첨|당첨되면|월세 없이|한 해 \d|집 한 채)/.test(c)?4:/^(\d(·\d)?순위|순위는|거주 지역별 순위|가점제 비율)/.test(c)?1:/^(공고일|\d+월 \d+일).*무주택|^무주택|^사는 지역|^만 \d/.test(c)?0:/소득|자산|자동차/.test(c)?2:/접수|신청서|이메일|우편|방문|PC에서|서류|면접|심사|신청되는지|한 곳|^특별공급 \d/.test(c)?3:/무주택|혼인|신혼|청년|한부모|고령자|대학생|거주자|통장|예치금|당첨 이력|가진 적/.test(c)?0:4}
+function condHtml(x){const L=x.conditions.map(c=>noAcct(x)?String(c).replace('통장 가입 기간·예치금·거주 요건','신청 자격·거주 요건'):String(c)),ul=a=>'<ul class="c">'+a.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>';if(/무순위/.test(String(x.kind||''))&&!L.some(c=>/무주택|통장 없이/.test(c)))L.unshift('청약통장과 가점 없이 추첨으로 뽑습니다. 무주택 세대만 신청할 수 있습니다.');
+ const G=CG.map((n,i)=>[n,L.filter(c=>condKind(c)===i)]).filter(g=>g[1].length);return L.length<5||G.length<2?ul(L):G.map(g=>'<p class="cg">'+g[0]+'</p>'+ul(g[1])).join('')}
 function freeInc(x){const g=(Array.isArray(x.tags)?x.tags:[]).join(' '),c=(Array.isArray(x.conditions)?x.conditions:[]).join(' ');return /소득·자산 안 봄/.test(g)?true:/소득·자산 기준이 없음/.test(c)?null:false}
 function whoOk(x,k){if(k==='f')return freeInc(x);const w=String(x.who||'?');return w.indexOf(k)>=0||w==='*'?true:w.indexOf('?')>=0?null:false}
 function whoText(x){const w=String(x.who||'');if(w==='*')return '무주택 세대 누구나';const a=Object.keys(WHO).filter(k=>w.indexOf(k)>=0).map(k=>WHO[k]);return a.length?a.join('·')+(w.indexOf('?')>=0?' 등':''):''}
