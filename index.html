@@ -831,7 +831,8 @@ let rows=null,loadFailed=false,meta=null,DB=null,alerts={},alertMsg='';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
+/* 한국 시각(UTC+9, 서머타임 없음). 한 번 그릴 때 수백 번 불려 가벼운 계산으로 */
+const kst=()=>new Date(Date.now()+324e5).toISOString(),today=()=>kst().slice(0,10);
 const isDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
 const utc=s=>{const p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])};
 const DOW=['일','월','화','수','목','금','토'];
@@ -974,7 +975,7 @@ function noAcct(x){return (!x.site||x.site==='applyhome')&&(kindOf(x)==='etc'||/
 function kindOf(x){const k=String(x.kind||''),g=(Array.isArray(x.tags)?x.tags.join(' '):'');if(k.indexOf('임대')>=0)return 'rent';if(/오피스텔|도시형|숙박/.test(k))return 'etc';if((k+g).indexOf('무순위')>=0||g.indexOf('취소분')>=0||g.indexOf('재공급')>=0)return 'free';return 'sale'}
 // 평일에 걸리는 공휴일(2027년 월력요항 기준). 해가 바뀌거나 임시공휴일이 생기면 더합니다.
 const HOLI=['2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-03','2027-05-05','2027-05-13','2027-07-19','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27'];
-const nowHM=()=>new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'});
+const nowHM=()=>kst().slice(11,16);
 const addDay=(s,n)=>new Date(utc(s)+n*864e5).toISOString().slice(0,10);
 function offDay(d){const w=new Date(utc(d)).getUTCDay();return w===0||w===6||HOLI.indexOf(d)>=0}
 // 청약홈은 매일 09:00~17:30, SH·LH는 첫날 여는 시각(openTime)과 마지막 날 닫는 시각(closeTime)만 따집니다.
