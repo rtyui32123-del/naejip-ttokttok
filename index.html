@@ -604,10 +604,12 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
   </div>
   <div class="panel" id="past" hidden style="margin-top:14px">
     <h2>지난 청약의 당첨 가점과 내 점수</h2>
-    <div class="calc"><label for="past-area">지역<select id="past-area"><option value="서울">서울</option><option value="경기">경기</option><option value="인천">인천</option></select></label></div>
+    <div class="calc"><label for="past-area">지역<select id="past-area"><option value="서울">서울</option><option value="경기">경기</option><option value="인천">인천</option></select></label>
+      <label for="past-sort">순서<select id="past-sort"><option value="">최근 발표부터</option><option value="low">최저 가점이 낮은 곳부터</option></select></label></div>
+    <p class="sub">최저 가점은 가점으로 당첨된 사람 가운데 가장 낮은 점수입니다. 내 점수가 이보다 높았다면 그때는 당첨될 수 있었다는 뜻입니다.</p>
     <div id="past-out" class="inc"></div>
     <button type="button" class="fav" id="past-more" style="align-self:flex-start" hidden>더 보기</button>
-    <p class="sub">한국부동산원 청약홈 공공데이터의 1순위 해당지역 결과입니다. 공급보다 신청이 적었던 주택형은 신청 수를 적었고, 추첨으로만 뽑거나 미달이면 가점이 없습니다. 최저 가점은 그 주택형에서 가점으로 당첨된 가장 낮은 점수이고, 다음 청약의 당첨을 뜻하지 않습니다.</p>
+    <p class="sub">한국부동산원 청약홈 공공데이터의 1순위 해당지역 결과입니다. 공급보다 신청이 적었던 주택형은 신청 수를 적었고, 추첨으로만 뽑거나 미달이면 가점이 없습니다. 지난 결과이며 다음 청약의 당첨을 뜻하지 않습니다.</p>
   </div>
   <div class="panel" id="gp-inc" hidden style="margin-top:14px">
     <h2>소득 기준에 맞을까</h2>
@@ -1385,9 +1387,12 @@ function pastSum(L,me,A){if(me==null)return '';const T=[];L.forEach(x=>x.types.f
 function pastHead(x,me,n1){const sl=spLine(x);return pastHead0(x,me,n1,sl?'<p><b>특별공급</b> '+esc(sl)+'</p>':'')}
 function pastHead0(x,me,n1,sp){if(x.types.length<2)return sp;const rg=(a,u)=>{const lo=Math.min(...a),hi=Math.max(...a);return n1(lo)+(hi>lo?'~'+n1(hi):'')+u},l=x.types.filter(t=>t.low).map(t=>+t.low),r=x.types.filter(t=>t.rate!=null).map(t=>+t.rate),k=l.filter(v=>me>=v).length;
  return '<p>'+esc([l.length?'최저 가점 '+rg(l,'점'):'',r.length?'경쟁률 '+rg(r,' 대 1'):''].filter(Boolean).join(' · ')||'가점 자료 없음')+(me!=null&&l.length?' <span class="pill '+(k?'open':'')+'">'+(k?'내 점수가 닿는 주택형 '+k+'개':'모두 내 점수보다 높음')+'</span>':'')+'</p>'+sp+'<details class="fold"><summary>주택형 '+x.types.length+'개 보기</summary>'}
-function renderPast(){if(!(past&&past.length)){$('past-out').innerHTML='<p>'+(past?'아직 받은 지난 결과가 없습니다.':'지난 결과를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.')+'</p>';$('past-more').hidden=true;return}const A=$('past-area').value,L=past.filter(x=>x.region===A),me=myScore(),n1=v=>Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
- $('past-out').innerHTML=spTable(L,A)+(me==null?'<p><span><a href="#gajeom" data-togv="calc">가점 계산</a>에서 세 항목을 채우면 내 점수와 비교해 드려요.</span></p>':'')+pastSum(L,me,A)+(L.length?L.slice(0,pastN).map(x=>'<div><h3>'+esc(x.name)+'</h3><p>'+esc([x.region,x.district].filter(Boolean).join(' '))+(isDate(x.winner)?' · '+esc(fmtD(x.winner))+' 발표':'')+'</p>'+pastHead(x,me,n1)+x.types.map(t=>'<p><b>'+esc(t.name)+'</b> '+esc([t.rate!=null?'경쟁률 '+n1(t.rate)+' 대 1':(t.req!=null?'신청 '+n1(t.req)+'건'+(t.units?' / 공급 '+n1(t.units)+'세대':''):''),t.low?'최저 가점 '+n1(t.low)+'점':(isDate(x.winner)&&x.winner>=today()?'가점은 발표 뒤 표시':'가점 자료 없음')].filter(Boolean).join(' · '))+(me!=null&&t.low?' <span class="pill '+(me>=t.low?'open':'')+'">'+(me>t.low?'내 점수가 '+n1(me-t.low)+'점 높음':me===t.low?'내 점수와 같음':'내 점수가 '+n1(t.low-me)+'점 낮음')+'</span>':'')+'</p>').join('')+(x.types.length>1?'</details>':'')+'</div>').join(''):'<p>이 지역의 최근 결과가 없습니다.</p>');
+function renderPast(){if(!(past&&past.length)){$('past-out').innerHTML='<p>'+(past?'아직 받은 지난 결과가 없습니다.':'지난 결과를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.')+'</p>';$('past-more').hidden=true;return}const A=$('past-area').value,lo=x=>Math.min(...x.types.filter(t=>t.low).map(t=>+t.low),999),L=past.filter(x=>x.region===A),me=myScore(),n1=v=>Number(v).toLocaleString('ko-KR',{maximumFractionDigits:2});
+ if($('past-sort').value==='low')L.sort((a,b)=>lo(a)-lo(b));
+ const sp=spTable(L,A),spTop=hasSp();
+ $('past-out').innerHTML=(spTop?sp:'')+(me==null?'<p><span><a href="#gajeom" data-togv="calc">가점 계산</a>에서 세 항목을 채우면 내 점수와 비교해 드려요.</span></p>':'')+pastSum(L,me,A)+(spTop?'':sp)+(L.length?L.slice(0,pastN).map(x=>'<div><h3>'+esc(x.name)+'</h3><p>'+esc([x.region,x.district].filter(Boolean).join(' '))+(isDate(x.winner)?' · '+esc(fmtD(x.winner))+' 발표':'')+'</p>'+pastHead(x,me,n1)+x.types.map(t=>'<p><b>'+esc(t.name)+'</b> '+esc([t.rate!=null?'경쟁률 '+n1(t.rate)+' 대 1':(t.req!=null?'신청 '+n1(t.req)+'건'+(t.units?' / 공급 '+n1(t.units)+'세대':''):''),t.low?'최저 가점 '+n1(t.low)+'점':(isDate(x.winner)&&x.winner>=today()?'가점은 발표 뒤 표시':'가점 자료 없음')].filter(Boolean).join(' · '))+(me!=null&&t.low?' <span class="pill '+(me>=t.low?'open':'')+'">'+(me>t.low?'내 점수가 '+n1(me-t.low)+'점 높음':me===t.low?'내 점수와 같음':'내 점수가 '+n1(t.low-me)+'점 낮음')+'</span>':'')+'</p>').join('')+(x.types.length>1?'</details>':'')+'</div>').join(''):'<p>이 지역의 최근 결과가 없습니다.</p>');
  $('past-more').hidden=L.length<=pastN}
+$('past-sort').addEventListener('change',()=>{pastN=5;renderPast()});
 $('past-area').addEventListener('change',()=>{pastN=5;renderPast()});$('past-more').addEventListener('click',()=>{pastN+=10;renderPast()});
 function setupInc(){const I=S.inc||{};$('inc-size').value=I.size?String(I.size):'';$('inc-dual').checked=!!I.dual;['pay','asset','land','car'].forEach(k=>$('inc-'+k).value=I[k]==null?'':I[k]);incCalc(false);
  $('v-gajeom').addEventListener('input',e=>{if(e.target.id.indexOf('inc-')===0)incCalc(true)})}
