@@ -202,7 +202,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 .fav{border-radius:999px}
 .fav.bell[aria-pressed="true"]{background:var(--soon-soft);border-color:var(--soon);color:var(--soon)}
 @media (max-width:640px){.chead{flex-direction:column;gap:8px}.chead>div:first-child{width:100%}.acts{justify-content:flex-start}.fav{padding:7px 14px}.seg button{padding:8px 14px}.filters input[type=search],.filters select{padding:8px;min-height:38px}.todo label,.spc label{padding:5px 0}.filters{gap:10px 12px}}
-.todo input,.spc input,#cal-mine,#cal-seoul{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto;margin:1px 0 0}
+.todo input,.spc input,#cal-mine,#cal-seoul,#cal-fit{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto;margin:1px 0 0}
 .plan .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .plan .ctl label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub);flex:1 1 120px}
 .plan select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px;font:inherit;font-size:14px;width:100%}
@@ -470,11 +470,13 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
     <button type="button" data-ck="apply" aria-pressed="false">신청하는 날</button>
     <button type="button" data-ck="win" aria-pressed="false">발표·계약</button>
   </div>
-  <div class="calbar" style="justify-content:flex-start;gap:4px 18px;margin-top:8px">
-    <label for="cal-mine"><input type="checkbox" id="cal-mine">찜한 공고만</label>
+  <div class="calbar" style="justify-content:flex-start;gap:4px 12px;margin-top:8px">
+    <label for="cal-fit" id="cal-fit-w" hidden><input type="checkbox" id="cal-fit">내 조건에 맞는 것만</label>
+    <label for="cal-mine"><input type="checkbox" id="cal-mine">찜만</label>
     <label for="cal-seoul"><input type="checkbox" id="cal-seoul">서울만</label>
   </div>
   <p class="sub" style="margin:6px 0 0">날짜를 누르면 그날 일정만, 이름을 누르면 공고를 볼 수 있습니다. 색이 진한 것은 내가 사는 곳에 맞춘 내 접수일입니다.</p>
+  <p class="sub" id="cal-note" role="status" style="margin:6px 0 0" hidden></p>
   <div class="cal" id="cal" style="margin-top:12px"><div class="note">공고를 불러오는 중입니다.</div></div>
   <div class="panel" id="up" hidden style="margin-top:16px">
     <h2>곧 나올 집</h2>
@@ -877,15 +879,17 @@ function calGrid(t,by,fin){const w=new Date(t+'T00:00:00Z').getUTCDay(),s=addDay
  o+=n?'<button type="button" class="cd'+c+'" data-cd="'+d+'" aria-pressed="'+(calDay===d)+'" aria-label="'+lab+' '+n+'건, '+esc(fmtD(d))+(mine?', 내 접수일 있음':'')+'"><b>'+lab+'</b> <span>'+n+'건</span></button>':'<span class="cd'+c+'"><b>'+lab+'</b></span>'}
  return '<div class="cgrid"><div class="cw" aria-hidden="true">'+'일월화수목금토'.split('').map(q=>'<span>'+q+'</span>').join('')+'</div><div class="cb" role="group" aria-label="날짜로 골라 보기">'+o+'</div></div>'}
 function renderCal(){const C=$('cal');if(rows===null){C.innerHTML='<div class="note">'+(loadFailed?'공고를 불러오지 못했습니다.':'공고를 불러오는 중입니다.')+'</div>';return}
- const t=today(),by={},fin={};
+ const t=today(),by={},fin={},ft=hasProf()&&!!S.calFit,cg=ft?gajeom():null;let cut=0;
  rows.forEach(x=>{const st=stateOf(x,t);if(!st||st==='ended'||!inRegion(x,S.calSeoul?'seoul':'metro'))return;if(S.calMine&&!S.fav[x.id]&&!alerts[x.id])return;
+  // 맞지 않음으로 판정된 공고를 뺌. 찜하거나 신청한 것은 남김
+  if(ft&&!S.fav[x.id]&&!(S.todo[x.id]||{})[4]){const j=judge(Object.assign({},x,{_s:st}),S.prof,cg);if(!j||j.s<45){cut++;return}}
   (Array.isArray(x.schedule)?x.schedule:[]).forEach(s=>{if(!s||!isDate(s.date))return;const last=isDate(s.end)?s.end:s.date;if(last<t)return;let d=s.date<t?t:s.date;if(d===t&&last>t&&/순위|접수|특별공급/.test(String(s.label||''))&&!canToday(x,t))d=nextOpen(t,last)||t;(by[d]=by[d]||[]).push({x:x,s:s,over:d===t&&last===t&&/순위|접수|특별공급/.test(String(s.label||''))&&!canToday(x,t)});if(last>d)(fin[last]=fin[last]||[]).push({x:x,s:s})})});
  // 보기: 신청하는 날(내 접수일, 임대·무순위 접수) 또는 발표·계약
  const isMine=e=>{const lab=String(e.s.label||'');return myRows(e.x).some(m=>m.date===e.s.date&&m.label!=='접수일')&&(lab.indexOf('특별공급')>=0?hasSp():lab.indexOf(zoneOf(e.x))>=0)};
  const K=S.calKind||'';if(K)[by,fin].forEach(by=>Object.keys(by).forEach(d=>{by[d]=by[d].filter(e=>{const l=String(e.s.label||'');return K==='win'?/발표|계약|서류/.test(l):isMine(e)||/특별공급/.test(l)&&hasSp()||!isReg(e.x)&&/접수/.test(l)&&(onsite(e.x)||!/고령자|방문/.test(l))});if(!by[d].length)delete by[d]}));
- document.querySelectorAll('#cal-kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ck===K));$('cal-seoul').checked=!!S.calSeoul;
+ document.querySelectorAll('#cal-kind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ck===K));$('cal-seoul').checked=!!S.calSeoul;$('cal-fit-w').hidden=!hasProf();$('cal-fit').checked=ft;$('cal-note').hidden=!ft;$('cal-note').textContent=ft?(cut?'내 조건에 맞지 않는 공고 '+cut+'건을 뺐습니다. 찜하거나 신청한 공고는 그대로 보입니다.':'내 조건에 맞지 않아 뺀 공고가 없습니다.'):'';
  const days=Object.keys(by).sort();
- if(!days.length){C.innerHTML='<div class="note">'+(S.calMine||K||S.calSeoul?'고른 조건에 맞는 남은 일정이 없습니다.':'남은 일정이 없습니다.')+'</div>';return}
+ if(!days.length){C.innerHTML='<div class="note">'+(S.calMine||K||S.calSeoul||ft?'고른 조건에 맞는 남은 일정이 없습니다.':'남은 일정이 없습니다.')+'</div>';return}
  [by,fin].forEach(by=>Object.keys(by).forEach(d=>{const g=[];by[d].forEach(e=>{const lab=String(e.s.label||''),mine=isMine(e),en=isDate(e.s.end)?e.s.end:'',o=g.find(q=>q.x.id===e.x.id&&q.end===en);if(o){o.labs.push(lab);o.mine=o.mine||mine;o.over=o.over&&e.over}else g.push({x:e.x,labs:[lab],end:en,mine:mine,over:e.over})});by[d]=g.filter(q=>!q.over).concat(g.filter(q=>q.over))}));
  const short=a=>{const r=a.filter(l=>/^일반공급 1순위 /.test(l)).map(l=>l.replace('일반공급 1순위 ','')),o=a.filter(l=>!/^일반공급 1순위 /.test(l));if(r.length)o.push('일반공급 1순위 '+r.join('·'));return o.join(', ')};
  const near=days.filter(d=>diff(d,t)<=7);if(calDay&&!by[calDay]&&!fin[calDay])calDay='';
@@ -1534,6 +1538,7 @@ $('shared').addEventListener('click',e=>{if(e.target.id!=='cmp-take')return;S.cm
 $('cmp-clear').addEventListener('click',()=>{S.cmp=[];save();render()});
 $('cmp-go').addEventListener('click',()=>{$('cmp').scrollIntoView({block:'start'});$('cmp-h').focus({preventScroll:true})});
 $('cal-kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.calKind=b.dataset.ck;calAll=false;calDay='';save();renderCal()});
+$('cal-fit').addEventListener('change',e=>{S.calFit=e.target.checked?1:0;save();renderCal()});
 $('cal-seoul').addEventListener('change',e=>{S.calSeoul=e.target.checked?1:0;save();renderCal()});
 $('cal').addEventListener('click',e=>{const c=e.target.closest('button[data-cd]'),k=e.target.id==='cal-back';if(c||k){const d=k?calDay:c.dataset.cd;calDay=k||calDay===d?'':d;renderCal();const b=$('cal').querySelector('[data-cd="'+d+'"]');if(b)b.focus({preventScroll:!k});return}if(e.target.id!=='cal-more')return;const n=$('cal').querySelectorAll('.day').length;calAll=true;renderCal();const d=$('cal').querySelectorAll('.day')[n],a=d&&d.querySelector('a');if(a)a.focus({preventScroll:true})});
 let mvReady=null;
