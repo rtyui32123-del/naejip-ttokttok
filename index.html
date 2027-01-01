@@ -174,7 +174,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 .filters>label[hidden]{display:none}
 #f-more{display:none}
 @media (max-width:640px){#f-more{display:block}.filters>label[for=f-q],.filters>label[for=f-gu],.filters>label[for=f-kind]{flex:1 1 calc(50% - 8px)}.filters:not(.wide)>label:not([for=f-q]):not([for=f-gu]):not([for=f-kind]){display:none}}
-@media (max-width:480px){.card .acts{gap:4px}.card .acts button{padding-left:9px;padding-right:9px;white-space:nowrap}#f-status{gap:4px}#f-status button{padding-left:9px;padding-right:9px}}
+@media (max-width:480px){.card .acts{gap:4px}.card .acts button{padding-left:9px;padding-right:9px;white-space:nowrap}#f-status{gap:4px}#f-status button{padding-left:9px;padding-right:9px}html.big #f-status{gap:3px}html.big #f-status button{padding-left:6px;padding-right:6px}}
 .list{display:flex;flex-direction:column;gap:12px}
 .note{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:14px 16px;color:var(--sub);font-size:14px}
 /* 화면 밖 카드는 다가갈 때 그림 */
@@ -374,7 +374,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 0 var(--line);padding:16px;display:flex;flex-direction:column;gap:14px}
 .panel h2{font-size:19px;}
 .panel p{margin:0}
-.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
 .calc label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
 .calc select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px;color:var(--ink)}
 .auto{background:var(--accent-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
@@ -404,7 +404,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px}
 .steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
 .steps b{display:block}
-.terms{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 20px}
+.terms{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px 20px}
 .terms dt{font-weight:700}
 .tq{margin-top:14px}.tq[hidden]{display:none}.tq label{display:block;font-size:13px;color:var(--sub)}.tq input{display:block;width:100%;max-width:420px;margin-top:4px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px;color:var(--ink);font:inherit;font-size:16px}.terms>div[hidden]{display:none}
 .terms dd{margin:0;color:var(--sub);font-size:14px}
@@ -1145,7 +1145,7 @@ function render(){const t=today();markNew();renderShared(t);renderGuide();render
  const metro=live.filter(x=>inRegion(x,'metro'));
  $('s-open').textContent=metro.filter(x=>x._s!=='soon'&&!doneFor(x,t)).length;
  $('s-soon').textContent=metro.filter(x=>x._s==='soon').length;
- const hr=homeReg(),hc=hr==='gi'?S.city:S.gu;$('s-songpa').textContent=live.filter(x=>inRegion(x,hr,hc)).length;$('s-gu-label').textContent=(hc||(hr==='gi'?'경기·인천':'서울'))+' 공고';
+ const hr=homeReg(),hc=hr==='gi'?S.city:S.gu;$('s-songpa').textContent=live.filter(x=>inRegion(x,hr,hc)).length;$('s-gu-label').textContent=hc?hc+' 공고':hr==='gi'?'경기·인천':'서울 공고';
  $('s-fav').textContent=live.filter(x=>S.fav[x.id]).length;
  renderCmp(live,t);
  const seen=Array.isArray(S.seen)?S.seen:[],rec=S.status==='recent',wk=/^rent-(.)$/.exec(S.kind||'');
