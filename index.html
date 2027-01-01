@@ -1591,29 +1591,36 @@ function renderRec(){renderDiag();drawPf();const R=$('rec');if(rows===null){R.in
 const MON='(\\d+(?:\\.\\d+)?)\\s*억(?:\\s*(\\d{1,4})\\s*(천|백|만))?|(\\d[\\d,]*)\\s*(천|백)?\\s*만';
 const monOf=(m,i)=>{if(m[i])return +m[i]+(m[i+1]?+m[i+1]*(m[i+2]==='천'?.1:m[i+2]==='백'?.01:.0001):0);const v=+String(m[i+3]).replace(/,/g,'');return v*(m[i+4]==='천'?.1:m[i+4]==='백'?.01:.0001)};
 const mon2=v=>String(Math.round(v*1e4)/1e4);
-function localParse(tx){const o={sp:{}};let m;tx=' '+tx+' ';const cut=re=>{const q=re.exec(tx);if(q)tx=tx.replace(q[0],' , ');return q},M=w=>new RegExp('(?:'+w+')[^\\d,.\\n]{0,8}(?:'+MON+')');
- while(cut(M('연봉|연\\s*소득|소득|월급|급여|월\\s*수입')));
- if(m=cut(M('현금|가진\\s*돈|모은\\s*돈|모아\\s*둔\\s*돈|모아둔\\s*현금|종잣돈|자기\\s*자본|자기\\s*자금|보유\\s*자금|자본금')))o.cash=mon2(monOf(m,1));
- let loan=0;if(!/대출\s*(을|까지)?\s*(포함|합|껴|끼)/.test(tx)&&(m=cut(M('대출'))))loan=monOf(m,1);
+/* "십억"·"2억 오천"·"8억5000"처럼 적은 금액을 숫자와 단위로 */
+const KN='일이삼사오육칠팔구',korMoney=t=>t.replace(/(^|[^가-힣])([이삼사오육칠팔구]?십)?([일이삼사오육칠팔구])?억/g,(a,p,t1,n)=>t1||n?p+((t1?(t1.length>1?KN.indexOf(t1[0])+1:1)*10:0)+(n?KN.indexOf(n)+1:0))+'억':a).replace(/(억\s*)([일이삼사오육칠팔구])\s*천/g,(a,p,n)=>p+(KN.indexOf(n)+1)+'천').replace(/(^|[^가-힣])([일이삼사오육칠팔구])\s*천\s*만/g,(a,p,n)=>p+(KN.indexOf(n)+1)+'천만').replace(/억\s*(\d{4})(?!\s*[\d만년천백])/g,'억 $1만');
+function localParse(tx){const o={sp:{}};let m;tx=' '+korMoney(tx)+' ';const cut=re=>{const q=re.exec(tx);if(q)tx=tx.replace(q[0],' , ');return q},M=w=>new RegExp('(?:'+w+')[^\\d,.\\n]{0,8}(?:'+MON+')');
+ while(cut(M('연봉|연\\s*소득|소득|월급|급여|월\\s*수입|공시\\s*(?:가격|가)?')));
+ /* 지금 사는 집의 보증금은 예산이 아님 */
+ const LV='(?:살(?:고|아|았|며|던)|산\\s*지|거주|사는)';while(cut(new RegExp('(?:보증금|전세|월세)[^\\d.,\\n]{0,4}(?:'+MON+')\\s*만?\\s*원?\\s*(?:짜리)?(?:에|로)?\\s*(?:전세|월세|반전세)?(?:로|에|에서)?\\s*'+LV))||cut(new RegExp('(?:'+MON+')\\s*만?\\s*원?\\s*(?:짜리)?\\s*(?:전세|월세|반전세)(?:로|에|에서)?\\s*'+LV)));
+ if(m=cut(M('현금|가진\\s*돈|모은\\s*돈|모아\\s*둔\\s*돈|모아둔\\s*현금|종잣돈|자기\\s*자본|자기\\s*자금|보유\\s*자금|자본금|\\s자금')))o.cash=mon2(monOf(m,1));
+ if((m=cut(M('자산')))&&!o.cash)o.cash=mon2(monOf(m,1));
+ let loan=0;if(!/대출\s*(을|까지)?\s*(포함|합|껴|끼)|대출[^.,\n]{0,4}받[^.,\n\d]{0,4}[\d억천백만\s]+까지/.test(tx)&&(m=cut(M('대출'))))loan=monOf(m,1);
+ if(!o.cash&&!/예산/.test(tx)&&(m=cut(new RegExp('(?:'+MON+')\\s*만?\\s*원?\\s*(?:정도|쯤|가량)?\\s*(?:은|는|이|가)?\\s*(?:있(?!으면)|모았|모아|모은)'))))o.cash=mon2(monOf(m,1));
  let mx=0;const re=/(\d+(?:\.\d+)?)\s*억(?:\s*(\d{1,4})\s*(천|백|만))?/g;while(m=re.exec(tx))mx=Math.max(mx,monOf(m,1));if(!mx&&loan&&o.cash)mx=+o.cash+loan;if(mx)o.budget=mon2(mx);
- const no=/무주택|집\s*(이|은|도)?\s*(없|한\s*번도\s*없)|주택\s*(이|은)?\s*없/.test(tx),own=/유주택|다주택|(^|[^\d])[1-9]\s*주택|집\s*(이|을|은|도)?\s*(한|두|세|\d)\s*채|집\s*(이|을|은)?\s*(있(?!었으면|으면)|보유|소유)|(주택|아파트|빌라)\s*(을|를|이|가|은|는)?\s*(한\s*채\s*)?(있(?!었으면|으면)|보유|소유)|자가\s*(보유|거주|있)/.test(tx);
+ const hx=tx.replace(/(부모님?|아버지|어머니|아빠|엄마|장인|장모님?|시댁|처가|친정)[^.,\n]{0,6}(집|주택|아파트|빌라)[^.,\n]{0,10}(있|계시|계신|보유|소유)/g,' '),no=/무주택|집\s*(이|은|도)?\s*(없|한\s*번도\s*없)|주택\s*(이|은)?\s*없/.test(hx),own=/유주택|다주택|(^|[^\d])[1-9]\s*주택|집\s*(이|을|은|도)?\s*(한|두|세|\d)\s*채|집\s*(이|을|은)?\s*(있(?!었|으면)|보유|소유)|(집|주택|아파트|빌라)\s*(을|를|이|가|은|는)?\s*((한|1)\s*채|하나)?\s*(를|가)?\s*(있(?!었|으면)|보유|소유|(갖|가지)고\s*(있(?!었|으면)|계))|자가\s*(보유|거주|있)/.test(hx);
  if(own&&!no)o.home='no';else if(no&&!own)o.home='yes';
  const wy=/(?:결혼|혼인)[^.,\n\d]{0,8}(\d+)\s*년/.exec(tx);
- if(/신혼|예비\s*(부부|신랑|신부)|결혼\s*(예정|준비|할)|곧\s*결혼/.test(tx)||wy&&+wy[1]<=7)o.sp.newlywed=1;
- if(/생애\s*최초|생애\s*첫|첫\s*집/.test(tx))o.sp.first=1;
+ const mar=/기혼|부부|남편|아내|와이프|신랑|결혼(했|한\s*지)/.test(tx);
+ if(/신혼(?!\s*(은|이|부부)?\s*(아니|아닌|아님|아닙|끝|지났|지나))|예비\s*(부부|신랑|신부)|예랑|예신|결혼\s*(예정|준비|할|앞)|곧\s*결혼|(내년|올해|내후년|다음\s*달|\d\s*월|봄|여름|가을|겨울)[^.,\n\d]{0,6}결혼(해요|합니다|하기|하는|하려|식)|(작년|재작년|지난해|지난달|올해|올봄|올가을)[^.,\n\d]{0,5}(결혼|혼인)|혼인\s*신고[^.,\n\d]{0,4}(작년|재작년|올해|지난)/.test(tx)||wy&&+wy[1]<=7)o.sp.newlywed=1;
+ if(/생애\s*최초|생애\s*첫|생초|첫\s*집/.test(tx))o.sp.first=1;
  if(/다자녀|(아이|자녀|애|아들|딸)\s*(가|는|이)?\s*(둘|셋|넷|[2-9](?!\s*(살|세|개월|년)))|(두|세|네)\s*(아이|자녀|남매|형제|자매)|[2-9]\s*자녀/.test(tx))o.sp.multi=1;
- if(/신생아|출산|임신|태아|갓난|돌\s*(전|지난)|(^|[^\d])[01]\s*(살|세)|\d+\s*개월\s*(된|짜리|아기)/.test(tx))o.sp.newborn=1;
+ if(/신생아|출산|임신|태아|갓난|돌\s*(전|지난)|(^|[^\d])[01]\s*(살|세)|(아기|애기|아가|아이|애|아들|딸|첫째|둘째|셋째|막내)[^\d.,\n]{0,4}(\d|1\d|2[0-3])\s*개월|(^|\D)(\d|1\d|2[0-3])\s*개월\s*(된|짜리)?\s*(아기|애기|아가|아이|아들|딸)/.test(tx))o.sp.newborn=1;
  if(/노부모|(부모님?|어머니|아버지|장인|장모님?)[^.,\n]{0,8}(모시|모셔|부양)/.test(tx))o.sp.parent=1;
- const w=tx.replace(/(전세|월세|임대)(로|에|에서|집에?서?)?\s*(살|거주|사는)/g,' '),r=/전세|월세|임대|행복주택|미리내집/.test(w),b=/분양|매수|내\s*집|사고\s*싶|매매/.test(w);if(r&&!b)o.want='rent';else if(b&&!r)o.want='buy';
+ const w=tx.replace(/(전세|월세|임대)(로|에|에서|집에?서?)?\s*(살(?!\s*(집|곳|만))|산\s*지|거주|사는)|(전세|월세)\s*(계약\s*)?(이|가)?\s*(만기|만료|끝나|빼|사기)/g,' '),r=/전세|월세|임대|행복주택|미리내집/.test(w),b=/분양|매수|내\s*집|사고\s*싶|매매|집\s*(을|를)?\s*(사(려|고|기|자)|장만|마련|구매|구입)/.test(w);if(r&&!b)o.want='rent';else if(b&&!r)o.want='buy';
  const G='서울|'+GUS.map(g=>g.length>2?g+'|'+g.slice(0,-1):g).join('|'),yr=(n,u)=>u==='년'?+n*12:+n;
  m=new RegExp('(?:'+G+')(?:(?!통장|청약|결혼|혼인|저축)[^.,\\n\\d]){0,12}(\\d+)\\s*(년|개월)').exec(tx)||new RegExp('(\\d+)\\s*(년|개월)\\s*(?:째|동안|넘게|이상)?\\s*(?:'+G+')\\s*(?:에|에서)?\\s*(?:거주|살)').exec(tx);
  if(m){const n=yr(m[1],m[2]);o.seoul=n>=24?'2+':n>=12?'1-2':'<1'}else if(/서울\s*토박이|서울에서\s*(태어|나고)/.test(tx))o.seoul='2+';
  if(!m){const c=CITY.map(v=>v.slice(0,-1)).join('|'),q=new RegExp('(인천|경기도?|'+c+')(시|군)?(?:(?!이사|희망|원|찾|통장|서울)[^.,\\n]){0,14}(거주|살고|살아|산다|사는|삽니다|살았)').exec(tx);if(q)o.live=q[1]==='인천'?'ic':/^경기/.test(q[1])?'gi':CITY.find(v=>v.slice(0,-1)===q[1])}
  m=/(?:통장|청약\s*저축|주택\s*청약|종합\s*저축)(?:(?!서울|결혼|혼인|거주)[^.,\n\d]){0,12}(\d+)\s*(년|개월)/.exec(tx)||/(\d+)\s*(년|개월)\s*(?:된|짜리|넘은|넘게\s*부은|부은|째)?\s*(?:청약)?\s*(?:통장|저축)/.exec(tx);
- if(/(통장|저축)\s*(이|은|도|을)?\s*(없|안\s*만|못\s*만)/.test(tx))o.acct='none';else if(m){const n=yr(m[1],m[2]);o.acct=n>=24?'24+':n>=6?'6-24':'<6'}
- const am=/(부모님?|어머니|아버지|자녀|아이|아들|딸)?[^\d.,\n]{0,4}(?:만\s*)?(\d{2})\s*(세|살)/.exec(tx),dm=/([2-9])0\s*대/.exec(tx),age=am&&!am[1]?+am[2]:dm?+dm[1]*10:0;
- if(/한\s*부모/.test(tx))o.me='s';else if(/수급자|차상위/.test(tx))o.me='l';else if(age>=65||/고령자/.test(tx))o.me='o';else if(!o.sp.newlywed&&!wy&&(/청년|대학생|사회\s*초년생|취업\s*준비/.test(tx)||/미혼/.test(tx))&&!(age>=40))o.me='y';
- if(/서울(에서|\s*안에서|\s*지역)?만/.test(tx))o.scope='seoul';
+ if(/(통장|저축)\s*(이|은|도|을)?\s*(아직|아예)?\s*(없|안\s*만|못\s*만)/.test(tx))o.acct='none';else if(m){const n=yr(m[1],m[2]);o.acct=n>=24?'24+':n>=6?'6-24':'<6'}
+ const am=/(부모님?|어머니|아버지|엄마|아빠|자녀|아이|애|아들|딸|첫째|둘째|막내)?[^\d.,\n]{0,4}(?:만\s*)?(\d{2})\s*(세|살)/.exec(tx),dm=/([2-9])0\s*대/.exec(tx),age=am&&!am[1]?+am[2]:dm?+dm[1]*10:0;
+ if(/한\s*부모/.test(tx))o.me='s';else if(/수급자|차상위/.test(tx))o.me='l';else if(age>=65||/고령자/.test(tx))o.me='o';else if(!o.sp.newlywed&&!wy&&(/청년|대학생|사회\s*초년생|취업\s*준비|취준/.test(tx)||/미혼/.test(tx)||am&&!am[1]&&age>=19&&!mar&&!o.sp.multi&&!o.sp.newborn&&!/아이|자녀|애기/.test(tx))&&!(age>=40))o.me='y';
+ if(/서울(에서|\s*안에서|\s*지역)?만(?!\s*(\d+\s*년|살았|살아|거주|쭉|계속))/.test(tx))o.scope='seoul';
  return o}
 function applyParsed(o){const P=S.prof,got=[];if(!o||typeof o!=='object')return got;
  const b=parseFloat(o.budget);if(isFinite(b)&&b>0&&b<1000){P.budget=String(b);got.push('예산 '+b+'억')}
