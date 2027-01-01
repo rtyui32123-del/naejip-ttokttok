@@ -214,6 +214,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 .plan .ctl label:first-child:nth-last-child(odd){flex-basis:100%}
 .plan td:last-child{padding-left:8px;text-align:right;font-weight:700;white-space:nowrap}
 .plan td small{display:block;color:var(--sub);font-size:12.5px}
+[data-wq]>.steps+*{margin-top:14px}[data-wq] h3+.sub{margin-top:4px}
 .eq{display:block;font-size:13px;color:var(--accent);min-height:0}.eq:empty{display:none}#yr-box{margin-bottom:10px}
 .pfm+.pfm{margin-top:-8px}.pfm[open]{padding-bottom:14px!important}.pfm .calc{margin-bottom:10px}.pfm>p{margin:0 0 10px}.fold.pfm>summary{font-size:15px;color:var(--ink)}.pfm>summary span{font-weight:400;font-size:13px;color:var(--sub);margin-left:4px}.fold.box.pfm.on>summary span{color:var(--accent);font-weight:700}
 .plan .fold{margin-top:10px}.fold>summary{cursor:pointer;font-size:13px;color:var(--sub);padding:12px 0;font-weight:600}.spn{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px}.spn li{border:1px solid var(--line);border-radius:999px;padding:3px 11px}.spn li.me{background:var(--open-soft);border-color:var(--open);color:var(--open)}.spn li span{font-size:12px}.fold.box{border:1px solid var(--line);border-radius:12px;padding:0 12px}.fold.box>summary{color:var(--ink);font-size:14px}.fold.box>summary span{display:block;font-weight:400;font-size:12.5px;color:var(--sub);padding-left:16px}.fold.box[open]{padding-bottom:12px}.fold.box:has(>.pastin:empty){display:none}.fold.box>.plan>h4:first-child,.fold.box>.pastin>h4:first-child{display:none}.more:has(.fold.box){gap:10px}.spt{background:var(--card)}.spt .spn{margin:8px 0}.plan h4.ln{margin-top:16px}html.big .plan tr{display:grid;grid-template-columns:1fr auto}.plan .lim tr{grid-template-columns:auto 1fr!important}html.big .plan tr>td:nth-child(2):not(:last-child){grid-row:2;grid-column:1/-1;border-top:0;padding-top:0}html.big .plan tr>td:nth-child(3){grid-row:1;grid-column:2}html.big .plan tr>th{padding-bottom:3px}html.big .plan small br{display:none}@media (max-width:340px){.plan tr{display:grid;grid-template-columns:1fr auto}.plan tr>td:nth-child(2):not(:last-child){grid-row:2;grid-column:1/-1;border-top:0;padding-top:0}.plan tr>td:nth-child(3){grid-row:1;grid-column:2}.plan tr>th{padding-bottom:3px}.plan small br{display:none}}.plan p{margin:8px 0 0;font-size:13px;color:var(--sub)}
@@ -696,6 +697,12 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
   </div>
   <div class="panel" id="won-guide" data-bp="won" hidden style="margin-top:14px">
     <h2>당첨된 뒤 할 일</h2>
+    <div class="seg" role="group" aria-label="내 결과 고르기" id="wp" style="margin-bottom:12px">
+      <button type="button" data-wp="win" aria-pressed="true">분양 당첨</button>
+      <button type="button" data-wp="wait" aria-pressed="false">분양 예비</button>
+      <button type="button" data-wp="rent" aria-pressed="false">공공임대</button>
+    </div>
+    <div data-wq="win">
     <ol class="steps">
       <li><b>서류 제출 기한 확인</b>발표 뒤 며칠 안에 내야 하는 경우가 많습니다. 공고문에서 기한과 방법, 서류의 발급 기준일을 먼저 보세요.</li>
       <li><b>기본 서류 떼기</b>주민등록등본과 초본, 가족관계증명서, 혼인관계증명서, 청약통장 순위확인서처럼 가점과 자격을 보여 주는 서류입니다. 특별공급은 소득 서류가 더 필요합니다. 정확한 목록은 공고문을 따르세요.</li>
@@ -706,8 +713,28 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
     </ol>
     <h3>포기하기 전에 알아둘 것</h3>
     <p class="sub">당첨된 통장은 계약하지 않아도 다시 쓸 수 없습니다. 규제지역이나 분양가상한제 주택은 당첨일부터 10년 동안 재당첨 제한을 받고, 같은 세대의 가족에게도 적용됩니다. 특별공급은 평생 한 번이 원칙이라 포기해도 기회를 쓴 것이 됩니다. 넣기 전에 돈 계획부터 세우세요.</p>
-    <h3>임대는 순서가 다릅니다</h3>
-    <p class="sub">공공임대는 서류 낼 사람을 먼저 뽑고, 서류를 받아 소득과 자산을 심사한 뒤에 당첨자를 발표합니다. 심사에 몇 달이 걸릴 수 있습니다.</p>
+    </div>
+    <div data-wq="wait" hidden>
+    <p class="sub" style="margin:0 0 12px">당첨자가 계약하지 않거나 자격이 안 맞아 남은 집을 예비 순번대로 줍니다.</p>
+    <ol class="steps">
+      <li><b>순번과 서류 기한 확인</b>청약홈 당첨조회에서 예비 순번을 보고, 공고문과 견본주택 안내에서 서류를 내는 날을 확인하세요. 예비도 서류를 내야 차례가 옵니다.</li>
+      <li><b>추첨 날짜 기다리기</b>당첨자 계약이 끝난 뒤 남은 집의 동·호수 추첨 날짜가 잡힙니다. 문자를 놓치지 않게 전화번호를 바꾸지 마세요.</li>
+      <li><b>가기 전에 정하기</b>추첨을 받고 계약하려면 그날 바로 계약금이 필요한 경우가 많습니다. 돈과 대출을 먼저 확인하고 갈지 정하세요.</li>
+      <li><b>추첨 받기</b>동·호수를 배정받으면 그때부터 당첨자로 봅니다. 마음에 안 드는 층이 나와 계약하지 않아도 통장을 다시 쓸 수 없고, 재당첨 제한도 받을 수 있습니다.</li>
+    </ol>
+    <p class="sub">동·호수를 배정받기 전에 그만두면 통장은 그대로 남습니다. 단지마다 정한 방식이 다를 수 있으니 공고문의 예비입주자 부분을 꼭 읽으세요.</p>
+    </div>
+    <div data-wq="rent" hidden>
+    <p class="sub" style="margin:0 0 12px">공공임대는 서류 낼 사람을 먼저 뽑고, 심사를 거쳐 당첨자를 발표합니다.</p>
+    <ol class="steps">
+      <li><b>서류 낼 사람인지 확인</b>접수가 끝난 뒤 발표하는 명단입니다. 아직 당첨이 아니지만, 여기 들면 기한 안에 서류를 내야 합니다.</li>
+      <li><b>소득·자산 심사 기다리기</b>몇 달이 걸릴 수 있습니다. 기준을 넘는다는 연락이 오면 적힌 기한 안에 설명하는 서류를 내세요.</li>
+      <li><b>당첨이면 계약</b>계약 기간에 계약금을 내고, 나머지 보증금은 입주할 때 내는 경우가 많습니다. 보증금 대출이 필요하면 계약 전에 은행에 먼저 물어보세요.</li>
+      <li><b>예비면 순번 확인</b>빈집이 생기면 순번대로 연락이 옵니다. LH는 LH청약플러스의 고객서비스에서 예비입주자 순위를 볼 수 있습니다. 주소나 전화번호가 바뀌면 꼭 알리세요.</li>
+      <li><b>지금 집 계약 챙기기</b>예비 순번만 보고 이사 날짜를 정하지 마세요. 실제 계약 안내를 받은 뒤에 정하는 것이 안전합니다.</li>
+    </ol>
+    <p class="sub">포기하면 대기 순번을 잃을 수 있고, 계약한 뒤 그만두면 위약금이 있는 공고도 있습니다. 포기하기 전에 공고문과 접수처에 확인하세요.</p>
+    </div>
   </div>
   <div class="panel" data-bp="word" hidden style="margin-top:14px">
     <h2>특별공급, 누가 넣을 수 있나</h2>
@@ -863,7 +890,7 @@ function limHTML(x){if(kindOf(x)!=='sale')return '';const g=regOf(x);if(!g)retur
  R.push(['팔 수 있는 때',h?'당첨자 발표일부터 3년 뒤 (그 전에 등기하면 등기 뒤)':'공고문 확인 (수도권은 발표일부터 6개월~3년)']);
  R.push(['다른 청약 당첨',h?'당첨일부터 10년 동안 제한':'공고문 확인']);
  if(cap)R.push(['직접 살아야 하는 기간','시세보다 싸면 2~5년, 입주 가능일부터 3년 안에 들어가기']);
- return '<div class="plan"><h4>당첨되면 생기는 제한</h4><table class="lim">'+R.map(r=>'<tr><th scope="row" style="white-space:normal">'+r[0]+'</th><td style="white-space:normal;font-weight:400">'+esc(r[1])+'</td></tr>').join('')+'</table><p>'+(g==='?'&&!cap?'구에 따라 규제지역이면 더 길어집니다. ':'')+'계약하지 않고 포기해도 통장은 다시 쓸 수 없습니다. <a href="#bangbeop" data-won="1">당첨된 뒤 할 일 보기</a></p></div>'}
+ return '<div class="plan"><h4>당첨되면 생기는 제한</h4><table class="lim">'+R.map(r=>'<tr><th scope="row" style="white-space:normal">'+r[0]+'</th><td style="white-space:normal;font-weight:400">'+esc(r[1])+'</td></tr>').join('')+'</table><p>'+(g==='?'&&!cap?'구에 따라 규제지역이면 더 길어집니다. ':'')+'계약하지 않고 포기해도 통장은 다시 쓸 수 없습니다. <a href="#bangbeop" data-won="win">당첨된 뒤 할 일 보기</a></p></div>'}
 function loanMax(p,l){return Math.min(Math.floor(p*l/100),p<=150000?60000:p<=250000?40000:20000)}
 function loanHTML(x,P){const g=regOf(x),k=kindOf(x);if(!g||(k!=='sale'&&k!=='free'))return '';
  const row=(n,l)=>{const m=loanMax(P,l);return '<tr><th scope="row">'+n+'</th><td><small>대출 최대 <br>'+esc(won(m))+'</small></td><td class="num">'+esc(won(P-m))+'</td></tr>'};
@@ -1165,8 +1192,8 @@ function syncKeep(t){S.keep=S.keep&&typeof S.keep==='object'?S.keep:{};const ids
  Object.keys(S.keep).forEach(i=>{const k=S.keep[i]||{},last=(Array.isArray(k.schedule)?k.schedule:[]).reduce((m,s)=>{const d=s&&(isDate(s.end)?s.end:s.date);return isDate(d)&&d>m?d:m},isDate(k.winner)?k.winner:String(k.end||''));if(!ids[i]||!isDate(k.start)||!isDate(k.end)||!isDate(last)||diff(t,last)>((S.todo[i]||{}).r==='won'?45:7))delete S.keep[i]});save()}
 /* 발표 뒤: S.todo[id].r 에 won·wait·lost */
 function resOf(x,t,r,site){const rent=kindOf(x)==='rent',ct=rowOf(x,'계약'),dp=rent?'':downPay(x);
- if(r==='won'){const e=ct?endOf(ct):'';return {n:3,r:r,msg:'축하합니다! '+(e&&t>e?'계약 기간이 지났습니다. '+(rent?'잔금과 입주 날짜를 챙기세요.':'중도금과 잔금 날짜를 달력에 적어 두세요.'):'서류 제출 기한부터 공고문에서 확인하세요.'+(ct?' 계약은 '+span(ct.date,endOf(ct))+(t<ct.date?', D-'+diff(ct.date,t):'')+'입니다.':'')+(dp?' 계약금은 '+dp+'입니다.':'')),act:'공고문 보러 가기',link:rent?'':'<a href="#bangbeop" data-won="1">당첨된 뒤 할 일 보기</a>'}}
- if(r==='wait')return {n:3,r:r,msg:'예비 순번을 받았습니다. 앞 순번이 계약하지 않으면 차례가 옵니다. 신청할 때 적은 전화번호를 바꾸지 말고, 문자와 '+site.name+' 안내를 자주 확인하세요.'+(rent?'':' 차례가 오면 며칠 안에 계약금이 필요할 수 있습니다.'),act:'안내 보러 가기'};
+ if(r==='won'){const e=ct?endOf(ct):'';return {n:3,r:r,msg:'축하합니다! '+(e&&t>e?'계약 기간이 지났습니다. '+(rent?'잔금과 입주 날짜를 챙기세요.':'중도금과 잔금 날짜를 달력에 적어 두세요.'):'서류 제출 기한부터 공고문에서 확인하세요.'+(ct?' 계약은 '+span(ct.date,endOf(ct))+(t<ct.date?', D-'+diff(ct.date,t):'')+'입니다.':'')+(dp?' 계약금은 '+dp+'입니다.':'')),act:'공고문 보러 가기',link:'<a href="#bangbeop" data-won="'+(rent?'rent':'win')+'">당첨된 뒤 할 일 보기</a>'}}
+ if(r==='wait')return {n:3,r:r,msg:'예비 순번을 받았습니다. 앞 순번이 계약하지 않으면 차례가 옵니다. 신청할 때 적은 전화번호를 바꾸지 말고, 문자와 '+site.name+' 안내를 자주 확인하세요.'+(rent?'':' 차례가 오면 며칠 안에 계약금이 필요할 수 있습니다.'),act:'안내 보러 가기',link:'<a href="#bangbeop" data-won="'+(rent?'rent':'wait')+'">예비로 뽑혔을 때 할 일 보기</a>'};
  if(r==='lost')return {n:3,r:r,msg:'이번에는 아쉽게 됐습니다.'+(rent||noAcct(x)?'':' 당첨되지 않은 청약통장은 그대로 다시 쓸 수 있습니다.')+' 다음 공고를 함께 찾아볼게요.',act:'',link:'<a href="#chucheon">나에게 맞는 다른 공고 보기</a>'};
  return {n:3,ask:1,msg:(t===x.winner?'오늘 당첨자 발표입니다. ':'당첨자 발표가 났습니다. ')+site.name+'에서 결과를 확인하고 아래에서 골라 주세요. 다음에 할 일을 알려 드립니다.',act:'결과 확인하러 가기'}}
 /* 이미 신청한(아직 발표 전) 아파트와 당첨자 발표일이 같으면 그 이름. 겹쳐 넣으면 모두 무효 */
@@ -1554,10 +1581,12 @@ const showBv=k=>{document.querySelectorAll('#bv button').forEach(b=>b.setAttribu
 const showAp=k=>{document.querySelectorAll('#ap button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ap===k));document.querySelectorAll('[data-aq]').forEach(p=>{p.hidden=p.dataset.aq!==k})};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-tm]');if(!b)return;const o=b.getAttribute('aria-expanded')!=='true',P=b.parentElement;P.querySelectorAll('[data-tm]').forEach(q=>q.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded',o);P.nextElementSibling.textContent=o?termOf(b.dataset.tm)[2]:''});
 $('terms').innerHTML=TERM.map(q=>'<div><dt>'+esc(q[1])+'</dt><dd>'+esc(q[2])+'</dd></div>').join('');
+const showWp=k=>{document.querySelectorAll('#wp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wp===k));document.querySelectorAll('[data-wq]').forEach(p=>{p.hidden=p.dataset.wq!==k})};
+$('wp').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showWp(b.dataset.wp)});
 $('ap').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showAp(b.dataset.ap)});
 if(((S.prof||{}).want)==='rent')showAp('rent');
 $('bv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showBv(b.dataset.bv)});
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a[data-won]'))setTimeout(()=>{showBv('won');const w=$('won-guide'),t=w.querySelector('h2');w.scrollIntoView();t.tabIndex=-1;t.focus({preventScroll:true})},150)});
+document.addEventListener('click',e=>{const aw=e.target.closest&&e.target.closest('a[data-won]');if(aw)setTimeout(()=>{showBv('won');showWp(aw.dataset.won);const w=$('won-guide'),t=w.querySelector('h2');w.scrollIntoView();t.tabIndex=-1;t.focus({preventScroll:true})},150)});
 $('f-more').addEventListener('click',()=>{S.wide=S.wide?0:1;save();render()});
 $('f-reset').addEventListener('click',()=>{S.budget=S.cash=0;S.size='';S.kind='';S.q='';S.gu=S.city='';S.sort='';$('f-q').value='';save();render();$('f-region').querySelector('button').focus()});
 if('IntersectionObserver' in window)new IntersectionObserver(r=>{$('cmp-go').style.visibility=r[0].isIntersecting?'hidden':''}).observe($('cmp'));
