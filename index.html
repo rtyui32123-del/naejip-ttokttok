@@ -191,7 +191,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 .gsteps li.done>span{text-decoration:line-through}
 .mlist{display:flex;flex-direction:column;gap:10px}
 .mrow{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.mname{font:400 17px/1.3 var(--display)}
+.mname{font:400 17px/1.3 var(--display)}.mname a{color:inherit;text-decoration:none;display:block;padding:2px 0}.mname a span{color:var(--accent)}.mrow[hidden]{display:none}
 .mrow p{margin:0;font-size:14px}
 .stepper{list-style:none;display:flex;gap:4px;margin:0;padding:0;font-size:12px}
 .stepper li{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px 4px;border-radius:999px;background:var(--bg);color:var(--sub)}
@@ -267,7 +267,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
   </div>
   <div class="panel" id="mine" hidden style="margin-bottom:14px">
     <h2>내 청약 진행</h2>
-    <p class="sub">찜한 공고의 지금 할 일입니다.</p>
+    <p class="sub">찜한 공고의 지금 할 일입니다. 이름을 누르면 공고가 열립니다.</p>
     <div id="mine-list" class="mlist"></div>
   </div>
   <div class="panel" id="inst" hidden style="margin-bottom:14px">
@@ -947,7 +947,7 @@ function renderCal(){const C=$('cal');if(rows===null){C.innerHTML='<div class="n
  rows.forEach(x=>{const st=stateOf(x,t);if(!st||st==='ended'||!inRegion(x,S.calSeoul?'seoul':'metro'))return;if(S.calMine&&!S.fav[x.id]&&!alerts[x.id])return;
   // 맞지 않음으로 판정된 공고를 뺌. 찜하거나 신청한 것은 남김
   if(ft&&!S.fav[x.id]&&!(S.todo[x.id]||{})[4]){const j=judge(Object.assign({},x,{_s:st}),S.prof,cg);if(!j||j.s<45){cut++;return}}
-  (Array.isArray(x.schedule)?x.schedule:[]).forEach(s=>{if(!s||!isDate(s.date))return;const last=isDate(s.end)?s.end:s.date;if(last<t)return;let d=s.date<t?t:s.date;if(d===t&&last>t&&/순위|접수|특별공급/.test(String(s.label||''))&&!canToday(x,t))d=nextOpen(t,last)||t;(by[d]=by[d]||[]).push({x:x,s:s,over:d===t&&last===t&&/순위|접수|특별공급/.test(String(s.label||''))&&!canToday(x,t)});if(last>d)(fin[last]=fin[last]||[]).push({x:x,s:s})})});
+  (Array.isArray(x.schedule)?x.schedule:[]).forEach(s=>{if(!s||!isDate(s.date))return;const last=isDate(s.end)?s.end:s.date;if(last<t)return;let d=s.date<t?t:s.date;if(d===t&&last>t&&/순위|접수|특별공급/.test(String(s.label||''))&&!canToday(x,t))d=nextOpen(t,last,x)||t;(by[d]=by[d]||[]).push({x:x,s:s,over:d===t&&last===t&&/순위|접수|특별공급/.test(String(s.label||''))&&!canToday(x,t)});if(last>d)(fin[last]=fin[last]||[]).push({x:x,s:s})})});
  // 보기: 신청하는 날(내 접수일, 임대·무순위 접수) 또는 발표·계약
  const isMine=e=>{const lab=String(e.s.label||'');return myRows(e.x).some(m=>m.date===e.s.date&&m.label!=='접수일')&&(lab.indexOf('특별공급')>=0?hasSp():lab.indexOf(zoneOf(e.x))>=0)};
  const K=S.calKind||'';if(K)[by,fin].forEach(by=>Object.keys(by).forEach(d=>{by[d]=by[d].filter(e=>{const l=String(e.s.label||'');return K==='win'?/발표|계약|서류/.test(l):isMine(e)||/특별공급/.test(l)&&hasSp()||!isReg(e.x)&&/접수/.test(l)&&(onsite(e.x)||!/고령자|방문/.test(l))});if(!by[d].length)delete by[d]}));
@@ -975,8 +975,8 @@ function closesAt(x){return !x.site||x.site==='applyhome'?'17:30':(isHM(x.closeT
 /* anyday: 주말에도 인터넷으로 받는 공고 */
 function canToday(x,t){return (x.anyday||!offDay(t))&&!lateToday(x)}
 // 마지막 날 접수 시각이 지나 더는 넣을 수 없는 공고
-function doneFor(x,t){const s=stateOf(x,t);return (s==='last'||s==='open')&&!canToday(x,t)&&!nextOpen(t,x.end)}
-function nextOpen(t,end){for(let d=addDay(t,1);d<=end;d=addDay(d,1))if(!offDay(d))return d;return ''}
+function doneFor(x,t){const s=stateOf(x,t);return (s==='last'||s==='open')&&!canToday(x,t)&&!nextOpen(t,x.end,x)}
+function nextOpen(t,end,x){for(let d=addDay(t,1);d<=end;d=addDay(d,1))if(x.anyday||!offDay(d))return d;return ''}
 function stateOf(x,t){if(!isDate(x.start)||!isDate(x.end))return null;if(x.end<t)return 'ended';if(x.startUnknown)return 'soon';if(x.start<=t)return x.end===t?'last':'open';return 'soon'}
 const GUS=['강남구','강동구','강북구','강서구','관악구','광진구','구로구','금천구','노원구','도봉구','동대문구','동작구','마포구','서대문구','서초구','성동구','성북구','송파구','양천구','영등포구','용산구','은평구','종로구','중구','중랑구'];
 /* regions: 한 공고가 여러 시·도의 집을 함께 모집할 때 */
@@ -1000,7 +1000,7 @@ function hasSp(){const p=(S.prof||{}).sp||{};return !ownsHome()&&Object.keys(p).
 function endOf(s){return isDate(s.end)?s.end:s.date}
 function myRows(x){const o=[];if(isReg(x)){const sp=rowOf(x,'특별공급');if(sp&&hasSp())o.push({date:sp.date,end:endOf(sp),label:'특별공급 접수일'});const g=rowOf(x,'1순위 '+zoneOf(x));if(g)o.push({date:g.date,end:endOf(g),label:localHere(x)?liveNm()+' 거주자 1순위 접수일':liveAt()?liveNm()+' 거주자는 '+zoneOf(x)+' 1순위':(x.region==='서울'?'서울 거주 2년 미만 1순위 접수일':'서울 거주자는 기타지역 1순위')})}
  if(!o.length)o.push({date:x.start,end:x.end,label:'접수일'});return o}
-function dleft(a,b,t,x){if(x&&a<=t&&t<=b&&!canToday(x,t)){const n=nextOpen(t,b);return n?'(다음 접수 '+fmtD(n)+')':'(접수 끝남)'}return b<t?'(지남)':a<=t?(a===b?'(오늘)':'(접수 중)'):'(D-'+diff(a,t)+')'}
+function dleft(a,b,t,x){if(x&&a<=t&&t<=b&&!canToday(x,t)){const n=nextOpen(t,b,x);return n?'(다음 접수 '+fmtD(n)+')':'(접수 끝남)'}return b<t?'(지남)':a<=t?(a===b?'(오늘)':'(접수 중)'):'(D-'+diff(a,t)+')'}
 /* 오늘 받는 순서: 특별공급·1순위·2순위 가운데 지금 열린 것. 아파트는 날마다 받는 사람이 다름 */
 function nowStage(x,t){if(!isReg(x))return null;const L=(Array.isArray(x.schedule)?x.schedule:[]).filter(s=>s&&isDate(s.date)&&/특별공급|순위/.test(String(s.label||''))&&s.date<=t&&t<=endOf(s));if(!L.length)return null;
  const n=[];L.forEach(s=>{const k=/특별공급/.test(s.label)?'특별공급':(/(\d순위)/.exec(s.label)||[])[1];if(k&&n.indexOf(k)<0)n.push(k)});const only=L.every(s=>/1순위/.test(s.label))&&L.length===1?(/기타지역/.test(L[0].label)?' 기타지역':/해당지역/.test(L[0].label)?' 해당지역':''):'';
@@ -1052,7 +1052,7 @@ function moreHTML(x,t){const site=SITES[x.site]||SITES.applyhome,sc=Array.isArra
  '<div><h4>내 준비 상태</h4><div class="todo">'+TODO.map((l,i)=>'<label for="td-'+esc(x.id)+'-'+i+'"><input type="checkbox" id="td-'+esc(x.id)+'-'+i+'" data-todo="'+esc(x.id)+'" data-i="'+i+'"'+(td[i]?' checked':'')+'><span>'+esc(todoName(x,i))+'</span></label>'+(i===0&&/^https:/.test(String(x.url||''))?'<a class="td-a" href="'+esc(x.url)+'" target="_blank" rel="noopener">공고문 있는 곳 열기</a>':i===0&&x.site==='lh'?'<a class="td-a" href="https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancList.do?mi=1026" target="_blank" rel="noopener">LH 임대 공고 목록에서 찾기</a>':'')).join('')+'</div></div>'+
  (x.source?'<p class="sub" style="margin:0;font-size:12px">출처: '+esc(x.source)+'</p>':'')}
 function card(x,t,fit){const st=stateOf(x,t);
- const stPill=x.startUnknown?'<span class="pill soon">접수일 확인 필요 · '+esc(fmtD(x.end))+' 마감</span>':(st==='last'||st==='open')&&!canToday(x,t)?(nextOpen(t,x.end)?'<span class="pill open">접수 기간 · 다음 접수 '+esc(fmtD(nextOpen(t,x.end)))+'</span>':'<span class="pill plain">접수 끝남</span>'):(st==='last'||st==='open')&&nowStage(x,t)?(q=>'<span class="pill '+(q.me?'last':'open')+'">'+(q.e===t?'오늘 '+esc(q.n)+' 접수'+(opensAt(x,t)?' ('+opensAt(x,t)+'부터)':''):esc(q.n)+' 접수 중 · '+esc(fmtD(q.e))+'까지')+(q.me?' · 내 접수일':'')+'</span>')(nowStage(x,t)):(st==='last'||st==='open')&&opensAt(x,t)?'<span class="pill '+(st==='last'?'last':'open')+'">오늘 '+opensAt(x,t)+'부터'+(st==='last'?(closesAt(x)?' '+closesAt(x)+'까지':''):' · '+esc(fmtD(x.end))+' 마감')+'</span>':st==='last'?'<span class="pill last">오늘 '+(x.site&&x.site!=='applyhome'&&closesAt(x)?closesAt(x)+' ':'')+'마감</span>':st==='open'?'<span class="pill open">접수 중 · '+esc(fmtD(x.end))+'까지</span>':'<span class="pill soon">D-'+diff(x.start,t)+' · '+esc(fmtD(x.start))+' 시작</span>';
+ const stPill=x.startUnknown?'<span class="pill soon">접수일 확인 필요 · '+esc(fmtD(x.end))+' 마감</span>':(st==='last'||st==='open')&&!canToday(x,t)?(nextOpen(t,x.end,x)?'<span class="pill open">접수 기간 · 다음 접수 '+esc(fmtD(nextOpen(t,x.end,x)))+'</span>':'<span class="pill plain">접수 끝남</span>'):(st==='last'||st==='open')&&nowStage(x,t)?(q=>'<span class="pill '+(q.me?'last':'open')+'">'+(q.e===t?'오늘 '+esc(q.n)+' 접수'+(opensAt(x,t)?' ('+opensAt(x,t)+'부터)':''):esc(q.n)+' 접수 중 · '+esc(fmtD(q.e))+'까지')+(q.me?' · 내 접수일':'')+'</span>')(nowStage(x,t)):(st==='last'||st==='open')&&opensAt(x,t)?'<span class="pill '+(st==='last'?'last':'open')+'">오늘 '+opensAt(x,t)+'부터'+(st==='last'?(closesAt(x)?' '+closesAt(x)+'까지':''):' · '+esc(fmtD(x.end))+' 마감')+'</span>':st==='last'?'<span class="pill last">오늘 '+(x.site&&x.site!=='applyhome'&&closesAt(x)?closesAt(x)+' ':'')+'마감</span>':st==='open'?'<span class="pill open">접수 중 · '+esc(fmtD(x.end))+'까지</span>':'<span class="pill soon">D-'+diff(x.start,t)+' · '+esc(fmtD(x.start))+' 시작</span>';
  const fav=!!S.fav[x.id],md=myDay(x,t);
  return '<article class="card '+(st==='soon'?'':st)+'" data-id="'+esc(x.id)+'">'+
  '<div class="chead"><div><h3>'+esc(x.name)+'</h3><div class="where">'+esc([x.region,x.district,x.dong].filter(Boolean).join(' '))+(x.builder?' · '+esc(x.builder):'')+'</div></div></div>'+
@@ -1240,11 +1240,11 @@ function stage(x,t){const td=S.todo[x.id]||{},applied=!!td[4],md=myDate(x),site=
  if(isDate(x.winner)&&t>=x.winner)return applied?(td.d==='no'&&!td.r?docStage(x,t,site):resOf(x,t,td.r,site)):null;
  if(applied)return docStage(x,t,site);
  if(t>x.end)return null;const cl=clash(x,t);if(cl)return {n:0,msg:clashText(cl,x),act:'',stop:1};
- if(t<md&&!x.startUnknown){const i=[0,1,2,3].find(k=>!td[k]);return {n:0,msg:'내 접수일 '+fmtD(md)+'까지 D-'+diff(md,t)+'. '+(i==null?'준비를 마쳤습니다. 접수일에 신청만 하면 됩니다.':'지금 할 일: '+todoName(x,i)+'.'),act:i===0?'공고 보러 가기':''}}
+ if(t<md&&!x.startUnknown){const i=[0,1,2,3].find(k=>!td[k]);return {n:0,msg:'내 접수일은 '+fmtD(md)+', '+(diff(md,t)===1?'내일':diff(md,t)+'일 뒤')+'입니다. '+(i==null?'준비를 마쳤습니다. 접수일에 신청만 하면 됩니다.':'지금 할 일: '+todoName(x,i)+'.'),act:i===0?'공고 보러 가기':''}}
  if(x.startUnknown)return {n:0,msg:'접수 시작일이 확인되지 않은 공고입니다. '+fmtD(x.end)+' 마감이니 '+site.name+'에서 접수 기간을 먼저 확인하세요.',act:'접수 기간 확인하기'};
- if(t>=md&&t<=myEnd(x)&&!canToday(x,t)){const n=nextOpen(t,myEnd(x)),n2=n||nextOpen(t,x.end);return n?{n:1,msg:(offDay(t)?'오늘은 주말·공휴일이라 보통 접수하지 않습니다. ':'오늘 접수 시간은 끝났습니다. ')+(n===myEnd(x)?'마지막 접수일은 '+fmtD(n)+'입니다.':'다음 접수일은 '+fmtD(n)+'이고 '+fmtD(myEnd(x))+'까지입니다.'),act:''}:{n:1,msg:'내 접수일의 접수 시간이 끝났습니다. 신청하셨다면 아래 버튼을 눌러 주세요.'+(n2?' 신청하지 못했다면 '+fmtD(n2)+' 이후 접수 대상인지 공고문에서 확인하세요.':''),act:''}}
+ if(t>=md&&t<=myEnd(x)&&!canToday(x,t)){const n=nextOpen(t,myEnd(x),x),n2=n||nextOpen(t,x.end,x);return n?{n:1,msg:(offDay(t)?'오늘은 주말·공휴일이라 보통 접수하지 않습니다. ':'오늘 접수 시간은 끝났습니다. ')+(n===myEnd(x)?'마지막 접수일은 '+fmtD(n)+'입니다.':'다음 접수일은 '+fmtD(n)+'이고 '+fmtD(myEnd(x))+'까지입니다.'),act:''}:{n:1,msg:'내 접수일의 접수 시간이 끝났습니다. 신청하셨다면 아래 버튼을 눌러 주세요.'+(n2?' 신청하지 못했다면 '+fmtD(n2)+' 이후 접수 대상인지 공고문에서 확인하세요.':''),act:''}}
  if(t>=md&&t<=myEnd(x))return {n:1,msg:(md===myEnd(x)?'오늘이 내 접수일입니다. ':'지금이 내 접수 기간입니다 ('+fmtD(myEnd(x))+'까지). ')+(site.hours?site.hours.replace('접수 ','')+' 사이에 ':'')+'신청하세요.',act:onsite(x)?'공고 보고 방문하기':byMail(x)?'공고 보고 이메일 보내기':goText(site)};
- const shut=!canToday(x,t);if(shut&&!nextOpen(t,x.end))return {n:1,msg:'접수가 끝났습니다. 신청하셨다면 아래 버튼을 눌러 주세요.',act:''};
+ const shut=!canToday(x,t);if(shut&&!nextOpen(t,x.end,x))return {n:1,msg:'접수가 끝났습니다. 신청하셨다면 아래 버튼을 눌러 주세요.',act:''};
  const nx=(Array.isArray(x.schedule)?x.schedule:[]).find(s=>s&&isDate(s.date)&&(shut?s.date>t:s.date>=t)&&s.date<=x.end&&/순위|접수/.test(String(s.label||'')));
  return {n:1,msg:'접수 기간입니다 ('+fmtD(x.end)+'까지).'+(nx?' 남은 접수: '+fmtD(nx.date)+' '+nx.label+'.':''),act:onsite(x)?'공고 보고 방문하기':byMail(x)?'공고 보고 이메일 보내기':goText(site)}}
 // 찜한 공고 가운데 오늘 해야 하거나 바로 다음 접수일인 것만 맨 위에. h: 오늘 꼭 할 일
@@ -1256,18 +1256,20 @@ function urgeOf(x,t){const td=S.todo[x.id]||{},site=SITES[x.site]||SITES.applyho
  if(clash(x,t))return null;
  if(x.startUnknown){const d=diff(x.end,t);return d>=0&&d<=1?{h:1,k:'0',m:(d?'내일':'오늘')+' 접수 마감',s:'접수 시각을 확인하지 못했습니다. '+site.name+'에서 바로 확인하세요.',act:'확인하러 가기'}:null}
  const a=myDate(x),b=myEnd(x);
- if(t>=a&&t<=b&&canToday(x,t)){const n=nextOpen(t,b),o=opensAt(x,t),c=closesAt(x);if(n&&!o&&t!==a)return null;return n?{h:0,k:'1',m:(o?'오늘 '+o+'부터 접수 시작':'오늘 접수 시작'),s:fmtD(b)+'까지 신청할 수 있습니다.',act:'신청하러 가기'}:{h:1,k:'0',m:'오늘'+(c?' '+c+'까지':'')+' 신청해야 해요',s:(o?o+'부터 접수합니다. ':'')+'내 접수일이 오늘로 끝납니다.',act:'신청하러 가기'}}
- const nx=t<a?a:(t<=b?nextOpen(t,b):'');if(nx&&nx===nextOpen(t,nx)){const last=!nextOpen(nx,b),w=diff(nx,t)===1?'내일 '+fmtD(nx):fmtD(nx);return t<a||last?{h:0,k:'1',m:w+(last?(t<a&&a===b?' 하루만 접수':' 접수 마지막 날'):' 접수 시작'),s:onsite(x)?'신분증과 서류를 챙겨 접수 장소로 직접 가야 합니다.':byMail(x)?'이메일로 신청합니다. 서류를 떼는 데 시간이 걸리니 오늘 준비해 두세요.':'인증서 로그인이 되는지 오늘 미리 확인해 두세요.',act:'공고 보러 가기'}:null}
+ if(t>=a&&t<=b&&canToday(x,t)){const n=nextOpen(t,b,x),o=opensAt(x,t),c=closesAt(x);if(n&&!o&&t!==a)return null;return n?{h:0,k:'1',m:(o?'오늘 '+o+'부터 접수 시작':'오늘 접수 시작'),s:fmtD(b)+'까지 신청할 수 있습니다.',act:'신청하러 가기'}:{h:1,k:'0',m:'오늘'+(c?' '+c+'까지':'')+' 신청해야 해요',s:(o?o+'부터 접수합니다. ':'')+'내 접수일이 오늘로 끝납니다.',act:'신청하러 가기'}}
+ const nx=t<a?a:(t<=b?nextOpen(t,b,x):'');if(nx&&nx===nextOpen(t,nx,x)){const last=!nextOpen(nx,b,x),w=diff(nx,t)===1?'내일 '+fmtD(nx):fmtD(nx);return t<a||last?{h:0,k:'1',m:w+(last?(t<a&&a===b?' 하루만 접수':' 접수 마지막 날'):' 접수 시작'),s:onsite(x)?'신분증과 서류를 챙겨 접수 장소로 직접 가야 합니다.':byMail(x)?'이메일로 신청합니다. 서류를 떼는 데 시간이 걸리니 오늘 준비해 두세요.':'인증서 로그인이 되는지 오늘 미리 확인해 두세요.',act:'공고 보러 가기'}:null}
  return null}
 function renderUrge(){const U=$('urge'),t=today(),L=rows===null?[]:Object.keys(S.fav).map(i=>rows.find(r=>r.id===i)||(S.keep||{})[i]).filter(x=>x&&isDate(x.end)).map(x=>{const u=urgeOf(x,t),v=u&&!u.na?rival(x,t):'';if(v)u.s='찜한 다른 곳('+v+')과 발표일이 같아 둘 중 한 곳만 신청해야 합니다. '+u.s;return {x:x,u:u}}).filter(r=>r.u).sort((a,b)=>a.u.k.localeCompare(b.u.k)||myDate(a.x).localeCompare(myDate(b.x)));
  U.hidden=!L.length;U.classList.toggle('calm',!L.some(r=>r.u.h));
  const H=L.slice(0,3).map(r=>{const site=SITES[r.x.site]||SITES.applyhome,url=typeof r.x.url==='string'&&r.x.url.indexOf('https://')===0?r.x.url:site.url;return '<div><b>'+esc(r.u.m)+'</b><span>'+esc(r.x.name)+' · '+esc(r.u.s)+'</span><div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="'+esc(r.x.name)+' '+esc(r.u.act)+'">'+esc(r.u.act)+'</a>'+(!r.u.na&&r.x.start<=t?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'" aria-label="'+esc(r.x.name)+' 신청했어요">신청했어요</button>':'')+'</div></div>'}).join('')+(L.length>3?'<span>이 밖에 '+(L.length-3)+'건은 아래 내 청약 진행에서 볼 수 있습니다.</span>':'');
  if(U.innerHTML!==H)U.innerHTML=H;try{const n=L.filter(r=>r.u.h).length;if(navigator.setAppBadge)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
+let mineAll=false;
+$('mine-list').addEventListener('click',e=>{const ln=e.target.closest('.mname a');if(ln){const id=ln.hash.slice(3);S.openIds[id]=1;sawIt(id);save();if(ln.hash===location.hash){render();scrollTo(0,0)}return}if(e.target.id==='mine-more'){mineAll=!mineAll;renderMine();const b=$('mine-more');if(b)b.focus({preventScroll:mineAll})}});
 function renderMine(){renderUrge();const M=$('mine'),t=today();if(rows===null){M.hidden=true;return}syncKeep(t);
  const list=Object.keys(S.keep).map(i=>rows.find(r=>r.id===i)||S.keep[i]).map(x=>({x:x,g:stage(x,t)})).filter(r=>r.g).sort((a,b)=>myDate(a.x).localeCompare(myDate(b.x)));
  if(!list.length){M.hidden=true;return}M.hidden=false;const names=['준비','신청','발표 대기','결과·계약'];
- $('mine-list').innerHTML=list.map(r=>{const site=SITES[r.x.site]||SITES.applyhome,url=typeof r.x.url==='string'&&r.x.url.indexOf('https://')===0?r.x.url:site.url;
-  return '<div class="mrow"><div class="mname">'+esc(r.x.name)+'</div><ol class="stepper">'+names.map((nm,i)=>'<li class="'+(i<r.g.n?'done':i===r.g.n?'now':'')+'">'+nm+'</li>').join('')+'</ol><p>'+esc(r.g.msg+(r.g.n<=1&&!r.g.stop&&rival(r.x,t)?' 찜한 다른 곳('+rival(r.x,t)+')과 발표일이 같으니 한 곳만 신청하세요.':''))+(r.g.link?' '+r.g.link:'')+'</p><div class="go">'+(r.g.act?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r.g.act)+'</a>':'')+(r.g.n<=1&&!r.g.stop?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'">신청했어요</button>':'')+(r.g.n===2?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'">신청 표시 취소</button>':'')+(r.g.doc===1?[['in','서류 냈어요'],['no','대상이 아니에요']].map(q=>'<button type="button" class="fav" data-doc="'+q[0]+'" data-did="'+esc(r.x.id)+'">'+q[1]+'</button>').join(''):r.g.doc===3?'<button type="button" class="fav" data-doc="" data-did="'+esc(r.x.id)+'">서류 상태 다시 고르기</button>':'')+(r.g.ask?[['won','당첨됐어요'],['wait','예비예요'],['lost','떨어졌어요']].map(q=>'<button type="button" class="fav" data-res="'+q[0]+'" data-rid="'+esc(r.x.id)+'">'+q[1]+'</button>').join(''):r.g.r?'<button type="button" class="fav" data-res="" data-rid="'+esc(r.x.id)+'">결과 다시 고르기</button>':'')+'<button type="button" class="fav" data-unfav="'+esc(r.x.id)+'">찜 취소</button>'+'</div></div>'}).join('')}
+ $('mine-list').innerHTML=list.map((r,k)=>{const site=SITES[r.x.site]||SITES.applyhome,url=typeof r.x.url==='string'&&r.x.url.indexOf('https://')===0?r.x.url:site.url;
+  return '<div class="mrow"'+(k>=3&&!mineAll?' hidden':'')+'><div class="mname">'+(rows.some(q=>q.id===r.x.id)?'<a href="#g-'+esc(r.x.id)+'">'+esc(r.x.name)+' <span aria-hidden="true">›</span></a>':esc(r.x.name))+'</div><ol class="stepper">'+names.map((nm,i)=>'<li class="'+(i<r.g.n?'done':i===r.g.n?'now':'')+'">'+nm+'</li>').join('')+'</ol><p>'+esc(r.g.msg+(r.g.n<=1&&!r.g.stop&&rival(r.x,t)?' 찜한 다른 곳('+rival(r.x,t)+')과 발표일이 같으니 한 곳만 신청하세요.':''))+(r.g.link?' '+r.g.link:'')+'</p><div class="go">'+(r.g.act?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r.g.act)+'</a>':'')+(r.g.n<=1&&!r.g.stop?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'">신청했어요</button>':'')+(r.g.n===2?'<button type="button" class="fav" data-applied="'+esc(r.x.id)+'">신청 표시 취소</button>':'')+(r.g.doc===1?[['in','서류 냈어요'],['no','대상이 아니에요']].map(q=>'<button type="button" class="fav" data-doc="'+q[0]+'" data-did="'+esc(r.x.id)+'">'+q[1]+'</button>').join(''):r.g.doc===3?'<button type="button" class="fav" data-doc="" data-did="'+esc(r.x.id)+'">서류 상태 다시 고르기</button>':'')+(r.g.ask?[['won','당첨됐어요'],['wait','예비예요'],['lost','떨어졌어요']].map(q=>'<button type="button" class="fav" data-res="'+q[0]+'" data-rid="'+esc(r.x.id)+'">'+q[1]+'</button>').join(''):r.g.r?'<button type="button" class="fav" data-res="" data-rid="'+esc(r.x.id)+'">결과 다시 고르기</button>':'')+'<button type="button" class="fav" data-unfav="'+esc(r.x.id)+'">찜 취소</button>'+'</div></div>'}).join('')+(list.length>3?'<button type="button" class="fav" id="mine-more" aria-expanded="'+mineAll+'" style="align-self:flex-start">'+(mineAll?'접기':'나머지 '+(list.length-3)+'건 더 보기')+'</button>':'')}
 function stamp(){const el=$('stamp');if(meta&&isDate(meta.updatedAt)){el.textContent=liveNm()+' 거주자 기준 · '+fmtD(meta.updatedAt)+' 갱신'}else if(rows===null&&loadFailed){el.textContent='공고를 불러오지 못했습니다.'}else if(rows){el.textContent=liveNm()+' 거주자 기준 · 하루 여러 번 새 공고를 찾아 갱신합니다.'}}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-togv]');if(a){S.gv=a.dataset.togv;save();showGv()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
