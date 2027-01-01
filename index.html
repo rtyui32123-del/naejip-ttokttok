@@ -936,7 +936,15 @@ const foldOpen={};
 function fold(x,k,n,body,sum){if(!body)return '';const key=x.id+'|'+k;return '<details class="fold box" data-f="'+esc(key)+'"'+(foldOpen[key]?' open':'')+'><summary>'+n+(sum?' <span>'+esc(sum)+'</span>':'')+'</summary>'+body+'</details>'}
 function planSum(x){const c=cashMin(x);return /원/.test(c)?'필요한 내 돈 '+c.replace(' (','부터 ('):''}
 /* 당첨이 취소되는 흔한 이유를 이 공고와 내가 넣은 값에 맞춰 보임 */
-function errHTML(x,t){if(!isReg(x)||doneFor(x,t))return '';const pv=x.kind==='민영 분양',z=zoneOf(x),L=[],lab=k=>{const o=S.calc[k]!==''&&S.calc[k]!=null?$('c-'+k).selectedOptions[0]:null;return o?o.textContent:''},a=(k,w)=>L.push('<li><b>'+k+'</b> '+w+'</li>');
+function errRent(x,t){const L=[],a=(k,w)=>L.push('<li><b>'+k+'</b> '+w+'</li>'),c=(Array.isArray(x.conditions)?x.conditions:[]).join(' '),f=freeInc(x),k=docOf(x,t),q=closesAt(x);
+ a('겹치는 신청','한 사람이나 한 세대가 한 곳만 신청하게 하는 공고가 많고, 겹치면 모두 무효가 될 수 있습니다. 배우자는 주소가 달라도 같은 세대로 봅니다.');
+ a('가족의 집','공고일을 기준으로 봅니다. 집뿐 아니라 분양권과 입주권도 셉니다. 배우자가 따로 살아도 그 집을 셉니다.');
+ if(/[123]순위/.test(c))a('순위 고르기','실제보다 앞선 순위로 넣으면 서류 심사에서 떨어질 수 있습니다. 내 순위를 공고문의 표로 확인하고 고르세요.');
+ if(f!==true)a('소득과 자산',(f===null?'정리된 자료에는 기준이 없었습니다. 공고문에서 꼭 확인하세요.':'세금을 떼기 전 금액으로 보고, 유형에 따라 부모님이나 배우자의 소득도 더합니다. 자동차는 산 값이 아니라 지금 평가액으로 봅니다. <a href="#gajeom" data-togv="inc">소득 기준과 견주어 보기</a>'));
+ if(q)a('마감 시각','마지막 날 <b>'+esc(q)+'</b>에 끝납니다. 끝나기 전에 제출까지 마쳐야 합니다.');
+ a('서류 기한',(k&&isDate(k.a)?esc(fmtD(k.a))+'에 서류 낼 사람을 발표'+(t>k.a?'했':'')+(t>k.a?'습니다':'합니다')+'. 명단에 있는데 '+(k.e?'<b>'+esc(fmtD(k.e))+'까지</b> ':'공고문의 기한까지 '):'공고문에 적힌 기한까지 ')+'내지 않으면 탈락합니다.');
+ return '<ul class="c">'+L.join('')+'</ul><p class="sub" style="margin:8px 0 0">공고마다 규칙이 조금씩 다릅니다. 정확한 내용은 공고문을 따르세요.</p>'}
+function errHTML(x,t){if(doneFor(x,t))return '';if(String(x.kind||'').indexOf('공공임대')>=0)return errRent(x,t);if(!isReg(x))return '';const pv=x.kind==='민영 분양',z=zoneOf(x),L=[],lab=k=>{const o=S.calc[k]!==''&&S.calc[k]!=null?$('c-'+k).selectedOptions[0]:null;return o?o.textContent:''},a=(k,w)=>L.push('<li><b>'+k+'</b> '+w+'</li>');
  a('가족의 집','같은 등본의 가족과 배우자가 가진 집, 분양권, 입주권도 셉니다. 배우자는 따로 살아도 봅니다. 청약홈의 청약자격확인에서 주택 소유를 조회해 보세요.');
  if(pv){a('무주택 기간','만 30세가 된 날부터 셉니다. 그 전에 혼인신고를 했으면 신고한 날부터, 집을 판 적이 있으면 판 뒤부터입니다.'+(lab('home')?' 내 가점에 넣은 값은 <b>'+esc(lab('home'))+'</b>입니다.':''));
  a('부양가족 수','나는 빼고 셉니다. 부모님은 3년 넘게 같은 등본에 있고 집이 없어야 하고, 만 30세 이상 자녀는 미혼이고 1년 넘게 같은 등본에 있어야 합니다.'+(lab('fam')?' 내 가점에 넣은 값은 <b>'+esc(lab('fam'))+'</b>입니다.':''))}
