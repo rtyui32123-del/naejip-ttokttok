@@ -214,6 +214,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 .plan .ctl label:first-child:nth-last-child(odd){flex-basis:100%}
 .plan td:last-child{padding-left:8px;text-align:right;font-weight:700;white-space:nowrap}
 .plan td small{display:block;color:var(--sub);font-size:12.5px}
+.eq{display:block;font-size:13px;color:var(--accent);min-height:0}.eq:empty{display:none}#yr-box{margin-bottom:10px}
 .pfm+.pfm{margin-top:-8px}.pfm[open]{padding-bottom:14px!important}.pfm .calc{margin-bottom:10px}.pfm>p{margin:0 0 10px}.fold.pfm>summary{font-size:15px;color:var(--ink)}.pfm>summary span{font-weight:400;font-size:13px;color:var(--sub);margin-left:4px}.fold.box.pfm.on>summary span{color:var(--accent);font-weight:700}
 .plan .fold{margin-top:10px}.fold>summary{cursor:pointer;font-size:13px;color:var(--sub);padding:12px 0;font-weight:600}.spn{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px}.spn li{border:1px solid var(--line);border-radius:999px;padding:3px 11px}.spn li.me{background:var(--open-soft);border-color:var(--open);color:var(--open)}.spn li span{font-size:12px}.fold.box{border:1px solid var(--line);border-radius:12px;padding:0 12px}.fold.box>summary{color:var(--ink);font-size:14px}.fold.box>summary span{display:block;font-weight:400;font-size:12.5px;color:var(--sub);padding-left:16px}.fold.box[open]{padding-bottom:12px}.fold.box:has(>.pastin:empty){display:none}.fold.box>.plan>h4:first-child,.fold.box>.pastin>h4:first-child{display:none}.more:has(.fold.box){gap:10px}.spt{background:var(--card)}.spt .spn{margin:8px 0}.plan h4.ln{margin-top:16px}html.big .plan tr{display:grid;grid-template-columns:1fr auto}.plan .lim tr{grid-template-columns:auto 1fr!important}html.big .plan tr>td:nth-child(2):not(:last-child){grid-row:2;grid-column:1/-1;border-top:0;padding-top:0}html.big .plan tr>td:nth-child(3){grid-row:1;grid-column:2}html.big .plan tr>th{padding-bottom:3px}html.big .plan small br{display:none}@media (max-width:340px){.plan tr{display:grid;grid-template-columns:1fr auto}.plan tr>td:nth-child(2):not(:last-child){grid-row:2;grid-column:1/-1;border-top:0;padding-top:0}.plan tr>td:nth-child(3){grid-row:1;grid-column:2}.plan tr>th{padding-bottom:3px}.plan small br{display:none}}.plan p{margin:8px 0 0;font-size:13px;color:var(--sub)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
@@ -613,12 +614,24 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
     <p class="sub">세금 떼기 전 금액으로 넣어 주세요. 아는 칸만 채워도 되고, 입력한 값은 이 기기에만 저장됩니다.</p>
     <div class="calc">
       <label for="inc-size">가구원 수 (나와 뱃속 아기 포함)<select id="inc-size"><option value="">선택</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option><option value="6">6명</option><option value="7">7명</option><option value="8">8명 이상</option></select></label>
-      <label for="inc-pay">우리 집 월 소득 합계 (만 원)<input type="number" id="inc-pay" min="0" step="10" inputmode="numeric" placeholder="예: 650"></label>
-      <label for="inc-asset">총자산에서 빚을 뺀 금액 (만 원)<input type="number" id="inc-asset" min="0" step="100" inputmode="numeric" placeholder="예: 20000"></label>
-      <label for="inc-land">그중 땅·건물 공시가격 (만 원, 없으면 0)<input type="number" id="inc-land" min="0" step="100" inputmode="numeric" placeholder="예: 0"></label>
-      <label for="inc-car">가장 비싼 차의 현재 가액 (만 원, 없으면 0)<input type="number" id="inc-car" min="0" step="100" inputmode="numeric" placeholder="예: 1500"></label>
+      <label for="inc-pay">우리 집 월 소득 합계 (만 원)<input type="number" id="inc-pay" min="0" step="10" inputmode="numeric" placeholder="예: 650"><span class="eq" id="eq-pay"></span></label>
     </div>
+    <details class="fold box pfm" id="yr-box"><summary>연봉으로 넣기 <span></span></summary>
+    <p class="sub">상여금까지 더한 세금 떼기 전 연봉을 넣으면 12로 나누어 위 칸을 채웁니다.</p>
+    <div class="calc">
+      <label for="yr-me">내 연봉 (만 원)<input type="number" id="yr-me" min="0" step="100" inputmode="numeric" placeholder="예: 4200"></label>
+      <label for="yr-sp">배우자 연봉 (만 원, 없으면 비움)<input type="number" id="yr-sp" min="0" step="100" inputmode="numeric" placeholder="예: 3600"></label>
+    </div>
+    </details>
     <label for="inc-dual" class="chk"><input type="checkbox" id="inc-dual">부부 둘 다 소득이 있어요</label>
+    <details class="fold box pfm" id="as-box"><summary>자산도 비교하기 <span></span></summary>
+    <p class="sub">임대와 공공분양은 자산도 봅니다. 아는 칸만 채우세요.</p>
+    <div class="calc">
+      <label for="inc-asset">총자산에서 빚을 뺀 금액 (만 원)<input type="number" id="inc-asset" min="0" step="100" inputmode="numeric" placeholder="예: 20000"><span class="eq" id="eq-asset"></span></label>
+      <label for="inc-land">그중 땅·건물 공시가격 (만 원, 없으면 0)<input type="number" id="inc-land" min="0" step="100" inputmode="numeric" placeholder="예: 0"><span class="eq" id="eq-land"></span></label>
+      <label for="inc-car">가장 비싼 차의 현재 가액 (만 원, 없으면 0)<input type="number" id="inc-car" min="0" step="100" inputmode="numeric" placeholder="예: 1500"><span class="eq" id="eq-car"></span></label>
+    </div>
+    </details>
     <div id="inc-out" class="inc"></div>
     <p class="sub">2026년 공고에 쓰는 도시근로자 월평균 소득(LH청약플러스)으로 비교한 참고 결과입니다. 무주택, 나이, 혼인 기간 같은 다른 자격은 따지지 않습니다. 민영 분양의 일반공급에는 소득 기준이 없습니다. 기준 금액은 해마다 봄에 바뀌고 공고마다 다를 수 있으니 공고문을 확인하세요.</p>
   </div>
@@ -1287,7 +1300,11 @@ function incJudge(r,I){const n=I.size,over=[],may=[],lim=[],w=v=>{v=Math.floor(v
   if(I.pay==null)miss.push('소득');else{seen++;if(r.first&&I.pay<=L)tip=I.pay<=base*r.first[I.dual&&n>1?1:0]/1e6?'먼저 뽑는 우선공급 소득 기준에도 들어갑니다.'+(I.dual&&n>1&&r.first[1]>r.first[0]?' 맞벌이는 한 사람 소득이 '+r.first[0]+'%를 넘지 않아야 하는 경우가 많습니다.':''):'우선공급 소득 기준은 넘어 그다음 단계에서 뽑습니다.';if(I.pay>L){if(r.draw&&(I.land==null||I.land<=r.draw))may.push('소득은 넘지만 땅·건물이 '+w(r.draw)+' 이하면 추첨 물량에 신청할 수 있습니다.');else if(r.draw)over.push('소득과 땅·건물');else if(mx&&I.pay<=base*mx/1e6)may.push('소득이 '+pc+'%를 넘지만 주택형에 따라 '+mx+'%까지 가능합니다.');else if(r.small&&n<3)may.push('소득이 표 금액을 넘습니다. 1~2인 가구는 한도를 더해 주는 공고가 있어 확인이 필요합니다.');else over.push('소득')}}}else miss.push('가구원 수');
  [['asset','총자산'],['land','땅·건물'],['car','자동차']].forEach(k=>{if(!r[k[0]])return;lim.push(k[1]+' '+w(r[k[0]])+' 이하');if(I[k[0]]==null)miss.push(k[1]);else{seen++;if(I[k[0]]>r[k[0]])over.push(k[1])}});
  return{over,may,miss,lim,tip,st:over.length?'over':may.length?'may':!seen?'none':miss.length?'part':'ok'}}
-function incCalc(user){const I={},O=$('inc-out');I.size=+$('inc-size').value||0;I.dual=$('inc-dual').checked?1:0;['pay','asset','land','car'].forEach(k=>{const v=$('inc-'+k).value;I[k]=v===''||!(+v>=0)?null:+v});if(user){S.inc=I;save()}
+/* 적은 금액을 읽기 쉽게 되풀이하고, 원 단위로 잘못 넣은 것 같으면 알려 줌 */
+function incEcho(I){const big={pay:1e4,asset:1e6,land:1e6,car:5e4};Object.keys(big).forEach(k=>{const v=I[k];$('eq-'+k).textContent=!v?'':v>=big[k]?won(v)+'입니다. 원이 아니라 만 원 단위로 적어 주세요.':won(v)+(k==='pay'?', 1년이면 '+won(v*12):'')});
+ const a=[I.asset!=null?'총자산 '+(won(I.asset)||'0원'):'',I.car?'차 '+won(I.car):''].filter(Boolean);$('as-box').querySelector('summary span').textContent=a.join(', ');$('as-box').classList.toggle('on',a.length>0)}
+['yr-me','yr-sp'].forEach(i=>$(i).addEventListener('input',()=>{const a=+$('yr-me').value||0,b=+$('yr-sp').value||0;if(!(a+b>0))return;$('inc-pay').value=Math.round((a+b)/12);if($('yr-sp').value!=='')$('inc-dual').checked=a>0&&b>0;incCalc(true)}));
+function incCalc(user){const I={},O=$('inc-out');I.size=+$('inc-size').value||0;I.dual=$('inc-dual').checked?1:0;['pay','asset','land','car'].forEach(k=>{const v=$('inc-'+k).value;I[k]=v===''||!(+v>=0)?null:+v});incEcho(I);if(user){S.inc=I;save()}
  if(!I.size&&['pay','asset','land','car'].every(k=>I[k]==null)){O.innerHTML='<p>가구원 수와 월 소득만 넣어도 비교해 드려요.</p>';return}
  const T={over:['last','기준 넘음'],may:['soon','공고문 확인'],part:['soon','넣은 것만 보면 기준 안'],ok:['open','소득·자산 기준 안'],none:['','입력 필요']},t=today();
  const ord=['ok','part','may','none','over'];
