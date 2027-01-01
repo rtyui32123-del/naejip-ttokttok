@@ -391,7 +391,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .inc p{font-size:13px;color:var(--sub);margin:2px 0 0}
 .inc a{color:var(--accent);display:block;padding:4px 0}
 .inc span>a{display:inline;padding:0}
-#past-out details.fold{margin-top:8px}
+#past-out details.fold{margin-top:8px}#v-bangbeop[data-ap=rent] #fail,#v-bangbeop[data-ap=free] #fail{display:none}.ft{margin:0 0 12px;font-size:14.5px}.ft dt{font-weight:700;margin-top:10px}.ft dt:first-child{margin-top:0}.ft dd{margin:2px 0 0}
 .td-a{align-self:flex-start;margin:-4px 0 4px 26px;padding:4px 0;font-size:13px}
 .auto>summary,.more>summary{cursor:pointer;font-family:var(--display);font-size:16px;padding:4px 0}
 .more>summary{font-size:15px;color:var(--accent)}
@@ -654,6 +654,14 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
   </div>
   <div class="panel" data-bp="apply" style="margin-top:14px">
     <h2>신청 순서</h2>
+    <details class="fold box" id="first-time" style="margin:0 0 14px"><summary>청약이 처음이세요?</summary>
+      <dl class="ft">
+        <dt>통장이 없다면 오늘 만드세요</dt><dd>은행이나 은행 앱에서 <b>주택청약종합저축</b>에 가입합니다. 한 사람이 하나만 만들 수 있고, 달마다 2만~50만 원을 넣습니다. 오래된 통장일수록 유리합니다.</dd>
+        <dt>1순위가 되기까지</dt><dd>서울과 경기 일부 같은 규제지역 아파트는 가입하고 2년, 그 밖의 수도권은 1년이 지나야 합니다. 더 길게 정한 공고도 있습니다.</dd>
+        <dt>통장에 얼마를 넣을까</dt><dd><b>민영주택</b>은 공고일까지 예치금만 채우면 되어 한꺼번에 넣어도 됩니다. <b>공공분양</b>은 달마다 넣은 횟수와 금액을 보며, 한 달에 25만 원까지만 쳐 줍니다.</dd>
+        <dt>통장 없이 지금 넣을 수 있는 집</dt><dd>무순위와 오피스텔, 그리고 행복주택이나 매입임대 같은 공공임대가 있습니다. 공공임대도 통장을 보는 공고가 있으니 카드의 조건을 확인하세요.</dd>
+        <dt>아직 잘 모르겠다면</dt><dd><a href="#chucheon">맞춤 추천</a>에 아는 것만 적어 보세요. 지금 넣어 볼 수 있는 공고부터 보여 드립니다.</dd>
+      </dl></details>
     <div class="seg" role="group" aria-label="신청할 집의 종류" id="ap">
       <button type="button" data-ap="sale" aria-pressed="true">아파트 분양</button>
       <button type="button" data-ap="free" aria-pressed="false">무순위</button>
@@ -662,7 +670,7 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
     <div data-aq="sale">
     <p class="sub" style="margin:12px 0">청약홈에서 신청합니다. LH 공공분양은 LH청약플러스에서 받기도 하니 공고 카드의 신청 사이트를 확인하세요.</p>
     <ol class="steps">
-      <li><b>청약통장과 예치금 확인</b>접수일이 아니라 입주자모집공고일 기준으로 가입 기간과 예치금이 채워져 있어야 합니다. 민영주택 예치금은 집이 있는 곳이 아니라 내가 사는 곳을 따릅니다.
+      <li><b>청약통장과 예치금 확인</b>접수일이 아니라 입주자모집공고일 기준으로 가입 기간과 예치금이 채워져 있어야 합니다. 민영주택은 모자란 예치금을 공고일까지 한꺼번에 넣어도 됩니다. 다만 예전 청약예금과 청약부금은 공고일 전날까지입니다. 예치금 기준은 집이 있는 곳이 아니라 내가 사는 곳을 따릅니다.
         <table class="yt"><caption>민영주택 예치금 (만 원)</caption><thead><tr><th scope="col">전용면적</th><th scope="col">서울</th><th scope="col">인천</th><th scope="col">경기</th></tr></thead><tbody><tr><th scope="row">85㎡ 이하</th><td>300</td><td>250</td><td>200</td></tr><tr><th scope="row">102㎡ 이하</th><td>600</td><td>400</td><td>300</td></tr><tr><th scope="row">135㎡ 이하</th><td>1,000</td><td>700</td><td>400</td></tr><tr><th scope="row">모든 면적</th><td>1,500</td><td>1,000</td><td>500</td></tr></tbody></table></li>
       <li><b>공고문에서 내 자격 확인</b>공급 유형(특별공급·일반공급), 거주 요건, 무주택 여부, 재당첨 제한, 분양가와 납부 일정을 봅니다.</li>
       <li><b>인증서 준비</b>청약홈은 공동인증서, 금융인증서 또는 간편인증으로 로그인합니다. 접수일 전에 로그인이 되는지 한 번 확인해 두세요.</li>
@@ -689,7 +697,7 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
     <p class="sub" style="margin:12px 0">청약홈이 아니라 집을 내놓은 기관의 사이트에서 신청합니다.</p>
     <ol class="steps">
       <li><b>내 신청 유형 찾기</b>같은 단지라도 청년, 신혼부부, 고령자처럼 유형마다 자격과 임대료가 다릅니다. 공고문에서 내 유형의 집이 있는지 먼저 봅니다.</li>
-      <li><b>소득과 자산 확인</b>세대 전체의 소득과 자산, 자동차 값을 봅니다. <a href="#gajeom" data-togv="inc">소득 기준</a>에서 미리 견주어 볼 수 있습니다.</li>
+      <li><b>소득과 자산 확인</b>나뿐 아니라 같은 등본의 가족과 배우자에게도 집이 없어야 하는 공고가 많습니다. 소득과 자산, 자동차 값도 세대 전체를 봅니다. 청년 유형은 본인만 보기도 합니다. <a href="#gajeom" data-togv="inc">소득 기준</a>에서 미리 견주어 볼 수 있습니다.</li>
       <li><b>신청할 사이트에 가입</b>LH 공고는 LH청약플러스, SH 공고는 SH 인터넷청약입니다. 그 밖의 공고는 공고문에 적힌 기관입니다. 접수일 전에 인증서로 로그인해 보세요.</li>
       <li><b>접수 기간에 신청</b>단지와 유형을 고르고 제출한 뒤 접수 내역을 확인합니다. 마지막 날은 오후 4시나 5시에 끝나는 공고도 있습니다.</li>
       <li><b>여러 곳에 넣을 때</b>공고 하나에 단지가 여럿이어도 한 세대가 한 곳만 고르게 하는 공고가 많습니다. 부부가 따로 넣어도 같은 세대로 보아 모두 무효가 될 수 있습니다. 다른 공고라도 행복주택, 국민임대, 영구임대, 통합공공임대는 같은 유형의 예비입주자로 두 번 뽑히지 않게 관리합니다. 새로 뽑히면 먼저 받은 순번이 빠질 수 있습니다.</li>
@@ -790,7 +798,7 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
     <p class="sub">공고 카드에서 점선 밑줄이 있는 말을 눌러도 같은 설명이 나옵니다.</p>
     <dl class="terms" id="terms"></dl>
   </div>
-  <div class="panel" data-bp="apply" style="margin-top:16px">
+  <div class="panel" data-bp="apply" id="fail" style="margin-top:16px">
     <h2>당첨이 취소되는 흔한 이유</h2>
     <p class="sub">2022년부터 2026년 7월까지 나온 부적격 판정 3만 2,646건을 이유별로 나눈 것입니다. 신청하기 전에 이 네 가지를 다시 보세요.</p>
     <ol class="steps">
@@ -1654,7 +1662,7 @@ $('big').addEventListener('click',()=>{S.big=S.big?0:1;save();setBig()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#list button,#mine-list button,#shared-body button,#cmp-out button');if(!b)return;const k=Object.keys(b.dataset)[0],v=b.dataset[k],box=b.closest('#list')?'list':b.closest('#shared-body')?'shared-body':'mine-list';setTimeout(()=>{if(document.activeElement&&document.activeElement!==document.body)return;const n=Array.prototype.find.call($(box).querySelectorAll('button'),q=>q.dataset[k]===v);if(n)n.focus({preventScroll:true})},0)},true);
 $('shared-close').addEventListener('click',()=>{location.hash='gonggo'});
 const showBv=k=>{document.querySelectorAll('#bv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===k));document.querySelectorAll('#v-bangbeop [data-bp]').forEach(p=>{p.hidden=p.dataset.bp!==k})};
-const showAp=k=>{document.querySelectorAll('#ap button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ap===k));document.querySelectorAll('[data-aq]').forEach(p=>{p.hidden=p.dataset.aq!==k})};
+const showAp=k=>{$('v-bangbeop').dataset.ap=k;document.querySelectorAll('#ap button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ap===k));document.querySelectorAll('[data-aq]').forEach(p=>{p.hidden=p.dataset.aq!==k})};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-tm]');if(!b)return;const o=b.getAttribute('aria-expanded')!=='true',P=b.parentElement;P.querySelectorAll('[data-tm]').forEach(q=>q.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded',o);P.nextElementSibling.textContent=o?termOf(b.dataset.tm)[2]:''});
 $('terms').innerHTML=TERM.map(q=>'<div><dt>'+esc(q[1])+'</dt><dd>'+esc(q[2])+'</dd></div>').join('');
 /* 용어 찾기: 이름에 있으면 먼저, 없으면 설명에서. 안 맞는 말과 빈 묶음은 숨김 */
