@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-31",
+ "updatedAt": "2027-01-02",
  "results": [
   {
    "id": "apt-2026000616",
@@ -154,37 +154,55 @@
      "name": "전용 15㎡",
      "units": 1,
      "req": 21,
-     "rate": 21
+     "rate": 21,
+     "low": 69,
+     "avg": 69,
+     "high": 69
     },
     {
      "name": "전용 59㎡",
      "units": 11,
      "req": 77,
-     "rate": 7
+     "rate": 7,
+     "low": 51,
+     "avg": 53.8,
+     "high": 59
     },
     {
      "name": "전용 75㎡A",
      "units": 8,
      "req": 15,
-     "rate": 1.88
+     "rate": 1.88,
+     "low": 36,
+     "avg": 46.83,
+     "high": 62
     },
     {
      "name": "전용 75㎡B",
      "units": 18,
      "req": 40,
-     "rate": 2.22
+     "rate": 2.22,
+     "low": 34,
+     "avg": 46.69,
+     "high": 69
     },
     {
      "name": "전용 84㎡A",
      "units": 2,
      "req": 10,
-     "rate": 5
+     "rate": 5,
+     "low": 54,
+     "avg": 55,
+     "high": 56
     },
     {
      "name": "전용 84㎡B",
      "units": 18,
      "req": 21,
-     "rate": 1.17
+     "rate": 1.17,
+     "low": 19,
+     "avg": 40.15,
+     "high": 59
     },
     {
      "name": "전용 104㎡",
