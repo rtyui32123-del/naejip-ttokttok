@@ -125,7 +125,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 <style>
 #urge{background:var(--last-soft);border:2px solid var(--last);border-radius:16px;padding:12px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
 #urge[hidden]{display:none}
-#wnews{background:var(--open-soft);border:2px solid var(--open);border-radius:16px;padding:12px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}#wnews[hidden]{display:none}#wnews b{display:block;font-size:17px;line-height:1.4}#wnews span{font-size:14px}#wnews .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#wnews button{background:var(--card);border-color:var(--ink)}
+#wnews{background:var(--open-soft);border:2px solid var(--open);border-radius:16px;padding:12px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}#wnews[hidden],main:not([data-v=gonggo]) #wnews{display:none}input::placeholder,textarea::placeholder{color:var(--sub);opacity:1}#wnews b{display:block;font-size:17px;line-height:1.4}#wnews span{font-size:14px}#wnews .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#wnews button{background:var(--card);border-color:var(--ink)}
 #urge.calm{background:var(--soon-soft);border-color:var(--soon)}
 #urge b{display:block;font-size:17px;line-height:1.4}
 #urge span{font-size:14px}
@@ -668,7 +668,7 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
       <li><b>인증서 준비</b>청약홈은 공동인증서, 금융인증서 또는 간편인증으로 로그인합니다. 접수일 전에 로그인이 되는지 한 번 확인해 두세요.</li>
       <li><b>내 접수일에 신청</b>청약홈 접수 시간은 09:00~17:30입니다. 청약신청 메뉴에서 단지와 주택형을 고르고 거주지, 무주택 기간, 부양가족 수를 입력합니다. 가점을 잘못 넣으면 당첨돼도 부적격 처리됩니다.</li>
       <li><b>접수 내역 확인</b>제출 후 청약신청 내역 조회에서 접수가 됐는지 확인합니다. 접수일 당일 마감 전까지는 취소 후 다시 신청할 수 있습니다.</li>
-      <li><b>당첨자 발표 조회</b>발표일에 청약홈 당첨조회에서 확인합니다. 발표일이 같은 단지는 한 곳만 넣을 수 있고, 겹쳐 넣으면 모두 무효입니다.</li>
+      <li><b>당첨자 발표 조회</b>발표일에 청약홈 당첨조회에서 확인합니다. 발표일이 같은 단지는 한 사람이 한 곳만 넣을 수 있고, 겹쳐 넣으면 모두 무효입니다. 부부는 각자 넣을 수 있습니다.</li>
       <li><b>서류 제출과 계약</b>당첨되면 견본주택에 자격 서류를 내고 계약 기간에 계약금을 납부합니다. 계약금은 보통 분양가의 10~20%입니다.</li>
     </ol>
     <button type="button" class="btn2" style="margin-top:14px" data-dgk="sale">분양 공고 보기</button>
@@ -1413,7 +1413,7 @@ async function loadUp(){if(upAt&&Date.now()-upAt<600000)return renderUp();upAt=D
 const nk=s=>String(s||'').replace(/\([^)]*\)/g,'').replace(/[\s·,.~\-]/g,''),upKeys=u=>[u.name].concat(Array.isArray(u.alias)?u.alias:[]).map(nk).filter(k=>k.length>2),upRows=K=>(rows||[]).filter(x=>{const a=nk(x.name);return a.length>2&&K.some(k=>a.indexOf(k)>=0||k.indexOf(a)>=0)});
 /* 관심 등록한 곧 나올 집(S.watch)의 공고가 올라오면 맨 위에 알림. 보거나 찜하거나 닫으면 지움 */
 function renderNews(){const W=$('wnews'),w=S.watch||{},t=today(),L=rows===null?[]:Object.keys(w).map(k=>({k:k,w:w[k],x:upRows(w[k].k||[]).filter(x=>{const s=stateOf(x,t);return s&&s!=='ended'})})).filter(q=>q.x.length);W.hidden=!L.length;
- const H=L.map(q=>'<div><b>기다리던 공고가 나왔습니다</b><span>'+esc(q.x[0].name)+(q.x.length>1?' 외 '+(q.x.length-1)+'건':'')+' · 접수 '+esc(q.x[0].startUnknown?fmtD(q.x[0].end)+'까지':fmtD(q.x[0].start)+'부터')+'</span><div class="go"><a class="btn" href="#g-'+esc(q.x[0].id)+'" data-wsee="'+esc(q.k)+'">공고 보기</a><button type="button" class="fav" data-wfav="'+esc(q.k)+'">'+(q.x.length>1?'모두 찜하기':'찜하기')+'</button><button type="button" class="fav" data-woff="'+esc(q.k)+'">닫기</button></div></div>').join('');if(W.innerHTML!==H)W.innerHTML=H}
+ const H=L.map(q=>'<div><b>기다리던 공고가 나왔습니다</b><span>'+esc(q.x[0].name)+(q.x.length>1?' 외 '+(q.x.length-1)+'건':'')+' · 접수 '+esc(q.x[0].startUnknown||q.x[0].start<=t?fmtD(q.x[0].end)+'까지':fmtD(q.x[0].start)+'부터')+'</span><div class="go"><a class="btn" href="#g-'+esc(q.x[0].id)+'" data-wsee="'+esc(q.k)+'">공고 보기</a><button type="button" class="fav" data-wfav="'+esc(q.k)+'">'+(q.x.length>1?'모두 찜하기':'찜하기')+'</button><button type="button" class="fav" data-woff="'+esc(q.k)+'">닫기</button></div></div>').join('');if(W.innerHTML!==H)W.innerHTML=H}
 $('wnews').addEventListener('click',e=>{const b=e.target.closest('[data-wsee],[data-wfav],[data-woff]');if(!b)return;const d=b.dataset,k=d.wsee||d.wfav||d.woff,q=(S.watch||{})[k];if(!q)return;const R=upRows(q.k||[]);if(d.wfav)R.forEach(x=>S.fav[x.id]=1);if(d.wsee)S.openIds[R[0].id]=1;delete S.watch[k];save();if(d.wsee)setTimeout(render,0);else render()});
 $('up-out').addEventListener('click',e=>{const b=e.target.closest('[data-watch]');if(!b)return;const u=(ups||[]).find(q=>q.name===b.dataset.watch);if(!u)return;const W=S.watch=S.watch||{},k=nk(u.name);if(W[k])delete W[k];else W[k]={n:u.name,k:upKeys(u)};save();renderUp();const c=[...document.querySelectorAll('#up-out [data-watch]')].find(q=>q.dataset.watch===u.name);if(c)c.focus({preventScroll:true})});
 /* 예정일(days)은 지난 것을 빼고 보임. info는 덧붙일 말, when은 늦으면 언제까지 */
