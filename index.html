@@ -214,6 +214,7 @@ html.big main>*:not(.tabs){zoom:1.18}
 .plan .ctl label:first-child:nth-last-child(odd){flex-basis:100%}
 .plan td:last-child{padding-left:8px;text-align:right;font-weight:700;white-space:nowrap}
 .plan td small{display:block;color:var(--sub);font-size:12.5px}
+.pfm+.pfm{margin-top:-8px}.pfm[open]{padding-bottom:14px!important}.pfm .calc{margin-bottom:10px}.pfm>p{margin:0 0 10px}.fold.pfm>summary{font-size:15px;color:var(--ink)}.pfm>summary span{font-weight:400;font-size:13px;color:var(--sub);margin-left:4px}.fold.box.pfm.on>summary span{color:var(--accent);font-weight:700}
 .plan .fold{margin-top:10px}.fold>summary{cursor:pointer;font-size:13px;color:var(--sub);padding:12px 0;font-weight:600}.spn{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px}.spn li{border:1px solid var(--line);border-radius:999px;padding:3px 11px}.spn li.me{background:var(--open-soft);border-color:var(--open);color:var(--open)}.spn li span{font-size:12px}.fold.box{border:1px solid var(--line);border-radius:12px;padding:0 12px}.fold.box>summary{color:var(--ink);font-size:14px}.fold.box>summary span{display:block;font-weight:400;font-size:12.5px;color:var(--sub);padding-left:16px}.fold.box[open]{padding-bottom:12px}.fold.box:has(>.pastin:empty){display:none}.fold.box>.plan>h4:first-child,.fold.box>.pastin>h4:first-child{display:none}.more:has(.fold.box){gap:10px}.spt{background:var(--card)}.spt .spn{margin:8px 0}.plan h4.ln{margin-top:16px}html.big .plan tr{display:grid;grid-template-columns:1fr auto}.plan .lim tr{grid-template-columns:auto 1fr!important}html.big .plan tr>td:nth-child(2):not(:last-child){grid-row:2;grid-column:1/-1;border-top:0;padding-top:0}html.big .plan tr>td:nth-child(3){grid-row:1;grid-column:2}html.big .plan tr>th{padding-bottom:3px}html.big .plan small br{display:none}@media (max-width:340px){.plan tr{display:grid;grid-template-columns:1fr auto}.plan tr>td:nth-child(2):not(:last-child){grid-row:2;grid-column:1/-1;border-top:0;padding-top:0}.plan tr>td:nth-child(3){grid-row:1;grid-column:2}.plan tr>th{padding-bottom:3px}.plan small br{display:none}}.plan p{margin:8px 0 0;font-size:13px;color:var(--sub)}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}
@@ -499,14 +500,14 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
     </div>
     <div class="calc">
       <label for="p-live">사는 곳<select id="p-live"><option value="">서울</option><option value="ic">인천</option><option value="gi">경기 (시·군 선택 안 함)</option><option>가평군</option><option>고양시</option><option>과천시</option><option>광명시</option><option>광주시</option><option>구리시</option><option>군포시</option><option>김포시</option><option>남양주시</option><option>동두천시</option><option>부천시</option><option>성남시</option><option>수원시</option><option>시흥시</option><option>안산시</option><option>안성시</option><option>안양시</option><option>양주시</option><option>양평군</option><option>여주시</option><option>연천군</option><option>오산시</option><option>용인시</option><option>의왕시</option><option>의정부시</option><option>이천시</option><option>파주시</option><option>평택시</option><option>포천시</option><option>하남시</option><option>화성시</option></select></label>
-      <label for="p-seoul" id="p-seoul-w">서울 연속 거주<select id="p-seoul"><option value="">선택 안 함</option><option value="2+">2년 이상</option><option value="1-2">1년 이상 2년 미만</option><option value="&lt;1">1년 미만</option></select></label>
-      <label for="p-budget">총 예산 (억 원, 대출 포함)<input type="number" id="p-budget" min="0" step="0.5" inputmode="decimal" placeholder="예: 10"></label>
-      <label for="p-cash">그중 가진 돈 (억 원, 대출 빼고)<input type="number" id="p-cash" min="0" step="0.5" inputmode="decimal" placeholder="예: 3"></label>
       <label for="p-want">원하는 유형<select id="p-want"><option value="any">분양·전세 모두</option><option value="buy">분양만</option><option value="rent">임대·전세만</option></select></label>
       <label for="p-home">주택 보유<select id="p-home"><option value="">선택 안 함</option><option value="yes">무주택</option><option value="no">주택 있음</option></select></label>
       <label for="p-acct">청약통장<select id="p-acct"><option value="">선택 안 함</option><option value="24+">가입 2년 이상</option><option value="6-24">6개월 이상 2년 미만</option><option value="&lt;6">6개월 미만</option><option value="none">없음</option></select></label>
+    </div>
+    <details class="fold box pfm" id="pf-who"><summary>가족과 나이 <span></span></summary>
+    <p class="sub">해당하면 경쟁이 덜한 물량이나 임대를 찾아 드립니다.</p>
+    <div class="calc">
       <label for="p-me">임대 신청 대상<select id="p-me"><option value="">해당 없음</option><option value="y">청년 (만 19~39세 미혼)</option><option value="s">한부모가족</option><option value="o">고령자 (만 65세 이상)</option><option value="l">수급자·저소득</option></select></label>
-      <label for="p-scope">지역 범위<select id="p-scope"><option value="metro">서울·경기·인천</option><option value="seoul">서울만</option></select></label>
     </div>
     <div>
       <div class="sub" style="margin-bottom:4px">해당하는 특별공급 유형</div>
@@ -518,6 +519,20 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
         <label for="p-sp-parent"><input type="checkbox" id="p-sp-parent" data-sp="parent">노부모 부양</label>
       </div>
     </div>
+    </details>
+    <details class="fold box pfm" id="pf-money"><summary>돈 <span></span></summary>
+    <p class="sub">예산을 넘는 집은 뒤로 보내고, 가진 돈으로 계약할 수 있는지 봅니다.</p>
+    <div class="calc">
+      <label for="p-budget">총 예산 (억 원, 대출 포함)<input type="number" id="p-budget" min="0" step="0.5" inputmode="decimal" placeholder="예: 10"></label>
+      <label for="p-cash">그중 가진 돈 (억 원, 대출 빼고)<input type="number" id="p-cash" min="0" step="0.5" inputmode="decimal" placeholder="예: 3"></label>
+    </div>
+    </details>
+    <details class="fold box pfm" id="pf-area"><summary>거주 기간과 지역 <span></span></summary>
+    <div class="calc">
+      <label for="p-seoul" id="p-seoul-w">서울 연속 거주<select id="p-seoul"><option value="">선택 안 함</option><option value="2+">2년 이상</option><option value="1-2">1년 이상 2년 미만</option><option value="&lt;1">1년 미만</option></select></label>
+      <label for="p-scope">지역 범위<select id="p-scope"><option value="metro">서울·경기·인천</option><option value="seoul">서울만</option></select></label>
+    </div>
+    </details>
   </div>
   <div class="panel" id="dg" style="margin-top:16px">
     <h2>어떤 청약을 노려 볼까</h2>
@@ -1328,7 +1343,7 @@ function renderDiag(){const T={ok:['open','노려 볼 만함'],chk:['soon','확�
  if(!hasProf()&&myScore()==null&&!(S.inc&&S.inc.size)){$('dg-share').hidden=true;$('dg-out').innerHTML='<p>위에서 주택 보유와 청약통장만 골라도 볼 수 있습니다.</p>';return}
  $('dg-share').hidden=!L.some(r=>r.s==='ok'||r.s==='chk');
  const op=[...document.querySelectorAll('#dg-out details[open]')].map(d=>d.dataset.n);
- $('dg-out').innerHTML=L.sort((a,b)=>O.indexOf(a.s)-O.indexOf(b.s)).map(r=>'<details data-n="'+esc(r.n)+'"'+(op.indexOf(r.n)>=0?' open':'')+'><summary><span class="pill '+T[r.s][0]+'">'+T[r.s][1]+'</span> '+esc(r.n)+(r.s==='need'?'<span class="dgh">'+esc((r.L.find(v=>v[0]==='need')||['',''])[1])+'</span>':'')+'</summary>'+r.L.map(v=>'<p><b aria-hidden="true">'+(v[2]?'·':M[v[0]])+'</b> <span class="vh">'+(v[2]?'참고':W[v[0]])+': </span>'+esc(v[1])+'</p>').join('')+diagLinks(r)+'</details>').join('')+(ask.length?'<p class="dga">'+esc(ask.map(r=>r.n.replace(' 특별공급','')).join(', '))+' 특별공급은 해당하면 위의 <b>해당하는 특별공급 유형</b>에 표시해 주세요. 함께 살펴봅니다.</p>':'')}
+ $('dg-out').innerHTML=L.sort((a,b)=>O.indexOf(a.s)-O.indexOf(b.s)).map(r=>'<details data-n="'+esc(r.n)+'"'+(op.indexOf(r.n)>=0?' open':'')+'><summary><span class="pill '+T[r.s][0]+'">'+T[r.s][1]+'</span> '+esc(r.n)+(r.s==='need'?'<span class="dgh">'+esc((r.L.find(v=>v[0]==='need')||['',''])[1])+'</span>':'')+'</summary>'+r.L.map(v=>'<p><b aria-hidden="true">'+(v[2]?'·':M[v[0]])+'</b> <span class="vh">'+(v[2]?'참고':W[v[0]])+': </span>'+esc(v[1])+'</p>').join('')+diagLinks(r)+'</details>').join('')+(ask.length?'<p class="dga">'+esc(ask.map(r=>r.n.replace(' 특별공급','')).join(', '))+' 특별공급은 해당하면 위의 <b>가족과 나이</b>를 펼쳐 표시해 주세요. 함께 살펴봅니다.</p>':'')}
 // 옮기기 코드: DK1. + 저장값. 정해 둔 항목만 내보내고 가져옵니다.
 const MV={o:['fav','todo','calc','dates','fam','inc','prof','pay'],a:['cmp','seen'],s:['region','gu','city']};
 /* 공고 목록에서 내려갔지만 결과를 기다리는 내 공고. 정해 둔 항목만 받고, 주소는 https만 */
@@ -1432,9 +1447,12 @@ function judge(x,P,g){let s=50,over=false,cap=0;const own=P.home==='no'||!P.home
  return {s:Math.round(over?Math.min(s,44):cap?Math.min(s,cap):s),ok:ok,no:no}}
 /* 사는 곳을 바꾸면 안 맞는 값과 목록 지역도 함께 바꿈 */
 function moved(){const P=S.prof;$('p-seoul-w').hidden=!!P.live;if(P.live){P.seoul='';$('p-seoul').value='';if(P.scope==='seoul'){P.scope='metro';$('p-scope').value='metro'}if(S.region==='seoul'){S.region='metro';S.gu=''}}$('past-area').value=liveArea();stamp()}
+/* 접어 둔 조건 묶음의 제목 옆에 넣은 값을 보임. */
+function drawPf(){const P=S.prof,o=k=>P[k]?$('p-'+k).selectedOptions[0].textContent.replace(/ \(.*/,''):'',V={who:[o('me')].concat(Object.keys(SPN).filter(k=>P.sp[k]).map(k=>SPL[k])),money:[P.budget?'예산 '+P.budget+'억':'',P.cash?'가진 돈 '+P.cash+'억':''],area:[P.live?'':P.seoul?'서울 '+o('seoul'):'',P.scope==='seoul'?'서울만':'']};
+ Object.keys(V).forEach(k=>{const d=$('pf-'+k),v=V[k].filter(Boolean);d.querySelector('summary span').textContent=v.length?v.join(', '):'넣으면 더 정확해요';d.classList.toggle('on',!!v.length)})}
 function fillProf(){const P=S.prof;if(P.live)$('past-area').value=liveArea();$('p-text').value=P.text||'';$('p-budget').value=P.budget||'';$('p-cash').value=P.cash||'';$('p-seoul-w').hidden=!!P.live;['want','home','live','seoul','acct','me','scope'].forEach(k=>{$('p-'+k).value=P[k]||(k==='want'?'any':k==='scope'?'metro':'')});Object.keys(SPN).forEach(k=>{$('p-sp-'+k).checked=!!P.sp[k]})}
 let recAll=false,recBad=false;
-function renderRec(){renderDiag();const R=$('rec');if(rows===null){R.innerHTML='<div class="note">'+(loadFailed?'공고를 불러오지 못했습니다.':'공고를 불러오는 중입니다.')+'</div>';return}
+function renderRec(){renderDiag();drawPf();const R=$('rec');if(rows===null){R.innerHTML='<div class="note">'+(loadFailed?'공고를 불러오지 못했습니다.':'공고를 불러오는 중입니다.')+'</div>';return}
  const t=today(),P=S.prof,g=gajeom();
  const res=rows.map(x=>Object.assign({},x,{_s:stateOf(x,t)})).filter(x=>x._s&&x._s!=='ended'&&!doneFor(x,t)&&inRegion(x,'metro')).map(x=>({x:x,j:judge(x,P,g)})).filter(r=>r.j).sort((a,b)=>b.j.s-a.j.s||a.x.start.localeCompare(b.x.start));
  const any=P.budget||P.cash||P.home||P.live||P.seoul||P.acct||P.me||P.want!=='any'||Object.keys(P.sp).some(k=>P.sp[k]);
