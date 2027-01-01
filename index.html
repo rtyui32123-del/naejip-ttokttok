@@ -373,7 +373,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .calc select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px;color:var(--ink)}
 .auto{background:var(--accent-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .auto h3{font-size:16px}
-.calc input[type=date]{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px;color:var(--ink);font:inherit;width:100%;min-height:40px}
+.calc [id^=d-][aria-invalid=true]{border-color:var(--accent)!important;border-width:2px!important}.calc input[id^=d-]{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px;color:var(--ink);font:inherit;width:100%;min-height:40px}
 .inc{display:flex;flex-direction:column;gap:10px}
 .inc>div,.inc .rbad>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 #mv-code{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font:inherit;resize:vertical}
@@ -569,13 +569,13 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
     <div class="auto">
       <h3>날짜를 넣으면 알아서 계산해 드려요</h3>
       <div class="calc">
-        <label for="d-birth">생년월일<input type="date" id="d-birth" min="1930-01-01"></label>
-        <label for="d-wed">혼인신고일 (미혼이면 비움)<input type="date" id="d-wed" min="1950-01-01"></label>
-        <label for="d-sold">나나 배우자가 집을 판 날 (없으면 비움)<input type="date" id="d-sold" min="1950-01-01"></label>
-        <label for="d-join">청약통장 가입일<input type="date" id="d-join" min="1970-01-01"></label>
+        <label for="d-birth">생년월일<input type="text" inputmode="numeric" maxlength="10" autocomplete="off" aria-describedby="d-msg" placeholder="예: 19900315" id="d-birth"></label>
+        <label for="d-wed">혼인신고일 (미혼이면 비움)<input type="text" inputmode="numeric" maxlength="10" autocomplete="off" aria-describedby="d-msg" placeholder="예: 20210508" id="d-wed"></label>
+        <label for="d-sold">나나 배우자가 집을 판 날 (없으면 비움)<input type="text" inputmode="numeric" maxlength="10" autocomplete="off" aria-describedby="d-msg" placeholder="예: 20200420" id="d-sold"></label>
+        <label for="d-join">청약통장 가입일<input type="text" inputmode="numeric" maxlength="10" autocomplete="off" aria-describedby="d-msg" placeholder="예: 20150302" id="d-join"></label>
       </div>
       <label for="d-own" class="chk"><input type="checkbox" id="d-own">나, 배우자 또는 세대원이 지금 집을 갖고 있어요</label>
-      <p class="sub" id="d-msg" role="status">생년월일과 통장 가입일만 넣어도 계산됩니다. 날짜를 모르면 아래에서 직접 고르세요.</p>
+      <p class="sub" id="d-msg" role="status">숫자 여덟 자리로 적으세요. 생년월일과 통장 가입일만 넣어도 계산됩니다. 날짜를 모르면 아래에서 직접 고르세요.</p>
     </div>
     <details class="auto" id="fam-box">
       <summary>부양가족, 몇 명인지 세어 드려요</summary>
@@ -1239,7 +1239,7 @@ function opt(sel,list){sel.innerHTML='<option value="">선택</option>'+list.map
 function setupCalc(){const h=[[0,'유주택 또는 만 30세 미만 미혼'],[2,'1년 미만']];for(let y=1;y<15;y++)h.push([2+2*y,y+'년 이상 '+(y+1)+'년 미만']);h.push([32,'15년 이상']);
  const f=[];for(let n=0;n<6;n++)f.push([5+5*n,n+'명']);f.push([35,'6명 이상']);
  const a=[[1,'6개월 미만'],[2,'6개월 이상 1년 미만']];for(let y=1;y<15;y++)a.push([y+2,y+'년 이상 '+(y+1)+'년 미만']);a.push([17,'15년 이상']);
- opt($('c-home'),h);opt($('c-fam'),f);opt($('c-acc'),a);$('c-home').value=S.calc.home||'';$('c-fam').value=S.calc.fam||'';$('c-acc').value=S.calc.acc||'';$('c-sp').value=S.calc.sp||'0';const D=S.dates||{};['birth','wed','sold','join'].forEach(k=>{$('d-'+k).value=D[k]||'';$('d-'+k).max=today()});$('d-own').checked=!!D.own;
+ opt($('c-home'),h);opt($('c-fam'),f);opt($('c-acc'),a);$('c-home').value=S.calc.home||'';$('c-fam').value=S.calc.fam||'';$('c-acc').value=S.calc.acc||'';$('c-sp').value=S.calc.sp||'0';const D=S.dates||{};['birth','wed','sold','join'].forEach(k=>{$('d-'+k).value=D[k]||''});$('d-own').checked=!!D.own;
  const F=S.fam||{spouse:D.wed?1:0};['spouse','head'].forEach(k=>$('q-'+k).checked=!!F[k]);['kid','kid3','kid1','par'].forEach(k=>$('q-'+k).value=String(Math.max(0,Math.min(6,Math.floor(+F[k])||0))));calc();autoCalc(false);famCalc(false);setupInc()}
 // 부양가족: 배우자 + 미혼 자녀(30세 이상은 등본 1년 이상. 국토교통부령 제1635호(2026-11-24 공포) 부칙에 따라 공포 1년 뒤인 2027-11-25부터는 3년 이상) + 세대주일 때만 3년 이상 함께 등재된 무주택 직계존속
 const KID3_FROM='2027-11-25';
@@ -1374,8 +1374,14 @@ function renderPast(){if(!(past&&past.length)){$('past-out').innerHTML='<p>'+(pa
 $('past-area').addEventListener('change',()=>{pastN=5;renderPast()});$('past-more').addEventListener('click',()=>{pastN+=10;renderPast()});
 function setupInc(){const I=S.inc||{};$('inc-size').value=I.size?String(I.size):'';$('inc-dual').checked=!!I.dual;['pay','asset','land','car'].forEach(k=>$('inc-'+k).value=I[k]==null?'':I[k]);incCalc(false);
  $('v-gajeom').addEventListener('input',e=>{if(e.target.id.indexOf('inc-')===0)incCalc(true)})}
-function autoCalc(user){const D={},t=today(),M=$('d-msg');['birth','wed','sold','join'].forEach(k=>{const v=$('d-'+k).value;D[k]=isDate(v)&&v<=t&&v>='1930-01-01'?v:''});D.own=$('d-own').checked?1:0;
- if(user){S.dates=D;const P=S.prof;if(P){if(D.join&&!P.acct){const m=diff(t,D.join)/30.44;P.acct=m>=24?'24+':m>=6?'6-24':'<6'}if(D.own&&!P.home)P.home='no';fillProf()}save()}if(!D.birth&&!D.join&&!D.own)return;
+/* 날짜를 숫자로 적게 함. 19900315, 1990.3.15, 900315를 1990-03-15로 바꾸고 없는 날짜면 '' */
+function normDate(v){v=String(v||'').trim();const q=v.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*$/);let g=q?q[1]+q[2].padStart(2,'0')+q[3].padStart(2,'0'):v.replace(/\D/g,'');if(g.length===6)g=(+g.slice(0,2)<=+today().slice(2,4)?'20':'19')+g;if(g.length!==8)return '';const s=g.slice(0,4)+'-'+g.slice(4,6)+'-'+g.slice(6),d=new Date(s+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s?s:''}
+const DN={birth:'생년월일',wed:'혼인신고일',sold:'집을 판 날',join:'통장 가입일'};
+function dateMark(){const bad=[];Object.keys(DN).forEach(k=>{const e=$('d-'+k),v=e.value,ok=!v||isDate(v)&&normDate(v)===v&&v<=today()&&v>='1930-01-01';if(ok)e.removeAttribute('aria-invalid');else{e.setAttribute('aria-invalid','true');bad.push(DN[k])}});if(bad.length)$('d-msg').textContent=bad.join(', ')+'을 다시 확인해 주세요. 1990년 3월 15일이면 19900315로 적고, 오늘보다 뒤의 날짜는 넣을 수 없습니다.';return bad.length}
+Object.keys(DN).forEach(k=>{const e=$('d-'+k);e.addEventListener('input',()=>{if(e.value.replace(/\D/g,'').length===8){const s=normDate(e.value);if(s)e.value=s;e.dispatchEvent(new Event('change',{bubbles:true}))}});e.addEventListener('change',()=>{const s=normDate(e.value);if(s)e.value=s})});
+function autoCalc(user){autoCalc0(user);if(user)dateMark()}
+function autoCalc0(user){const D={},t=today(),M=$('d-msg');['birth','wed','sold','join'].forEach(k=>{const v=$('d-'+k).value;D[k]=isDate(v)&&v<=t&&v>='1930-01-01'?v:''});D.own=$('d-own').checked?1:0;
+ if(user){S.dates=D;const P=S.prof;if(P){if(D.join&&!P.acct){const m=diff(t,D.join)/30.44;P.acct=m>=24?'24+':m>=6?'6-24':'<6'}if(D.own&&!P.home)P.home='no';fillProf()}save()}if(!D.birth&&!D.join&&!D.own){if(user)M.textContent='생년월일과 통장 가입일을 넣으면 계산됩니다.';return}
  if(D.birth&&[D.wed,D.join,D.sold].some(v=>v&&v<D.birth)){M.textContent='생년월일보다 앞선 날짜가 있습니다. 날짜를 확인해 주세요.';return}
  const o=scoreBy(D,t),m=[],kd=s=>s.slice(0,4)+'년 '+(+s.slice(5,7))+'월 '+(+s.slice(8))+'일';if(o.home!=null){S.calc.home=String(o.home);$('c-home').value=S.calc.home}if(o.acc!=null){S.calc.acc=String(o.acc);$('c-acc').value=S.calc.acc}save();calc();if(user)render();
  if(o.home!=null)m.push(D.own?'집이 있으면 무주택 점수는 0점입니다.':o.home===0?'만 30세 전 미혼이라 무주택 점수는 0점이고, '+kd(o.homeUp)+'부터 2점이 됩니다.':'무주택 기간은 '+kd(o.st)+'부터 세어 '+o.home+'점입니다.'+(o.homeUp?' '+kd(o.homeUp)+'에 2점 오릅니다.':''));
