@@ -1264,10 +1264,16 @@ async function sendShare(title,text,url){if(navigator.share){try{await navigator
  try{await navigator.clipboard.writeText(text+'\n'+url);alertMsg='내용과 주소를 복사했습니다. 카톡이나 문자에 붙여 넣으세요.'}catch(e){alertMsg='복사하지 못했습니다. 이 주소를 직접 보내 주세요: '+url}
  showAlertMsg()}
 function shareCmp(){const t=today(),L=(S.cmp||[]).map(i=>(rows||[]).find(x=>x.id===i)).filter(x=>x&&stateOf(x,t)&&stateOf(x,t)!=='ended');if(L.length<2)return;
- sendShare('청약 공고 비교','[청약 비교]\n'+L.map(x=>'· '+x.name+' ('+[x.region,x.district].filter(Boolean).join(' ')+') '+(Number(x.priceMin)>0?priceText(x)+', ':'')+'접수 '+(x.startUnknown?'~ '+fmtD(x.end):span(x.start,x.end))).join('\n'),HOME+'#c-'+L.map(x=>x.id).join('.'))}
+ sendShare('청약 공고 비교','[청약 비교]\n'+L.map(x=>'· '+x.name+' ('+[x.region,x.district].filter(Boolean).join(' ')+') '+[rentText(x)||(Number(x.priceMin)>0?priceText(x):''),shWhen(x,t)].filter(Boolean).join(' · ')).join('\n'),HOME+'#c-'+L.map(x=>x.id).join('.'))}
+// 공유 글의 접수 기간: 이미 받고 있으면 언제까지인지만, 마지막 날이면 오늘까지라고
+function shWhen(x,t){const c=x.site&&x.site!=='applyhome'&&isHM(x.closeTime)?x.closeTime:'',e=fmtD(x.end),z=c?' '+c+' 마감':'';if(x.startUnknown)return '접수 시작일 미확인 ~ '+e+z;if(x.start===x.end)return '접수 '+e+' 하루'+z;if(x.end===t)return '접수 마지막 날 '+e+z;return x.start<=t&&x.end>t?'접수 중, '+e+(c?' '+c:'')+'까지':'접수 '+span(x.start,x.end)+z}
+// 1순위가 모두 같은 날이면 한 줄로
+function shSteps(x,t){const f=k=>{const s=rowOf(x,k);return s&&(endOf(s)>t||endOf(s)===t&&canToday(x,t))?span(s.date,endOf(s)):''},a=f('특별공급'),q=[['1순위 해당지역','그 지역 거주'],['1순위 경기지역','경기 거주'],['1순위 기타지역','다른 지역']].map(k=>[k[1],f(k[0])]).filter(k=>k[1]),b=f('2순위'),L=[];
+ q.forEach(k=>{const o=L.find(v=>v[1]===k[1]);if(o)o[0].push(k[0]);else L.push([[k[0]],k[1]])});
+ return [a&&'특별공급 '+a,...L.map(o=>'1순위'+(L.length>1?'('+o[0].join(', ')+')':'')+' '+o[1]),b&&'2순위 '+b].filter(Boolean)}
 async function shareIt(id){const x=(rows||[]).find(r=>r.id===id);if(!x)return;const url=HOME+'data/g/'+id+'.html',t=today();
- const st=isReg(x)?[['특별공급','특별공급'],['1순위 해당지역','1순위(그 지역 거주)'],['1순위 경기지역','1순위(경기 거주)'],['1순위 기타지역','1순위(다른 지역)'],['2순위','2순위']].map(k=>{const s=rowOf(x,k[0]);return s&&(endOf(s)>t||endOf(s)===t&&canToday(x,t))?k[1]+' '+span(s.date,endOf(s)):''}).filter(Boolean):[],tip=(Array.isArray(x.tags)?x.tags:[]).filter(g=>/^(PC로만 신청|이메일 접수|방문 접수|소득·자산 안 봄)$/.test(g));
- const text=['[청약] '+x.name,[x.region,x.district,x.dong].filter(Boolean).join(' ')+(x.kind?' · '+x.kind:''),rentText(x)||(x.priceLabel||'분양가')+' '+(priceText(x)||x.priceNote||'공고문 확인'),'접수 '+(x.startUnknown?'시작일 미확인 ~ '+fmtD(x.end):span(x.start,x.end))+(x.site&&x.site!=='applyhome'&&isHM(x.closeTime)?' '+x.closeTime+' 마감':''),...st.map(s=>'· '+s),isDate(x.winner)?'발표 '+fmtD(x.winner):'',tip.length?'※ '+tip.join(', '):''].filter(Boolean).join('\n');
+ const st=isReg(x)?shSteps(x,t):[],tip=(Array.isArray(x.tags)?x.tags:[]).filter(g=>/^(PC로만 신청|이메일 접수|방문 접수|소득·자산 안 봄)$/.test(g));
+ const text=['[청약] '+x.name,[x.region,x.district,x.dong].filter(Boolean).join(' ')+(x.kind?' · '+x.kind:''),rentText(x)||(x.priceLabel||'분양가')+' '+(priceText(x)||x.priceNote||'공고문 확인')+(share25(x)?'\n(처음에는 분양가의 25%만 내고 입주)':''),shWhen(x,t),...st.map(s=>'· '+s),isDate(x.winner)?'발표 '+fmtD(x.winner):'',tip.length?'※ '+tip.join(', '):''].filter(Boolean).join('\n');
  sendShare(x.name,text,url)}
 function renderShared(t){const B=$('shared'),id=sharedId(),cs=sharedCmp();$('shared-h').textContent=cs.length?'공유받은 비교':location.hash===landed?'공유받은 공고':'고른 공고';
  if(cs.length&&rows!==null){B.hidden=false;const L=cs.map(i=>rows.find(x=>x.id===i)).filter(x=>x&&stateOf(x,t)&&stateOf(x,t)!=='ended'),lost=cs.length-L.length;
