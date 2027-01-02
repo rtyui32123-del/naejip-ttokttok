@@ -1566,7 +1566,7 @@ function judge(x,P,g){let s=50,over=false,cap=0;const own=P.home==='no'||!P.home
  if(P.want==='buy'&&rent){s-=40;no.push('분양이 아니라 임대·전세입니다.')}
  if(etc){s-=3;no.push('아파트가 아니라 '+kind+'입니다.')}
  if(P.want==='rent'&&!rent){s-=40;no.push('임대·전세가 아니라 분양입니다.')}
- if(P.want!=='any'&&((P.want==='rent')===rent)){s+=10;ok.push(rent?'원하시는 임대·전세입니다.':'원하시는 분양 주택입니다.')}
+ if(P.want!=='any'&&((P.want==='rent')===rent))s+=10;
  const B=parseFloat(P.budget)*10000,pm=Number(x.priceMin);
  if(B>0){if(pm>0){if(B>=pm){s+=20;ok.push('가장 저렴한 주택형('+won(pm)+')이 예산 안에 들어옵니다.')}else{s-=45;no.push('가장 저렴한 주택형도 최고가 기준 '+won(pm)+'이라 예산을 넘습니다.')}}else if(rent){if(!(x.dep>0))no.push('보증금과 월세는 공고문에서 확인하세요.')}else no.push('금액이 확인되지 않아 공고문에서 봐야 합니다.')}
  const C=parseFloat(P.cash)*10000;if(C>0){const q=cashOk(x,pm,C);if(q===true&&own)no.push('집이 있으면 주택담보대출이 안 되거나 지금 집을 파는 조건이 붙을 수 있습니다. 은행에서 먼저 확인하세요.');else if(q===true){s+=8;ok.push('대출을 가장 많이 받으면 가진 돈으로 가장 저렴한 주택형까지 가능합니다.')}else if(q===false){s-=35;over=true;no.push('대출을 가장 많이 받아도 내 돈이 '+cashMin(x).replace(/ \(.*/,'')+' 필요해 가진 돈을 넘습니다.')}
@@ -1587,11 +1587,16 @@ function judge(x,P,g){let s=50,over=false,cap=0;const own=P.home==='no'||!P.home
   else if(/24개월/.test(cond)&&(P.acct==='<6'||P.acct==='6-24')){s-=20;no.push('일반공급 1순위는 통장 가입 24개월이 필요합니다.')}
   else if(P.acct==='24+'){s+=5;ok.push('통장 가입 기간 요건을 채웠을 가능성이 높습니다.')}}
  const mine=own?[]:Object.keys(SPN).filter(k=>P.sp[k]);
+ if(rent&&(tags+x.name).indexOf('예비입주자')>=0)no.push('바로 들어가는 집이 아니라, 빈집이 나올 때 들어갈 순번을 뽑습니다.');
  // 임대는 자료의 대상(who)을 내 조건과 맞춰 봅니다.
  if(rent&&P.acct==='none'&&/통장 가입자|통장이 있어야/.test(cond)){s-=40;no.push('임대지만 청약통장이 있어야 신청할 수 있습니다.')}
  const wc=rent&&x.who?[P.sp.newlywed?'n':'',P.me||''].filter(Boolean):null;
  if(wc){const hit=wc.filter(k=>String(x.who).indexOf(k)>=0),un=String(x.who).indexOf('?')>=0;
+  /* 대학생만 받는 집: 적어 둔 글에 학생이라고 있으면 true, 직장인이면 false, 모르면 null */
+  const sm=String(P.text||''),stu=/대학생/.test(x.name)&&!/청년/.test(x.name)?/대학생|대학원생|대학(교|원)?에?\s*(다니|재학)|재학\s*중|휴학/.test(sm)?true:/직장|회사|취업|취준|졸업|사회\s*초년|월급|연봉/.test(sm)?false:null:true;
   if(x.who==='*'){s+=5;ok.push('무주택 세대면 누구나 넣을 수 있는 모집입니다.')}
+  else if(stu===false){s-=40;no.push('대학이나 대학원에 다니는 사람만 신청할 수 있습니다.')}
+  else if(hit.length&&stu===null){s-=10;no.push('대학이나 대학원에 다니는 사람만 신청할 수 있습니다. 해당하는지 먼저 확인하세요.')}
   else if(hit.length){s+=25;ok.push(hit.map(k=>WHO[k]).join('·')+' 대상 모집입니다.')}
   else if(un)no.push(wc.length?wc.map(k=>WHO[k]).join('·')+' 대상인지 공고문에서 확인하세요.':'신청 대상을 공고문에서 확인하세요.');
   else{s-=40;no.push('신청 대상이 '+whoText(x)+'입니다. 해당하는지 먼저 확인하세요.')}}
@@ -1615,6 +1620,8 @@ function drawPf(){const P=S.prof,o=k=>P[k]?$('p-'+k).selectedOptions[0].textCont
  Object.keys(V).forEach(k=>{const d=$('pf-'+k),v=V[k].filter(Boolean);d.querySelector('summary span').textContent=v.length?v.join(', '):'넣으면 더 정확해요';d.classList.toggle('on',!!v.length)})}
 function fillProf(){const P=S.prof;if(P.live)$('past-area').value=liveArea();$('p-text').value=P.text||'';$('p-budget').value=P.budget||'';$('p-cash').value=P.cash||'';$('p-seoul-w').hidden=!!P.live;['want','home','live','seoul','acct','me','scope'].forEach(k=>{$('p-'+k).value=P[k]||(k==='want'?'any':k==='scope'?'metro':'')});Object.keys(SPN).forEach(k=>{$('p-sp-'+k).checked=!!P.sp[k]})}
 let recAll=false,recBad=false;
+/* 추천 줄에 내 접수일이나 곧 끝나는 마감을 붙임 */
+function recDue(x,t){if(isReg(x)){const d=myDate(x);return d>=t?' · <b>내 접수일 '+esc(fmtD(d))+'</b>':''}const n=diff(x.end,t);return n<0||n>3?'':' · <b>'+(n===0?'오늘':n===1?'내일':n===2?'모레':n+'일 뒤')+' 마감</b>'}
 function renderRec(){renderDiag();drawPf();const R=$('rec');if(rows===null){R.innerHTML='<div class="note">'+(loadFailed?'공고를 불러오지 못했습니다.':'공고를 불러오는 중입니다.')+'</div>';return}
  const t=today(),P=S.prof,g=gajeom();
  const res=rows.map(x=>Object.assign({},x,{_s:stateOf(x,t)})).filter(x=>x._s&&x._s!=='ended'&&!doneFor(x,t)&&inRegion(x,'metro')).map(x=>({x:x,j:judge(x,P,g)})).filter(r=>r.j).sort((a,b)=>b.j.s-a.j.s||a.x.start.localeCompare(b.x.start));
@@ -1625,7 +1632,7 @@ function renderRec(){renderDiag();drawPf();const R=$('rec');if(rows===null){R.in
  if(!res.length){R.innerHTML='<div class="note">지금 비교할 공고가 없습니다.</div>';return}
  const one=(r,i)=>{const c=r.j.s>=70?'good':r.j.s<45?'bad':'',lab=r.j.s>=70?'잘 맞음':r.j.s<45?'맞지 않음':'조건부';
   return '<div class="rrow '+c+'"><div class="rhead"><h3>'+(i+1)+'. '+esc(r.x.name)+'</h3><span class="pill '+(c==='good'?'open':c==='bad'?'plain':'soon')+' num">'+lab+'</span></div>'+
-  '<div class="where">'+esc([r.x.region,r.x.district].filter(Boolean).join(' '))+' · '+esc(priceText(r.x)||rentText(r.x)||r.x.priceNote||'')+' · 접수 '+(r.x.startUnknown?'시작일 미확인 ~ '+esc(fmtD(r.x.end)):esc(span(r.x.start,r.x.end)))+'</div>'+
+  '<div class="where">'+esc([r.x.region,r.x.district].filter(Boolean).join(' '))+' · '+esc(priceText(r.x)||rentText(r.x)||r.x.priceNote||'')+' · 접수 '+(r.x.startUnknown?'시작일 미확인 ~ '+esc(fmtD(r.x.end)):esc(span(r.x.start,r.x.end)))+recDue(r.x,t)+'</div>'+
   '<ul class="why">'+r.j.ok.map(w=>'<li class="y">'+esc(w)+'</li>').join('')+r.j.no.map(w=>'<li class="n">'+esc(w)+'</li>').join('')+'</ul>'+
   '<button type="button" data-see="'+esc(r.x.id)+'">일정과 신청 순서 보기</button></div>'};
  // 처음에는 다섯 건만, 맞지 않는 공고는 접어 둡니다.
