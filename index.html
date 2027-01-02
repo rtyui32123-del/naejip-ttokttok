@@ -246,7 +246,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .sched li{display:flex;gap:12px;font-size:14px;padding:2px 0}
 .sched time{flex:0 0 132px;color:var(--sub)}
 .sched li.past{color:var(--sub);text-decoration:line-through}
-.sched li.now{font-weight:700}
+.sched li>span{flex:1;min-width:0}.sched small{display:block;font-size:12.5px;font-weight:400;color:var(--sub);line-height:1.45}.sched li.now{font-weight:700}
 .sched li.now time{color:var(--open)}
 .more ul.c{margin:0;padding-left:18px;font-size:14px}.more .cg{margin:8px 0 2px;font-size:13px;font-weight:700}.more h4+.cg{margin-top:0}.more ul.c+.fold{margin-top:10px}
 .todo{display:flex;flex-direction:column;gap:4px;font-size:14px}
@@ -917,7 +917,7 @@ const STEPS_ONSITE=['공고문에서 자격과 접수 장소, 필요한 서류�
 /* 청약 사이트 대신 이메일로 받는 공고: 태그 '이메일 접수', 주소는 mail */
 const byMail=x=>Array.isArray(x.tags)&&x.tags.indexOf('이메일 접수')>=0;
 const STEPS_MAIL=['공고문에서 자격과 신청서 양식을 내려받습니다. 구글폼을 먼저 쓰라는 공고도 있습니다.','등본, 소득·자산 서류처럼 떼는 데 시간이 걸리는 것부터 준비합니다.','신청서에 서명하고, 서류를 공고문에 적힌 형식(PDF, 압축 파일 등)과 파일 이름으로 묶습니다.','마감 시각 전에 공고문에 적힌 주소로 보내고, 보낸 편지함에 첨부 파일이 들어 있는지 봅니다.','받았다는 답이 없으면 전화나 카카오톡 채널로 확인합니다.'];
-function todoName(x,i){if(byMail(x)&&(i===2||i===4))return i===2?'신청서·서류 파일 준비':'이메일 보내고 접수 확인';return i===3&&kindOf(x)==='rent'?'보증금 마련 계획':i===2&&onsite(x)?'신분증·서류 준비':i!==1?TODO[i]:noAcct(x)?'신청 자격·청약신청금 확인':kindOf(x)==='rent'?'신청 자격·소득 기준 확인':TODO[i]}
+function todoName(x,i){if(byMail(x)&&(i===2||i===4))return i===2?'신청서·서류 파일 준비':'이메일 보내고 접수 확인';return i===3&&kindOf(x)==='rent'?'보증금 마련 계획':i===2&&onsite(x)?'신분증·서류 준비':i!==1?TODO[i]:noAcct(x)?'신청 자격·청약신청금 확인':/공공 ?분양/.test(x.kind||'')?'통장 가입 기간·납입 횟수 확인':kindOf(x)==='rent'?'신청 자격·소득 기준 확인':TODO[i]}
 function planOf(x){const c=Array.isArray(x.conditions)?x.conditions.join(' / '):'',g=k=>{const m=new RegExp(k+'\\s*(\\d{1,3})\\s*%').exec(c);return m?+m[1]:null},a=g('계약금'),b=g('중도금'),z=g('잔금');
  if(a!=null&&z!=null&&a+(b||0)+z===100)return {a:a,b:b||0,z:z,known:true};
  const p=(S.pay||{})[x.id]||{};const pa=p.a!=null&&p.a!==''?+p.a:a,pb=p.b!=null&&p.b!==''?+p.b:b;return pa!=null&&pb!=null&&pa+pb<=100?{a:pa,b:pb,z:100-pa-pb,known:false}:{a:pa,b:pb,z:null,known:false}}
@@ -1080,9 +1080,14 @@ function errHTML(x,t){if(doneFor(x,t))return '';if(String(x.kind||'').indexOf('�
 function mineHTML(x,t){const s=stateOf(x,t);if(!s||s==='ended'||doneFor(x,t))return '';if(!hasProf())return '<div><h4>내 조건과 맞춰 보기</h4><p class="sub" style="margin:0"><a href="#chucheon">내 조건을 넣으면</a> 이 공고와 맞는 점과 주의할 점을 여기에 보여 드립니다.</p></div>';
  const j=judge(Object.assign({},x,{_s:s}),S.prof,gajeom());if(!j||!(j.ok.length+j.no.length))return '';
  return '<div><h4>내 조건과 맞춰 보기: '+(j.s>=70?'잘 맞음':j.s<45?'맞지 않음':'조건부')+'</h4><ul class="why">'+j.no.map(w=>'<li class="n">'+esc(w)+'</li>').join('')+j.ok.map(w=>'<li class="y">'+esc(w)+'</li>').join('')+'</ul><p class="sub" style="margin:6px 0 0">참고용입니다. 자격은 공고문으로 확인하세요. <a href="#chucheon">내 조건 고치기</a></p></div>'}
+/* 일정 줄마다 누구의 날인지 풀어 적음. 내 차례는 myRows와 같은 기준 */
+function schWho(x,s){const l=String(s.label||''),c=x.region==='경기'?String(x.district||'').split(' ')[0]:x.region;
+ if(isReg(x)){if(/^특별공급/.test(l))return '신혼부부·생애최초·다자녀 등 조건이 맞는 사람';if(/해당지역/.test(l))return c+'에 사는 사람 먼저 (거주 기간은 공고문)';if(/경기지역/.test(l))return '경기도에 사는 사람';if(/기타지역/.test(l))return '그 밖의 수도권에 사는 사람';if(/2순위/.test(l))return '1순위가 아닌 통장 가입자'}
+ return /^서류(제출|심사) ?대상자 발표/.test(l)?'아직 당첨은 아니며, 이름이 있으면 서류를 냅니다':/^예비입주자 발표/.test(l)?'빈집이 나올 때 들어갈 순번을 받습니다':''}
+function schMine(x,s){if(!isReg(x)||!(S.gl||hasProf()))return false;return s===rowOf(x,'1순위 '+zoneOf(x))||hasSp()&&s===rowOf(x,'특별공급')}
 function moreHTML(x,t){const site=SITES[x.site]||SITES.applyhome,sc=Array.isArray(x.schedule)?x.schedule:[],url=typeof x.url==='string'&&x.url.indexOf('https://')===0?x.url:site.url,td=S.todo[x.id]||{};
  // 순서: 내 조건 판정 → 일정 → 신청하는 곳 → 조건. 조건을 안 넣은 사람에게는 넣으라는 안내를 뒤로
- const mp=hasProf();return (mp?mineHTML(x,t):'')+(sc.length?'<div><h4>일정</h4><ul class="sched">'+sc.map(s=>{const d=s&&s.date,e=s&&s.end,c=isDate(d)?((isDate(e)?e:d)<t?'past':(d<=t?'now':'')):'';return '<li class="'+c+'"><time class="num">'+esc(fmtD(d))+(isDate(e)?' ~ '+esc(fmtD(e)):'')+'</time><span>'+esc(s&&s.label)+'</span></li>'}).join('')+'</ul></div>':'')+
+ const mp=hasProf();return (mp?mineHTML(x,t):'')+(sc.length?'<div><h4>일정</h4><ul class="sched">'+sc.map(s=>{const d=s&&s.date,e=s&&s.end,c=isDate(d)?((isDate(e)?e:d)<t?'past':(d<=t?'now':'')):'';return '<li class="'+c+'"><time class="num">'+esc(fmtD(d))+(isDate(e)?' ~ '+esc(fmtD(e)):'')+'</time><span>'+esc(s&&s.label)+(s&&c!=='past'&&schMine(x,s)?' <b class="pill open">내 접수일</b>':'')+(s&&c!=='past'&&schWho(x,s)?'<small>'+esc(schWho(x,s))+'</small>':'')+'</span></li>'}).join('')+'</ul></div>':'')+
  '<div class="go"><a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(onsite(x)?'공고 보기 (방문 접수)':byMail(x)?'공고 보기 (이메일 접수)':goText(site))+'</a><small>'+(byMail(x)&&/^[\w.+-]+@[\w.-]+$/.test(String(x.mail||''))?'보낼 곳 <a href="mailto:'+esc(x.mail)+'">'+esc(x.mail)+'</a> (공고문과 맞는지 확인)'+(site.hours||x.phone?' · ':''):'')+esc([site.hours,x.phone?'문의 '+tel(x.phone):''].filter(Boolean).join(' · '))+'</small></div>'+
  (mp?'':mineHTML(x,t))+(Array.isArray(x.conditions)&&x.conditions.length?'<div><h4>필요한 조건</h4>'+condHtml(x)+'</div>':'')+
  rk1HTML(x,t)+spHTML(x)+fold(x,'pl','돈 계획',planHTML(x),planSum(x))+fold(x,'li','당첨되면 생기는 제한',limHTML(x))+(x.kind==='민영 분양'&&isReg(x)?fold(x,'pa','지난 당첨 가점','<div class="pastin" data-p="'+esc(x.id)+'">'+pastIn(x)+'</div>'):'')+
