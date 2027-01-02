@@ -1014,7 +1014,7 @@ const addDay=(s,n)=>new Date(utc(s)+n*864e5).toISOString().slice(0,10);
 function offDay(d){const w=new Date(utc(d)).getUTCDay();return w===0||w===6||HOLI.indexOf(d)>=0}
 // 청약홈은 매일 09:00~17:30, SH·LH는 첫날 여는 시각(openTime)과 마지막 날 닫는 시각(closeTime)만 따집니다.
 const isHM=s=>/^\d{2}:\d{2}$/.test(s||'');
-function lateToday(x){if(!x.site||x.site==='applyhome')return nowHM()>='17:30';return isHM(x.closeTime)&&today()===x.end&&nowHM()>=x.closeTime}
+function lateToday(x){if(!x.site||x.site==='applyhome')return nowHM()>='17:30';/* 방문 접수인데 시각을 모르면 저녁 6시부터는 끝난 것으로 봄 */return today()===x.end&&(isHM(x.closeTime)?nowHM()>=x.closeTime:onsite(x)&&nowHM()>='18:00')}
 function opensAt(x,t){const o=!x.site||x.site==='applyhome'?'09:00':(isHM(x.openTime)&&t===x.start?x.openTime:'');return o&&nowHM()<o?o:''}
 function closesAt(x){return !x.site||x.site==='applyhome'?'17:30':(isHM(x.closeTime)?x.closeTime:'')}
 /* anyday: 주말에도 인터넷으로 받는 공고 */
@@ -1091,7 +1091,7 @@ function errHTML(x,t){if(doneFor(x,t))return '';if(String(x.kind||'').indexOf('�
  a('거주지',esc(liveNm())+'에 '+(!liveAt()&&x.region==='서울'&&z==='기타지역'?'살아도 거주 기간이 짧아 이 공고에서는 <b>기타지역</b>입니다. 해당지역으로 잘못 고르면 당첨돼도 취소됩니다.':z==='기타지역'?'살면 이 공고에서는 <b>기타지역</b>입니다. 해당지역으로 잘못 고르면 당첨돼도 취소됩니다.':'사는 것으로 보면 이 공고에서는 <b>'+esc(z)+'</b>입니다. 필요한 거주 기간을 못 채웠으면 달라지니 공고문에서 확인하고 고르세요.'));
  if(regOf(x)==='y')a('1순위 자격','규제지역이라 통장 가입 2년이 지난 세대주가 신청해야 하고, 세대원 가운데 지난 5년 안에 당첨된 사람이 없어야 합니다.'+(sh?' <b>통장이 2년이 안 됐다고 넣어 두었으니 일반공급은 2순위입니다.</b>':''));
  const w=isDate(x.winner)?(rows||[]).filter(r=>r.id!==x.id&&r.winner===x.winner&&isReg(r)).map(r=>r.name):[];
- a('겹치는 신청',(w.length?'<b>'+esc(w.join(', '))+'</b>도 당첨자 발표일이 '+esc(fmtD(x.winner))+'로 같아 한 곳만 넣어야 합니다.':isDate(x.winner)?'당첨자 발표일이 '+esc(fmtD(x.winner))+'로 같은 다른 단지에는 함께 넣지 마세요.':'당첨자 발표일이 같은 단지에는 함께 넣지 마세요.'));
+ a('겹치는 신청',(w.length?'<b>'+esc(w.join(', '))+'</b>도 당첨자 발표일이 '+esc(fmtD(x.winner))+'로 같아 한 곳만 넣어야 합니다.':isDate(x.winner)?'당첨자 발표일이 '+esc(fmtD(x.winner))+'로 같은 다른 단지에는 함께 넣지 마세요.':'당첨자 발표일이 같은 단지에는 함께 넣지 마세요.')+(isObj(x.sp)||rowOf(x,'특별공급')?' 이 단지 안에서는 특별공급과 일반공급을 하나씩 넣을 수 있고, 특별공급에 당첨되면 일반공급에서는 빠집니다.':''));
  if((S.prof||{}).me!=='y')a('부부가 각자 넣을 때','각자 신청할 수 있고, 발표일이 같은 곳에 둘 다 당첨되면 먼저 접수한 쪽만 인정됩니다.'+(regOf(x)==='y'?' 규제지역 1순위는 세대주만 넣을 수 있습니다.':'')+' 부모님이나 자녀 같은 다른 가족에게는 이 규칙이 없으니 공고문을 확인하세요.');
  return '<ul class="c">'+L.join('')+'</ul><p class="sub" style="margin:8px 0 0">틀리게 넣으면 당첨돼도 취소될 수 있고, 수도권은 1년 동안 다른 분양에 당첨될 수 없습니다. '+(pv?'<a href="#gajeom" data-togv="calc">가점 다시 계산하기</a>':'정확한 요건은 공고문을 따르세요.')+'</p>'}
 /* 펼친 카드에서도 추천 탭과 같은 판정을 이유와 함께 보임 */
@@ -1178,7 +1178,7 @@ function markNew(){if(!rows||!rows.length)return;const t=today(),first=!S.known|
 function isNew(x,t){const d=(S.known||{})[x.id];return !!d&&isDate(d)&&diff(t,d)<3}
 /* 오늘 접수를 시작하는 공고가 있으면 오늘, 없으면 이레 안에서 가장 가까운 시작일. 누르면 일정 탭의 그날로 */
 let nextD='';
-function drawNext(live,t){const b=$('nextday'),so=S.region==='seoul',A=live.filter(x=>!x.startUnknown&&inRegion(x,so?'seoul':'metro')),D=A.map(x=>x.start).filter(d=>d>=t&&d<=addDay(t,7)).sort();nextD=S.status==='all'&&D[0]||'';b.hidden=!nextD;if(!nextD)return;
+function drawNext(live,t){const b=$('nextday'),so=S.region==='seoul',A=live.filter(x=>!x.startUnknown&&inRegion(x,so?'seoul':'metro')),D=A.map(x=>x.start).filter(d=>(d>t||d===t&&nowHM()<'17:30')&&d<=addDay(t,7)).sort();nextD=S.status==='all'&&D[0]||'';b.hidden=!nextD;if(!nextD)return;
  const s=A.filter(x=>x.start===nextD).length,e=A.filter(x=>x.end===nextD).length,n=diff(nextD,t);
  b.innerHTML='<span><b>'+(n===0?'오늘':n===1?'내일':esc(fmtD(nextD)))+'</b> '+(so?'서울':'수도권')+' 접수 시작 <b>'+s+'건</b>'+(e?', 마감 <b>'+e+'건</b>':'')+'</span><span aria-hidden="true">›</span>'}
 $('nextday').addEventListener('click',()=>{calDay=nextD;S.calSeoul=S.region==='seoul'?1:0;S.calKind='';save();location.hash='iljeong'});
@@ -1322,12 +1322,14 @@ function docStage(x,t,site){const k=docOf(x,t),w=isDate(x.winner)?' 당첨자 �
  return {n:2,msg:'신청을 마쳤습니다. '+fmtD(k.a)+'에 서류를 낼 대상자를 발표합니다. 대상이 되면 '+(k.e?fmtD(k.e)+'까지':'공고문에 적힌 기한까지')+' 서류를 내야 합니다.',act:''}}
 function stage(x,t){const td=S.todo[x.id]||{},applied=!!td[4],md=myDate(x),site=SITES[x.site]||SITES.applyhome;
  if(isDate(x.winner)&&t>=x.winner)return applied?(td.d==='no'&&!td.r?docStage(x,t,site):resOf(x,t,td.r,site)):null;
- if(applied)return docStage(x,t,site);
+ /* 특별공급 날 뒤에 오는 내 1순위 날. 같은 단지에 특별공급과 일반공급은 하나씩 넣을 수 있음 */
+ const lt=isReg(x)&&hasSp()&&t>=md?myRows(x).find(m=>m.date>t&&/1순위/.test(m.label)):null;
+ if(applied){const d=docStage(x,t,site);if(d&&lt)d.msg+=' 특별공급에 넣었다면 '+fmtD(lt.date)+' 1순위 날 일반공급에도 한 번 더 넣을 수 있습니다.';return d}
  if(t>x.end)return null;const cl=clash(x,t);if(cl)return {n:0,msg:clashText(cl,x),act:'',stop:1};
  if(t<md&&!x.startUnknown){const i=[0,1,2,3].find(k=>!td[k]);return {n:0,msg:'내 접수일은 '+fmtD(md)+', '+(diff(md,t)===1?'내일':diff(md,t)+'일 뒤')+'입니다. '+(i==null?'준비를 마쳤습니다. 접수일에 신청만 하면 됩니다.':'지금 할 일: '+todoName(x,i)+'.'),act:i===0?'공고 보러 가기':''}}
  if(x.startUnknown)return {n:0,msg:'접수 시작일이 확인되지 않은 공고입니다. '+fmtD(x.end)+' 마감이니 '+site.name+'에서 접수 기간을 먼저 확인하세요.',act:'접수 기간 확인하기'};
- if(t>=md&&t<=myEnd(x)&&!canToday(x,t)){const n=nextOpen(t,myEnd(x),x),n2=n||nextOpen(t,x.end,x);return n?{n:1,msg:(offDay(t)?'오늘은 주말·공휴일이라 보통 접수하지 않습니다. ':'오늘 접수 시간은 끝났습니다. ')+(n===myEnd(x)?'마지막 접수일은 '+fmtD(n)+'입니다.':'다음 접수일은 '+fmtD(n)+'이고 '+fmtD(myEnd(x))+'까지입니다.'),act:''}:{n:1,msg:'내 접수일의 접수 시간이 끝났습니다. 신청하셨다면 아래 버튼을 눌러 주세요.'+(n2?' 신청하지 못했다면 '+fmtD(n2)+' 이후 접수 대상인지 공고문에서 확인하세요.':''),act:''}}
- if(t>=md&&t<=myEnd(x))return {n:1,msg:(md===myEnd(x)?'오늘이 내 접수일입니다. ':'지금이 내 접수 기간입니다 ('+fmtD(myEnd(x))+'까지). ')+(site.hours?site.hours.replace('접수 ','')+' 사이에 ':'')+'신청하세요.',act:onsite(x)?'공고 보고 방문하기':byMail(x)?'공고 보고 이메일 보내기':goText(site)};
+ if(t>=md&&t<=myEnd(x)&&!canToday(x,t)){const n=nextOpen(t,myEnd(x),x),n2=n||nextOpen(t,x.end,x);return n?{n:1,msg:(offDay(t)?'오늘은 주말·공휴일이라 보통 접수하지 않습니다. ':'오늘 접수 시간은 끝났습니다. ')+(n===myEnd(x)?'마지막 접수일은 '+fmtD(n)+'입니다.':'다음 접수일은 '+fmtD(n)+'이고 '+fmtD(myEnd(x))+'까지입니다.'),act:''}:{n:1,msg:'내 접수일의 접수 시간이 끝났습니다. 신청하셨다면 아래 버튼을 눌러 주세요.'+(lt?' '+lt.label+'은 '+fmtD(lt.date)+'이니 그날 일반공급에 넣을 수 있습니다.':n2?' 신청하지 못했다면 '+fmtD(n2)+' 이후 접수 대상인지 공고문에서 확인하세요.':''),act:''}}
+ if(t>=md&&t<=myEnd(x))return {n:1,msg:!isReg(x)&&!site.hours?(op=>op?'오늘 '+op+'부터 접수를 받습니다'+(myEnd(x)>t?' ('+fmtD(myEnd(x))+'까지)':'')+'. 미리 로그인해 두세요.':myEnd(x)===t?'오늘이 마지막 접수일입니다. '+(closesAt(x)?closesAt(x)+'까지 ':'')+(onsite(x)?'찾아가기 전에 접수 시간을 전화로 확인하세요.':'신청하세요.'):'지금이 내 접수 기간입니다 ('+fmtD(myEnd(x))+(closesAt(x)?' '+closesAt(x):'')+'까지). 신청하세요.')(opensAt(x,t)):(md===myEnd(x)?'오늘이 내 접수일입니다. ':myEnd(x)===t?'오늘이 마지막 접수일입니다. ':'지금이 내 접수 기간입니다 ('+fmtD(myEnd(x))+'까지). ')+(site.hours?site.hours.replace('접수 ','')+' 사이에 ':'')+'신청하세요.'+(lt?' 특별공급에 넣었어도 '+fmtD(lt.date)+' 1순위 날 일반공급에 한 번 더 넣을 수 있습니다.':''),act:onsite(x)?'공고 보고 방문하기':byMail(x)?'공고 보고 이메일 보내기':goText(site)};
  const shut=!canToday(x,t);if(shut&&!nextOpen(t,x.end,x))return {n:1,msg:'접수가 끝났습니다. 신청하셨다면 아래 버튼을 눌러 주세요.',act:''};
  const nx=(Array.isArray(x.schedule)?x.schedule:[]).find(s=>s&&isDate(s.date)&&(shut?s.date>t:s.date>=t)&&s.date<=x.end&&/순위|접수/.test(String(s.label||'')));
  return {n:1,msg:'접수 기간입니다 ('+fmtD(x.end)+'까지).'+(nx?' 남은 접수: '+fmtD(nx.date)+' '+nx.label+'.':''),act:onsite(x)?'공고 보고 방문하기':byMail(x)?'공고 보고 이메일 보내기':goText(site)}}
