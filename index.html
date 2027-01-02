@@ -1298,10 +1298,10 @@ function syncKeep(t){S.keep=S.keep&&typeof S.keep==='object'?S.keep:{};const ids
  Object.keys(S.keep).forEach(i=>{const k=S.keep[i]||{},last=(Array.isArray(k.schedule)?k.schedule:[]).reduce((m,s)=>{const d=s&&(isDate(s.end)?s.end:s.date);return isDate(d)&&d>m?d:m},isDate(k.winner)?k.winner:String(k.end||''));if(!ids[i]||!isDate(k.start)||!isDate(k.end)||!isDate(last)||diff(t,last)>((S.todo[i]||{}).r==='won'?45:7))delete S.keep[i]});save()}
 /* 발표 뒤: S.todo[id].r 에 won·wait·lost */
 function resOf(x,t,r,site){const rent=kindOf(x)==='rent',ct=rowOf(x,'계약'),dp=rent?'':downPay(x);
- if(r==='won'){const e=ct?endOf(ct):'';return {n:3,r:r,msg:'축하합니다! '+(e&&t>e?'계약 기간이 지났습니다. '+(rent?'잔금과 입주 날짜를 챙기세요.':'중도금과 잔금 날짜를 달력에 적어 두세요.'):'서류 제출 기한부터 공고문에서 확인하세요.'+(ct?' 계약은 '+span(ct.date,endOf(ct))+(t<ct.date?', D-'+diff(ct.date,t):'')+'입니다.':'')+(dp?' 계약금은 '+dp+'입니다.':'')),act:'공고문 보러 가기',link:'<a href="#bangbeop" data-won="'+(rent?'rent':'win')+'">당첨된 뒤 할 일 보기</a>'}}
+ if(r==='won'){const e=ct?endOf(ct):'',adj=ct&&/조정/.test(ct.label||'');return {n:3,r:r,msg:'축하합니다! '+(adj&&diff(t,ct.date)>14?'계약을 마쳤다면 잔금과 입주 날짜를 챙기세요.':adj?'계약은 '+fmtD(ct.date)+' 앞뒤로 날짜를 조정합니다. '+site.name+'의 연락을 놓치지 말고, 서류와 보증금을 미리 챙기세요.':e&&t>e?'계약 기간이 지났습니다. '+(rent?'잔금과 입주 날짜를 챙기세요.':'중도금과 잔금 날짜를 달력에 적어 두세요.'):(kindOf(x)==='etc'?'계약 장소와 계약금을 내는 방법부터 공고문에서 확인하세요.':'서류 제출 기한부터 공고문에서 확인하세요.')+(ct?' 계약은 '+span(ct.date,endOf(ct))+(t<ct.date?', D-'+diff(ct.date,t):'')+'입니다.':'')+(dp?' 계약금은 '+dp+'입니다.':'')),act:'공고문 보러 가기',link:'<a href="#bangbeop" data-won="'+(rent?'rent':'win')+'">당첨된 뒤 할 일 보기</a>'}}
  if(r==='wait')return {n:3,r:r,msg:'예비 순번을 받았습니다. 앞 순번이 계약하지 않으면 차례가 옵니다. 신청할 때 적은 전화번호를 바꾸지 말고, 문자와 '+site.name+' 안내를 자주 확인하세요.'+(rent?'':' 차례가 오면 며칠 안에 계약금이 필요할 수 있습니다.'),act:'안내 보러 가기',link:'<a href="#bangbeop" data-won="'+(rent?'rent':'wait')+'">예비로 뽑혔을 때 할 일 보기</a>'};
  if(r==='lost')return {n:3,r:r,msg:'이번에는 아쉽게 됐습니다.'+(rent||noAcct(x)?'':' 당첨되지 않은 청약통장은 그대로 다시 쓸 수 있습니다.')+' 다음 공고를 함께 찾아볼게요.',act:'',link:'<a href="#chucheon">나에게 맞는 다른 공고 보기</a> · <a href="#bangbeop" data-won="lost">떨어진 뒤 할 일 보기</a>'};
- return {n:3,ask:1,msg:(t===x.winner?'오늘 당첨자 발표입니다. ':'당첨자 발표가 났습니다. ')+site.name+'에서 결과를 확인하고 아래에서 골라 주세요. 다음에 할 일을 알려 드립니다.',act:'결과 확인하러 가기'}}
+ return {n:3,ask:1,msg:(t===x.winner?'오늘 당첨자 발표입니다. ':'당첨자 발표가 났습니다. ')+site.name+'에서 결과를 확인하고 아래에서 골라 주세요. '+(ct&&t<=endOf(ct)&&!/조정/.test(ct.label||'')?'당첨됐다면 '+fmtD(endOf(ct))+'까지 계약해야 합니다.':'다음에 할 일을 알려 드립니다.'),act:'결과 확인하러 가기'}}
 /* 이미 신청한(아직 발표 전) 아파트와 당첨자 발표일이 같으면 그 이름. 겹쳐 넣으면 모두 무효 */
 function clash(x,t){if(!isReg(x)||!isDate(x.winner)||x.winner<t||(S.todo[x.id]||{})[4])return '';const i=Object.keys(S.todo).find(i=>{if(i===x.id||!(S.todo[i]||{})[4])return false;const o=(rows||[]).find(r=>r.id===i)||(S.keep||{})[i];return o&&o.winner===x.winner&&isReg(o)});return i?((rows||[]).find(r=>r.id===i)||S.keep[i]).name:''}
 const clashText=(n,x)=>'“'+n+'”에 이미 신청했고, 당첨자 발표일이 '+fmtD(x.winner)+'로 같습니다. 겹쳐 넣으면 모두 무효이니 여기에는 신청하지 마세요.';
@@ -1336,8 +1336,11 @@ function stage(x,t){const td=S.todo[x.id]||{},applied=!!td[4],md=myDate(x),site=
 // 찜한 공고 가운데 오늘 해야 하거나 바로 다음 접수일인 것만 맨 위에. h: 오늘 꼭 할 일
 function urgeOf(x,t){const td=S.todo[x.id]||{},site=SITES[x.site]||SITES.applyhome;
  if(td[4]){const w=x.winner,k=docOf(x,t);if(td.d==='no'&&!td.r)return null;if(k&&k.live&&!td.r&&!(isDate(w)&&t>=w)){const z=t===k.e,on=k.q&&t>=k.q&&t>k.a;return {h:z?1:0,k:z?'0':'1',na:1,m:z?'오늘 서류 제출 마감':on?'지금 서류 제출 기간 ('+fmtD(k.e)+'까지)':t===k.a?'오늘 서류 대상자 발표':'서류 대상자가 발표됐습니다',s:site.name+'에서 대상인지 확인하세요. 대상인데 서류를 '+(k.e&&!z?fmtD(k.e)+'까지 ':'')+'내지 않으면 탈락합니다.',act:'대상자 확인하러 가기'}}
+  /* 결과를 아직 안 골랐는데 계약이 시작됐으면 기한을 먼저 알림 */
+  if(!td.r&&isDate(w)&&t>=w){const c=rowOf(x,'계약');if(c&&!/조정/.test(c.label||'')&&t>=c.date&&t<=endOf(c)&&t>w)return {h:t===endOf(c)?1:0,k:t===endOf(c)?'0':'1',na:1,m:'당첨됐다면 '+(t===endOf(c)?'오늘까지':fmtD(endOf(c))+'까지')+' 계약해야 해요',s:site.name+'에서 결과부터 확인하세요. 계약하지 않으면 당첨을 포기한 것으로 봅니다.',act:'결과 확인하러 가기'}}
   if(!td.r)return isDate(w)&&t>=w&&diff(t,w)<=7?{h:0,k:'2',na:1,m:t===w?'오늘 당첨자 발표':'당첨자 발표가 났습니다 ('+fmtD(w)+')',s:site.name+'에서 결과를 확인하세요.',act:'결과 확인하러 가기'}:null;
   const c=td.r==='won'&&rowOf(x,'계약');if(!c)return null;const e=endOf(c),d=diff(c.date,t);if(t>e||d>1)return null;
+  if(/조정/.test(c.label||''))return {h:0,k:'1',na:1,m:'계약 날짜를 정할 때입니다',s:fmtD(c.date)+' 앞뒤로 조정합니다. '+site.name+'의 연락을 확인하세요.',act:'공고문 보러 가기'};
   return {h:t===e?1:0,k:t===e?'0':'1',na:1,m:t===e?'오늘 계약 마감':d===1?'내일부터 계약':'지금 계약 기간 ('+fmtD(e)+'까지)',s:t===e?'오늘 계약하지 않으면 당첨을 포기한 것으로 봅니다.':'계약 장소와 시간, 챙길 서류를 공고문에서 확인하세요.',act:'공고문 보러 가기'}}
  if(clash(x,t))return null;
  if(x.startUnknown){const d=diff(x.end,t);return d>=0&&d<=1?{h:1,k:'0',m:(d?'내일':'오늘')+' 접수 마감',s:'접수 시각을 확인하지 못했습니다. '+site.name+'에서 바로 확인하세요.',act:'확인하러 가기'}:null}
