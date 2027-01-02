@@ -648,7 +648,7 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
 <section id="v-bangbeop" aria-label="신청 방법" hidden>
   <div class="seg" role="group" aria-label="신청 방법에서 볼 내용" id="bv">
     <button type="button" data-bv="apply" aria-pressed="true">신청 순서</button>
-    <button type="button" data-bv="won" aria-pressed="false">당첨된 뒤</button>
+    <button type="button" data-bv="won" aria-pressed="false">발표 뒤</button>
     <button type="button" data-bv="word" aria-pressed="false">용어</button>
     <button type="button" data-bv="move" aria-pressed="false" aria-label="다른 기기로 옮기기">옮기기</button>
   </div>
@@ -709,11 +709,12 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
     </div>
   </div>
   <div class="panel" id="won-guide" data-bp="won" hidden style="margin-top:14px">
-    <h2>당첨된 뒤 할 일</h2>
+    <h2>발표 뒤 할 일</h2>
     <div class="seg" role="group" aria-label="내 결과 고르기" id="wp" style="margin-bottom:12px">
       <button type="button" data-wp="win" aria-pressed="true">분양 당첨</button>
       <button type="button" data-wp="wait" aria-pressed="false">분양 예비</button>
       <button type="button" data-wp="rent" aria-pressed="false">공공임대</button>
+      <button type="button" data-wp="lost" aria-pressed="false">떨어졌어요</button>
     </div>
     <div data-wq="win">
     <ol class="steps">
@@ -723,6 +724,9 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
       <li><b>계약과 계약금</b>정해진 계약 기간에 계약하고 계약금을 냅니다. 이 기간을 넘기면 당첨을 포기한 것으로 봅니다.</li>
       <li><b>자금조달계획서</b>규제지역의 집이나 6억 원 이상인 집은 계약한 날부터 30일 안에 돈을 어떻게 마련할지 신고합니다. 규제지역은 예금잔액증명서 같은 증빙도 냅니다. 대개 계약할 때 안내해 줍니다.</li>
       <li><b>중도금과 잔금</b>중도금 대출은 사업자가 정한 은행에서 받는 경우가 많고, 입주할 때 잔금 대출로 바꾸면서 소득을 다시 봅니다. 공고 카드의 돈 계획에서 필요한 돈을 미리 확인하세요.</li>
+      <li><b>입주 전 집 둘러보기</b>입주가 시작되기 45일 전까지 사전방문이 열립니다. 고칠 곳을 사진으로 남기고 그 자리에서 접수하세요.</li>
+      <li><b>취득세와 등기</b>둘 다 잔금을 낸 날부터 60일 안에 해야 합니다. 등기를 하려면 취득세를 먼저 내야 합니다. 생애최초 같은 감면은 취득세를 신고할 때 함께 신청하세요.</li>
+      <li><b>이사와 실제 거주</b>이사하면 전입신고를 합니다. 분양가상한제 주택은 몇 년 동안 직접 살아야 하는 곳이 있으니 공고문의 거주 의무를 확인하세요.</li>
     </ol>
     <h3>포기하기 전에 알아둘 것</h3>
     <p class="sub">당첨된 통장은 계약하지 않아도 다시 쓸 수 없습니다. 규제지역이나 분양가상한제 주택은 당첨일부터 10년 동안 재당첨 제한을 받고, 같은 세대의 가족에게도 적용됩니다. 특별공급은 평생 한 번이 원칙이라 포기해도 기회를 쓴 것이 됩니다. 넣기 전에 돈 계획부터 세우세요.</p>
@@ -747,6 +751,18 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
       <li><b>지금 집 계약 챙기기</b>예비 순번만 보고 이사 날짜를 정하지 마세요. 실제 계약 안내를 받은 뒤에 정하는 것이 안전합니다.</li>
     </ol>
     <p class="sub">포기하면 대기 순번을 잃을 수 있고, 계약한 뒤 그만두면 위약금이 있는 공고도 있습니다. 포기하기 전에 공고문과 접수처에 확인하세요.</p>
+    </div>
+    <div data-wq="lost" hidden>
+    <p class="sub" style="margin:0 0 12px">떨어져도 통장은 그대로이고, 다음 공고에 바로 다시 넣을 수 있습니다.</p>
+    <ol class="steps">
+      <li><b>예비 순번이 있는지 보기</b>당첨자 명단에 없어도 예비 순번을 받았을 수 있습니다. 결과 화면을 끝까지 확인하세요.</li>
+      <li><b>통장은 그대로 두기</b>해지하면 쌓아 온 가입 기간과 납입 횟수가 사라집니다. 적은 돈이라도 계속 넣으세요.</li>
+      <li><b>청약신청금 돌려받기</b>오피스텔처럼 신청금을 먼저 낸 청약은 떨어지면 돌려줍니다. 날짜와 받을 계좌는 공고문에 있습니다.</li>
+      <li><b>몇 점이 모자랐는지 보기</b><a href="#gajeom" data-togv="past">지난 당첨 가점</a>에서 비슷한 지역의 가장 낮은 당첨 점수를 내 점수와 견주어 보세요.</li>
+      <li><b>다른 길도 넣어 보기</b>가점이 낮으면 추첨 물량이 있는 면적이나 특별공급이 나을 수 있습니다. <a href="#chucheon">맞춤 추천</a>에서 내가 노려 볼 수 있는 유형을 확인하세요.</li>
+      <li><b>다음 집 기다리기</b><a href="#iljeong">일정</a> 탭의 '곧 나올 집'에서 기다리는 단지를 골라 두면, 공고가 올라온 뒤 앱을 열 때 알려 드립니다.</li>
+    </ol>
+    <p class="sub">공공임대 심사에서 떨어졌다면 이유를 먼저 확인하세요. 사실과 다르면 안내문에 적힌 기한 안에 접수처에 알리세요.</p>
     </div>
   </div>
   <div class="tq" data-bp="word" hidden><label for="tq">모르는 말 찾기<input type="search" id="tq" placeholder="예: 예치금" autocomplete="off"></label><p class="sub" id="tq-msg" role="status" style="margin:6px 0 0"></p></div>
@@ -1261,7 +1277,7 @@ function syncKeep(t){S.keep=S.keep&&typeof S.keep==='object'?S.keep:{};const ids
 function resOf(x,t,r,site){const rent=kindOf(x)==='rent',ct=rowOf(x,'계약'),dp=rent?'':downPay(x);
  if(r==='won'){const e=ct?endOf(ct):'';return {n:3,r:r,msg:'축하합니다! '+(e&&t>e?'계약 기간이 지났습니다. '+(rent?'잔금과 입주 날짜를 챙기세요.':'중도금과 잔금 날짜를 달력에 적어 두세요.'):'서류 제출 기한부터 공고문에서 확인하세요.'+(ct?' 계약은 '+span(ct.date,endOf(ct))+(t<ct.date?', D-'+diff(ct.date,t):'')+'입니다.':'')+(dp?' 계약금은 '+dp+'입니다.':'')),act:'공고문 보러 가기',link:'<a href="#bangbeop" data-won="'+(rent?'rent':'win')+'">당첨된 뒤 할 일 보기</a>'}}
  if(r==='wait')return {n:3,r:r,msg:'예비 순번을 받았습니다. 앞 순번이 계약하지 않으면 차례가 옵니다. 신청할 때 적은 전화번호를 바꾸지 말고, 문자와 '+site.name+' 안내를 자주 확인하세요.'+(rent?'':' 차례가 오면 며칠 안에 계약금이 필요할 수 있습니다.'),act:'안내 보러 가기',link:'<a href="#bangbeop" data-won="'+(rent?'rent':'wait')+'">예비로 뽑혔을 때 할 일 보기</a>'};
- if(r==='lost')return {n:3,r:r,msg:'이번에는 아쉽게 됐습니다.'+(rent||noAcct(x)?'':' 당첨되지 않은 청약통장은 그대로 다시 쓸 수 있습니다.')+' 다음 공고를 함께 찾아볼게요.',act:'',link:'<a href="#chucheon">나에게 맞는 다른 공고 보기</a>'};
+ if(r==='lost')return {n:3,r:r,msg:'이번에는 아쉽게 됐습니다.'+(rent||noAcct(x)?'':' 당첨되지 않은 청약통장은 그대로 다시 쓸 수 있습니다.')+' 다음 공고를 함께 찾아볼게요.',act:'',link:'<a href="#chucheon">나에게 맞는 다른 공고 보기</a> · <a href="#bangbeop" data-won="lost">떨어진 뒤 할 일 보기</a>'};
  return {n:3,ask:1,msg:(t===x.winner?'오늘 당첨자 발표입니다. ':'당첨자 발표가 났습니다. ')+site.name+'에서 결과를 확인하고 아래에서 골라 주세요. 다음에 할 일을 알려 드립니다.',act:'결과 확인하러 가기'}}
 /* 이미 신청한(아직 발표 전) 아파트와 당첨자 발표일이 같으면 그 이름. 겹쳐 넣으면 모두 무효 */
 function clash(x,t){if(!isReg(x)||!isDate(x.winner)||x.winner<t||(S.todo[x.id]||{})[4])return '';const i=Object.keys(S.todo).find(i=>{if(i===x.id||!(S.todo[i]||{})[4])return false;const o=(rows||[]).find(r=>r.id===i)||(S.keep||{})[i];return o&&o.winner===x.winner&&isReg(o)});return i?((rows||[]).find(r=>r.id===i)||S.keep[i]).name:''}
@@ -1276,7 +1292,7 @@ function docOf(x,t){const L=Array.isArray(x.schedule)?x.schedule:[],s=L.find(r=>
  const a=s.date,e=q?endOf(q):'',d=(S.todo[x.id]||{}).d||'';return {a:a,q:q?q.date:'',e:e,d:d,live:!d&&t>=a&&(e?t<=e:diff(t,a)<=7),past:e?t>e:diff(t,a)>7}}
 function docStage(x,t,site){const k=docOf(x,t),w=isDate(x.winner)?' 당첨자 발표는 '+fmtD(x.winner)+'입니다.':'';
  if(!k)return {n:2,msg:'신청을 마쳤습니다.'+w+(kindOf(x)==='rent'?' 그 전에 서류 낼 사람을 따로 발표할 수 있으니 문자와 '+site.name+' 안내를 확인하세요.':''),act:''};
- if(k.d==='no')return {n:2,doc:3,msg:'이번에는 서류를 낼 대상이 되지 못했습니다. 다음 공고를 함께 찾아볼게요.',act:'',link:'<a href="#chucheon">나에게 맞는 다른 공고 보기</a>'};
+ if(k.d==='no')return {n:2,doc:3,msg:'이번에는 서류를 낼 대상이 되지 못했습니다. 다음 공고를 함께 찾아볼게요.',act:'',link:'<a href="#chucheon">나에게 맞는 다른 공고 보기</a> · <a href="#bangbeop" data-won="lost">떨어진 뒤 할 일 보기</a>'};
  if(k.d==='in')return {n:2,doc:3,msg:'서류까지 냈습니다.'+w+' 서류를 더 내라는 연락이 올 수 있으니 문자를 확인하세요.',act:''};
  if(k.live)return {n:2,doc:1,msg:(t===k.a?'오늘 서류를 낼 대상자를 발표합니다. ':'서류를 낼 대상자가 발표됐습니다. ')+site.name+'에서 내가 대상인지 확인하세요. 대상이면 '+(k.e?(k.q===k.e?fmtD(k.e)+'에':fmtD(k.e)+'까지'):'공고문에 적힌 기한까지')+' 서류를 내야 하고, 내지 않으면 탈락합니다.',act:'대상자 확인하러 가기'};
  if(k.past)return {n:2,doc:1,msg:'서류 제출 기간이 지났습니다.'+w+' 서류를 냈는지 아래에서 골라 주세요.',act:''};
