@@ -391,7 +391,7 @@ summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
 .inc p{font-size:13px;color:var(--sub);margin:2px 0 0}
 .inc a{color:var(--accent);display:block;padding:4px 0}
 .inc span>a{display:inline;padding:0}
-#past-out details.fold{margin-top:8px}#v-bangbeop[data-ap=rent] #fail,#v-bangbeop[data-ap=free] #fail{display:none}.ft{margin:0 0 12px;font-size:14.5px}.ft dt{font-weight:700;margin-top:10px}.ft dt:first-child{margin-top:0}.ft dd{margin:2px 0 0}
+#past-out details.fold{margin-top:8px}.creal{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.6}#v-bangbeop[data-ap=rent] #fail,#v-bangbeop[data-ap=free] #fail{display:none}.ft{margin:0 0 12px;font-size:14.5px}.ft dt{font-weight:700;margin-top:10px}.ft dt:first-child{margin-top:0}.ft dd{margin:2px 0 0}
 .td-a{align-self:flex-start;margin:-4px 0 4px 26px;padding:4px 0;font-size:13px}
 .auto>summary,.more>summary{cursor:pointer;font-family:var(--display);font-size:16px;padding:4px 0}
 .more>summary{font-size:15px;color:var(--accent)}
@@ -567,12 +567,13 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
   </div>
   <div class="panel" id="gp-calc" style="margin-top:14px">
     <h2>청약 가점 계산기</h2>
-    <p class="sub">민영주택 일반공급 가점제 기준입니다. 만점은 84점이고, 입력한 값은 이 기기에만 저장됩니다.</p>
+    <p class="sub">집 없이 지낸 기간, 부양가족, 통장 기간을 84점 만점으로 매긴 점수입니다. 민영 아파트는 일부 물량을 이 점수가 높은 순서로 뽑습니다. 공공분양, 무순위, 공공임대는 이 점수를 보지 않습니다. 입력한 값은 이 기기에만 저장됩니다.</p>
     <div class="stick">
       <div class="score"><b class="num" id="c-total">0</b><span id="c-of">점 / 84점</span></div>
       <div class="bar" aria-hidden="true"><i id="c-bar"></i></div>
     </div>
     <p class="sub" id="c-hint">세 항목을 고르면 점수가 계산됩니다.</p>
+    <p class="creal" id="c-real" hidden></p>
     <div class="auto">
       <h3>날짜를 넣으면 알아서 계산해 드려요</h3>
       <div class="calc">
@@ -1447,7 +1448,7 @@ function pastIn(x){if(!past)return '';const D=String(x.district||''),L=past.filt
   return '<li><b>'+esc(r.name)+'</b> <span class="sub">'+esc(r.district||'')+(isDate(r.winner)?' · '+esc(fmtD(r.winner))+' 발표':'')+'</span><br>최저 가점 '+rg(lo,'점')+(ra.length?' · 경쟁률 '+rg(ra,' 대 1'):'')+(me!=null?'<br><span class="sub">내 점수 '+me+'점이면 주택형 '+T.length+'개 중 '+k+'개에서 최저 가점 이상</span>':'')+(mySp().length&&spLine(r)?'<br>특별공급 '+esc(spLine(r)):'')+'</li>'}).join('')+'</ul><p class="sub">'+(me==null?'<a href="#gajeom" data-togv="calc">내 가점</a>을 계산해 두면 비교해 드립니다. ':'')+'지난 결과이며 이 단지의 당첨을 뜻하지 않습니다.</p>'}
 function fillPast(){document.querySelectorAll('.pastin').forEach(d=>{const x=(rows||[]).find(r=>r.id===d.dataset.p);if(x)d.innerHTML=pastIn(x)})}
 let past=null,pastN=5,pastAt=0;
-async function loadPast(){if(pastAt&&Date.now()-pastAt<600000)return;pastAt=Date.now();try{const r=await fetch('data/results.json');if(!r.ok)throw 0;const j=await r.json();past=Array.isArray(j.results)?j.results.filter(x=>x&&x.name&&Array.isArray(x.types)):null;renderPast();fillPast();if(location.hash==='#chucheon')renderDiag()}catch(e){pastAt=Date.now()-590000}}
+async function loadPast(){if(pastAt&&Date.now()-pastAt<600000)return;pastAt=Date.now();try{const r=await fetch('data/results.json');if(!r.ok)throw 0;const j=await r.json();past=Array.isArray(j.results)?j.results.filter(x=>x&&x.name&&Array.isArray(x.types)):null;renderPast();fillPast();calcReal();if(location.hash==='#chucheon')renderDiag()}catch(e){pastAt=Date.now()-590000}}
 let ups=null,upAt=0;
 let upNotes=[];
 async function loadUp(){if(upAt&&Date.now()-upAt<600000)return renderUp();upAt=Date.now();try{const r=await fetch('data/upcoming.json');if(r.ok){const j=await r.json();ups=Array.isArray(j.items)?j.items:null;upNotes=j.notes}else throw 0}catch(e){upAt=Date.now()-590000}renderUp()}
@@ -1535,10 +1536,14 @@ function autoCalc0(user){const D={},t=today(),M=$('d-msg');['birth','wed','sold'
  if(o.acc!=null)m.push('통장은 '+o.acc+'점입니다.'+(o.minor?' 만 19세 전 가입 기간은 일부만 인정했습니다.':'')+(o.accUp?' '+kd(o.accUp)+'에 1점 오릅니다.':''));
  M.textContent=m.join(' ')}
 const accSum=()=>Math.min(17,(+S.calc.acc||0)+(+S.calc.sp||0));
-function calc(){setTimeout(renderPast,0);const v=[S.calc.home,S.calc.fam,S.calc.acc],done=v.every(x=>x!==''&&x!=null),sum=(+v[0]||0)+(+v[1]||0)+(v[2]?accSum():0);
+function calc(){setTimeout(()=>{renderPast();calcReal()},0);const v=[S.calc.home,S.calc.fam,S.calc.acc],done=v.every(x=>x!==''&&x!=null),sum=(+v[0]||0)+(+v[1]||0)+(v[2]?accSum():0);
  $('c-total').textContent=sum;$('c-bar').style.width=Math.round(sum/84*100)+'%';
  const no=['무주택 기간','부양가족 수','청약통장 가입 기간'].filter((q,i)=>v[i]===''||v[i]==null);$('c-of').textContent=done||no.length===3?'점 / 84점':'점까지 계산됨';
  $('c-hint').textContent=no.length===3?'세 항목을 고르면 점수가 계산됩니다.':!done?'아직 끝나지 않았습니다. '+no.join(', ')+'도 골라 주세요.'+(no.indexOf('부양가족 수')>=0?' 부양가족은 혼자여도 5점, 배우자만 있으면 10점입니다.':''):sum>=65?'가점제에서 경쟁력이 있는 점수입니다. 인기 단지의 당첨 가점은 단지마다 크게 다르니 최근 당첨 가점을 함께 보세요.':sum>=45?'중간 점수대입니다. 가점제와 함께 추첨제 비율이 높은 주택형, 조건이 맞는 특별공급을 같이 노려 보세요.':'가점제 당첨은 어려운 점수대입니다. 추첨제 물량(전용 59㎡ 이하에 많음)과 특별공급을 중심으로 보세요.'}
+/* 내 점수를 사는 지역의 실제 지난 결과와 견줌. 가점으로 뽑은 주택형만 셈 */
+function calcReal(){const e=$('c-real'),me=myScore(),A=liveArea(),L=[];(past||[]).forEach(r=>{if(r.region===A)r.types.forEach(t=>{if(t.low)L.push({n:r.name,l:t.low})})});e.hidden=me==null||!L.length;if(e.hidden)return;
+ const k=L.filter(t=>me>=t.l).length,m=L.reduce((a,b)=>b.l<a.l?b:a),n=new Set(L.map(t=>t.n)).size;
+ e.innerHTML='최근 '+esc(A)+'에서 가점으로 뽑은 '+n+'개 단지의 주택형 '+L.length+'개 가운데 <b>'+(k?k+'개</b>에서 내 점수가 가장 낮은 당첨 점수 이상이었습니다.':'내 점수로 될 수 있었던 곳은 없었습니다.</b> 가장 낮은 당첨 점수는 '+esc(m.n)+'의 '+m.l+'점입니다.')+' 지난 결과이니 참고만 하세요.'}
 const PDEF={budget:'',cash:'',want:'any',home:'',live:'',seoul:'',acct:'',me:'',scope:'metro',sp:{},text:''};
 S.prof=Object.assign({},PDEF,S.prof||{});if(!S.prof.sp||typeof S.prof.sp!=='object')S.prof.sp={};
 const SPN={newlywed:'신혼부부',first:'생애최초',multi:'다자녀',newborn:'신생아',parent:'노부모 부양'};
