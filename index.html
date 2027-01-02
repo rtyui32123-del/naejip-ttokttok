@@ -499,7 +499,7 @@ button.cd[aria-pressed="true"] b,button.cd[aria-pressed="true"] span{color:var(-
       <label for="p-text" class="sub">조건을 글로 적으면 아래 항목을 채워 드립니다.</label>
       <div class="eg"><b>이렇게 적어 보세요</b>
         <span id="p-eg">결혼 3년차 무주택, 아이 1명, 서울 5년 거주, 청약통장 6년, 현금 4억, 대출 포함 10억까지, 분양 희망</span>
-        <span class="sub">예산, 가진 돈, 무주택 여부, 사는 곳과 거주 기간, 통장 가입 기간, 가족 상황, 분양·전세 중 원하는 것을 아는 만큼만 적으면 됩니다.</span>
+        <span class="sub">예산, 가진 돈, 세전 소득, 무주택 여부, 사는 곳과 거주 기간, 통장 가입 기간, 가족 상황, 분양·전세 중 원하는 것을 아는 만큼만 적으면 됩니다.</span>
         <button type="button" id="p-eg-use">예시를 입력칸에 넣기</button>
       </div>
       <textarea id="p-text" placeholder="여기에 내 조건을 적어 주세요"></textarea>
@@ -1741,17 +1741,38 @@ function localParse(tx){const o={sp:{}};let m;tx=' '+korMoney(tx)+' ';const cut=
  if(/한\s*부모/.test(tx))o.me='s';else if(/수급자|차상위/.test(tx))o.me='l';else if(age>=65||/고령자/.test(tx))o.me='o';else if(!o.sp.newlywed&&!wy&&(/청년|대학생|사회\s*초년생|취업\s*준비|취준/.test(tx)||/미혼/.test(tx)||am&&!am[1]&&age>=19&&!mar&&!o.sp.multi&&!o.sp.newborn&&!/아이|자녀|애기/.test(tx))&&!(age>=40))o.me='y';
  if(/서울(에서|\s*안에서|\s*지역)?만(?!\s*(\d+\s*년|살았|살아|거주|쭉|계속))/.test(tx))o.scope='seoul';
  return o}
+/* 글에서 소득·가구원 수 읽기. 맞벌이인데 한 사람 것만 있거나 세후 금액이면 채우지 않고 알려 줌. pay는 월 만 원 */
+function incRead(tx){const o={};let t=' '+korMoney(tx).replace(/([일이삼사오육칠팔구])?\s*백\s*(?:([이삼사오육칠팔구])?(십))?\s*만/g,(a,n,d,s,i,q)=>/\d\s*$/.test(q.slice(0,i))?a:(n?KN.indexOf(n)+1:1)*100+(s?(d?KN.indexOf(d)+1:1)*10:0)+'만').replace(/(^|[^한])(부모님?|아버지|어머니|아빠|엄마|시댁|처가)[^.,\n\d]{0,8}(소득|연봉|월급|연금|수입)[^.,\n]*/g,' ')+' ',m;
+ const A='(?:(\\d+(?:\\.\\d+)?)\\s*억(?:\\s*(\\d{1,4})\\s*(천|백)?(?:\\s*만)?)?|(\\d[\\d,]*(?:\\.\\d+)?)(?:\\s*(천|백))?(?:\\s*(\\d)\\s*백)?(?:\\s*만)?)(?![\\d.,]*\\d|\\s*(?:%|퍼|프로|분위|배|명|인|년|살|세|개월|월|일|순위|번))',K='월급|월\\s*(?:평균\\s*)?(?:소득|수입)|급여|연봉|연\\s*(?:간\\s*)?(?:소득|수입)|소득',
+  val=m=>m[2]?+m[2]*1e4+(m[3]?+m[3]*(m[4]==='천'?1e3:m[4]==='백'?100:+m[3]<10?1e3:1):0):+m[5].replace(/,/g,'')*(m[6]==='천'?1e3:m[6]==='백'?100:1)+(m[7]?+m[7]*100:0),
+  mon=(k,v)=>{const y=/연/.test(k)||k==='소득'&&v>=2000;return y?(v>=500&&v<=2e5?v/12:0):(v>=30&&v<2000?v:0)};
+ const WHO='남편|아내|와이프|신랑|신부|배우자|여자\\s*친구|남자\\s*친구|저|제|나|내|본인',two=/맞벌이|둘\s*다\s*(일|직장|벌|회사)/.test(t)&&!/맞벌이\s*(는|가)?\s*(아니|아닌|아님|안\s)/.test(t),sum=/합산|합쳐|합치|합계|합해|합하|더해|부부\s*(연|월|소득)|(가구|세대|우리\s*집|전체)\s*(월|연)?\s*(평균)?\s*소득|둘이/.test(t);
+ const L=[];let re=new RegExp('('+K+')[^\\d.,\\n]{0,12}?'+A,'g'),k0='';while(m=re.exec(t)){const v=mon(m[1].replace(/\s/g,''),val(m));if(v){L.push(v);k0=k0||m[1].replace(/\s/g,'')}}
+ if(!L.length&&(m=new RegExp('((?:^|[^\\d개]\\s*)월|한\\s*달에?|매달)\\s*'+A+'[^.,\\n\\d]{0,8}(?:벌|받|수입|소득)').exec(t))){const v=mon('월',val(m));if(v){L.push(v);k0='월'}}
+ // "남편 연봉 5천, 아내 4천"처럼 뒤쪽에 '연봉'을 생략한 경우
+ if(L.length===1&&!sum){const Q=[];re=new RegExp('(?:^|[\\s,.])(?:예비\\s*)?('+WHO+')(?:은|는|이|가|의|도)?\\s*(?:'+K+')?(?:은|는|이|가)?\\s*'+A,'g');while(m=re.exec(t)){const v=mon(k0,val(m));if(v)Q.push(v)}if(Q.length===2)L.splice(0,1,...Q)}
+ const mar=/신혼|부부|남편|아내|와이프|신랑|신부|배우자|맞벌이|외벌이|결혼(했|한|\s*\d)|기혼/.test(t),one=/한\s*부모|미혼모|미혼부/.test(t);
+ if(L.length){if(/세후|실\s*수령/.test(t))o.hint='소득 기준은 세금을 떼기 전 금액으로 봅니다. 세전 소득으로 적으면 반영합니다.';else if(two&&L.length===1&&!sum)o.hint='맞벌이면 두 사람 소득을 더해 "합쳐서 연봉 9천"처럼 적어 주세요. 그래야 소득 기준에 반영됩니다.';else if(L.length>2||L.length===2&&!mar)o.hint='소득이 여러 개라 반영하지 않았습니다. 모두 더한 금액 하나로 적어 주세요.';else o.pay=Math.round(L.reduce((a,b)=>a+b,0))}
+ if(two||L.length===2&&mar)o.dual=1;else if(/외벌이|맞벌이\s*(는|가)?\s*(아니|아닌|아님)|혼자\s*벌/.test(t))o.dual=0;
+ const N={'하나':1,'한':1,'외동':1,'둘':2,'두':2,'셋':3,'세':3,'넷':4,'네':4,'다섯':5},num=s=>N[s]||+s||0;
+ if(m=/([2-8]|두|세|네|다섯)\s*(?:인\s*(?:가구|가족)|식구)|(?:가구원|가족|식구)\s*(?:수|은|는|이|가)?\s*(?:모두|총)?\s*([2-8]|둘|셋|넷|다섯)\s*(?:명|인)?/.exec(t.replace(/부양\s*가족[^.,\n]*/g,' ')))o.size=num(m[1]||m[2]);
+ else if(/1인\s*가구|일인\s*가구|자취|혼자\s*(살|사는|삽|산)/.test(t)&&!mar&&!/아이|자녀|딸|아들|어머니|아버지|부모/.test(t))o.size=1;
+ else if((mar||one)&&!/모시|모셔|부양|부모님?\s*(과|이랑|하고)/.test(t)){const C='아이|아기|애기|애|자녀|아들|딸',no=new RegExp('(?:'+C+')\\s*(?:가|는|은|이)?\\s*(?:아직)?\\s*없').test(t),G=[...t.matchAll(new RegExp('(?:'+C+')\\s*(?:가|는|은|이)?\\s*(?:(하나|한|둘|두|셋|세|넷|네)(?=\\s|명|,|\\.|이|$)|([1-6])\\s*명)','g'))],q=/([1-5]|한|두|세|네)\s*(?:자녀|아이|남매|형제|자매)/.exec(t),kid=/외동/.test(t)?1:G.length?G.reduce((a,g)=>a+num(g[1]||g[2]),0):q?num(q[1]):no?0:null;
+  if(kid!=null)o.size=Math.min(8,(one?1:2)+kid+(/임신|태아|뱃속/.test(t)?1:0))}
+ return o}
+function applyInc(q){const I=Object.assign({},S.inc||{}),g=[];if(q.pay){I.pay=q.pay;g.push('월 소득 '+won(q.pay))}if(q.dual!=null){I.dual=q.dual;if(q.dual)g.push('맞벌이')}if(q.size){I.size=q.size;g.push('가구원 '+q.size+'명')}if(g.length||q.dual!=null){S.inc=I;setupInc()}return g}
 function applyParsed(o){const P=S.prof,got=[];if(!o||typeof o!=='object')return got;
  const b=parseFloat(o.budget);if(isFinite(b)&&b>0&&b<1000){P.budget=String(b);got.push('예산 '+b+'억')}
  const cs=parseFloat(o.cash);if(isFinite(cs)&&cs>0&&cs<1000){P.cash=String(cs);got.push('가진 돈 '+cs+'억')}
  Object.keys(ENUM).forEach(k=>{if(typeof o[k]==='string'&&o[k]!==''&&ENUM[k].indexOf(o[k])>=0){P[k]=o[k];const el=$('p-'+k),op=el&&Array.prototype.find.call(el.options,q=>q.value===o[k]);if(op&&!(k==='want'&&o[k]==='any')&&!(k==='scope'&&o[k]==='metro'))got.push(({live:'사는 곳 ',seoul:'서울 거주 ',acct:'통장 ',scope:'지역 ',want:'',home:''}[k]||'')+op.textContent)}});
  const sp=o.sp&&typeof o.sp==='object'?o.sp:{};Object.keys(SPN).forEach(k=>{const on=Array.isArray(sp)?sp.indexOf(k)>=0:!!sp[k];if(on){P.sp[k]=1;got.push(SPN[k])}});
  return got}
-let lastRead={};
+let lastRead={},lastInc={};
 function readText(){const tx=$('p-text').value.trim(),msg=$('p-msg');S.prof.text=tx;save();if(!tx){msg.textContent='조건을 먼저 적어 주세요.';return}
  const o=localParse(tx),P=S.prof;Object.keys(lastRead).forEach(k=>{if(k==='sp')Object.keys(lastRead.sp).forEach(q=>{delete P.sp[q]});else if(P[k]===lastRead[k])P[k]=PDEF[k]});lastRead=o;
- const got=applyParsed(o);if(o.live)moved();else if(o.seoul){P.live='';stamp()}save();fillProf();renderRec();
- msg.textContent=got.length?'읽은 조건: '+got.join(', ')+'. 틀린 항목은 아래에서 고쳐 주세요.':'글에서 조건을 찾지 못했습니다. 아래 항목을 직접 골라 주세요.'}
+ const q=incRead(tx),li=lastInc;if(S.inc)Object.keys(li).forEach(k=>{if(S.inc[k]===li[k])S.inc[k]=k==='pay'?null:0});lastInc={};['pay','dual','size'].forEach(k=>{if(q[k])lastInc[k]=q[k]});if(Object.keys(li).length)setupInc();
+ const got=applyParsed(o).concat(applyInc(q));if(o.live)moved();else if(o.seoul){P.live='';stamp()}save();fillProf();renderRec();
+ msg.textContent=got.length?'읽은 조건: '+got.join(', ')+'. 틀린 항목은 아래에서 고쳐 주세요.'+(q.pay||q.size?' 소득과 가구원 수는 "내 가점" 탭의 소득 기준에서 고칩니다.':''):'글에서 조건을 찾지 못했습니다. 아래 항목을 직접 골라 주세요.';if(q.hint)msg.textContent+=' '+q.hint}
 $('p-read').addEventListener('click',readText);
 $('p-go').addEventListener('click',()=>{const n=$('rec-note').closest('.panel'),t=n.querySelector('h2');n.scrollIntoView();t.tabIndex=-1;t.focus({preventScroll:true})});
 const setBig=()=>{document.documentElement.classList.toggle('big',!!S.big);$('big').setAttribute('aria-pressed',!!S.big)};setBig();
