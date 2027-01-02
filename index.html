@@ -1399,21 +1399,21 @@ const INC=[0,3813363,5866270,8168429,8802202,9326985,9906263,10485541,11064819],
 // first: 우선공급 [외벌이, 맞벌이] 비율, draw: 소득을 넘어도 땅·건물이 이 금액(만원) 이하면 추첨 물량 가능
 // p·d: 외벌이·맞벌이 비율, add: 1인 +20%p·2인 +10%p, sale: 3인 이하를 한 금액으로 보는 공공분양 표, max/dmax: 주택형에 따라 여기까지 가능
 const RULES=[
-{n:'행복주택 · 신혼부부, 한부모, 고령자',p:100,d:120,add:1,asset:34500,car:4542,m:x=>/행복주택/.test(x.kind)},
-{n:'행복주택 · 청년(만 19~39세 미혼)',p:100,add:1,asset:25100,car:4542,m:x=>/행복주택/.test(x.kind)&&!(x.tags||[]).includes('신혼부부')},
-{n:'국민임대',p:70,add:1,asset:34500,car:4542,m:x=>/국민임대/.test(x.kind)},
-{n:'청년 매입임대, 청년안심주택 청년 · 내 소득만 볼 때',p:100,add:1,asset:25100,car:4542,m:x=>/청년안심주택/.test(x.kind)||/매입임대/.test(x.kind)&&(x.tags||[]).includes('청년')},
-{n:'신혼·신생아 매입임대Ⅰ, 청년안심주택 신혼부부Ⅰ',p:70,d:90,add:1,asset:34500,m:x=>/청년안심주택/.test(x.kind)||/매입임대Ⅰ/.test(x.name)},
-{n:'신혼·신생아 매입임대Ⅱ, 청년안심주택 신혼부부Ⅱ',p:130,d:200,add:1,asset:36200,m:x=>/청년안심주택/.test(x.kind)||/매입임대Ⅱ/.test(x.name)},
-{n:'SH 일반주택형 미리내집',p:130,d:200,small:1,asset:36200,m:x=>/^sh-mirinae-general/.test(x.id)},
-{n:'SH 미리내집(장기전세Ⅱ)',p:120,d:180,max:150,dmax:200,asset:66200,car:4542,m:x=>/^sh-mirinae-\d/.test(x.id)},
-{n:'SH 장기전세',p:105,d:140,max:150,dmax:200,asset:66200,car:4542,m:x=>/^sh-jangjeon/.test(x.id)},
-{n:'공공분양 일반공급 · 전용 60㎡ 이하',p:100,d:200,sale:1,land:21550,car:4542,m:x=>x.kind==='공공 분양'},
-{n:'공공분양 신혼부부·생애최초 특별공급',p:130,d:200,sale:1,first:[100,120],land:21550,car:4542,m:x=>x.kind==='공공 분양'},
-{n:'공공분양 신생아 특별공급',p:140,d:200,sale:1,first:[100,120],land:21550,car:4542,m:x=>x.kind==='공공 분양'},
-{n:'민영 분양 신혼부부 특별공급',p:140,d:160,sale:1,first:[100,120],draw:33100,m:x=>x.kind==='민영 분양'},
-{n:'민영 분양 생애최초 특별공급',p:160,sale:1,first:[130,130],draw:33100,m:x=>x.kind==='민영 분양'},
-{n:'민영 분양 신생아 특별공급 · 2세 미만 자녀, 전용 85㎡ 이하',p:160,sale:1,first:[130,130],draw:33100,m:x=>x.kind==='민영 분양'}];
+{w:'nso',n:'행복주택 · 신혼부부, 한부모, 고령자',p:100,d:120,add:1,asset:34500,car:4542,m:x=>/행복주택/.test(x.kind)},
+{w:'y',n:'행복주택 · 청년(만 19~39세 미혼)',p:100,add:1,asset:25100,car:4542,m:x=>/행복주택/.test(x.kind)&&!(x.tags||[]).includes('신혼부부')},
+{w:'*',n:'국민임대',p:70,add:1,asset:34500,car:4542,m:x=>/국민임대/.test(x.kind)},
+{w:'y',n:'청년 매입임대, 청년안심주택 청년 · 내 소득만 볼 때',p:100,add:1,asset:25100,car:4542,m:x=>/청년안심주택/.test(x.kind)||/매입임대/.test(x.kind)&&(x.tags||[]).includes('청년')},
+{w:'nsb',n:'신혼·신생아 매입임대Ⅰ, 청년안심주택 신혼부부Ⅰ',p:70,d:90,add:1,asset:34500,m:x=>/청년안심주택/.test(x.kind)||/매입임대Ⅰ/.test(x.name)},
+{w:'nsb',n:'신혼·신생아 매입임대Ⅱ, 청년안심주택 신혼부부Ⅱ',p:130,d:200,add:1,asset:36200,m:x=>/청년안심주택/.test(x.kind)||/매입임대Ⅱ/.test(x.name)},
+{w:'nsb',n:'SH 일반주택형 미리내집',p:130,d:200,small:1,asset:36200,m:x=>/^sh-mirinae-general/.test(x.id)},
+{w:'n',n:'SH 미리내집(장기전세Ⅱ)',p:120,d:180,max:150,dmax:200,asset:66200,car:4542,m:x=>/^sh-mirinae-\d/.test(x.id)},
+{w:'*',n:'SH 장기전세',p:105,d:140,max:150,dmax:200,asset:66200,car:4542,m:x=>/^sh-jangjeon/.test(x.id)},
+{w:'*',n:'공공분양 일반공급 · 전용 60㎡ 이하',p:100,d:200,sale:1,land:21550,car:4542,m:x=>x.kind==='공공 분양'},
+{w:'*',n:'공공분양 신혼부부·생애최초 특별공급',p:130,d:200,sale:1,first:[100,120],land:21550,car:4542,m:x=>x.kind==='공공 분양'},
+{w:'b',n:'공공분양 신생아 특별공급',p:140,d:200,sale:1,first:[100,120],land:21550,car:4542,m:x=>x.kind==='공공 분양'},
+{w:'n',n:'민영 분양 신혼부부 특별공급',p:140,d:160,sale:1,first:[100,120],draw:33100,m:x=>x.kind==='민영 분양'},
+{w:'*',n:'민영 분양 생애최초 특별공급',p:160,sale:1,first:[130,130],draw:33100,m:x=>x.kind==='민영 분양'},
+{w:'b',n:'민영 분양 신생아 특별공급 · 2세 미만 자녀, 전용 85㎡ 이하',p:160,sale:1,first:[130,130],draw:33100,m:x=>x.kind==='민영 분양'}];
 function incJudge(r,I){const n=I.size,over=[],may=[],lim=[],w=v=>{v=Math.floor(v);const e=Math.floor(v/10000),m=v%10000;return (e?e+"억 ":"")+(m||!e?m.toLocaleString("ko-KR")+"만 원":"원").trim()};let seen=0,miss=[],tip='';
  const base=r.sale&&n<=3?INC3:INC[n]||0,dual=I.dual&&n>1&&r.d,plus=r.add?(n===1?20:n===2?10:0):0,pc=(dual?r.d:r.p)+plus,mx=dual?r.dmax:r.max;
  if(n){const L=base*pc/1e6;lim.push('소득 월 '+w(L)+' 이하 ('+pc+'%)');
@@ -1428,13 +1428,16 @@ function incCalc(user){const I={},O=$('inc-out');I.size=+$('inc-size').value||0;
  if(!I.size&&['pay','asset','land','car'].every(k=>I[k]==null)){O.innerHTML='<p>가구원 수와 월 소득만 넣어도 비교해 드려요.</p>';return}
  const T={over:['last','기준 넘음'],may:['soon','공고문 확인'],part:['soon','넣은 것만 보면 기준 안'],ok:['open','소득·자산 기준 안'],none:['','입력 필요']},t=today();
  const ord=['ok','part','may','none','over'];
- const J=RULES.map(r=>({r,v:incJudge(r,I)})).sort((a,b)=>ord.indexOf(a.v.st)-ord.indexOf(b.v.st)),inn=J.filter(q=>q.v.st!=='over'&&q.v.st!=='none'),ov=J.filter(q=>q.v.st==='over'),nn=J.filter(q=>q.v.st==='none');
+ /* 맞춤 추천에 저장한 가족·나이와 원하는 유형에 맞는 것만 먼저. 아무것도 없으면 모두. w는 대상(* 누구나) */
+ const P=S.prof||{},sp=P.sp||{},me=[sp.newlywed?'n':'',sp.newborn?'b':'',P.me||''].filter(Boolean),my=r=>!(r.w==='b'&&I.size===1)&&!(P.want==='rent'&&(r.sale||/분양/.test(r.n)))&&!(P.want==='buy'&&!/분양/.test(r.n))&&(!me.length||r.w==='*'||me.some(k=>r.w.indexOf(k)>=0));
+ const not=RULES.filter(r=>!my(r)),cut=me.length||P.want==='rent'||P.want==='buy';
+ const J=RULES.filter(my).map(r=>({r,v:incJudge(r,I)})).sort((a,b)=>ord.indexOf(a.v.st)-ord.indexOf(b.v.st)),inn=J.filter(q=>q.v.st!=='over'&&q.v.st!=='none'),ov=J.filter(q=>q.v.st==='over'),nn=J.filter(q=>q.v.st==='none');
  const one=({r,v})=>{const L=(rows||[]).filter(x=>r.m(x)&&stateOf(x,t)&&stateOf(x,t)!=='ended');
   return '<div><span class="pill '+T[v.st][0]+'">'+T[v.st][1]+'</span><h3>'+esc(r.n)+'</h3><p>'+esc(v.lim.join(' · '))+'</p>'+(v.over.length?'<p><b>'+esc(v.over.join(', '))+'</b> 기준을 넘습니다. 2023년 3월 28일 이후 태어난 자녀가 있으면 한도를 더해 주기도 합니다.</p>':'')+v.may.concat(v.tip||[]).map(s=>'<p>'+esc(s)+'</p>').join('')+(v.miss.length&&v.st!=='over'?'<p>아직 안 본 것: '+esc(v.miss.join(', '))+'</p>':'')+
   (L.length?'<details class="fold"><summary>지금 공고 '+L.length+'건 보기</summary><p>'+L.sort((a,b)=>a.end<b.end?-1:1).map(x=>'<a href="#g-'+esc(x.id)+'">'+esc(x.name)+'</a>').join('')+'</p></details>':'<p>지금 올라온 공고는 없습니다.</p>')+'</div>'};
  const grp=(A,n)=>A.length?'<details class="fold"><summary>'+n+' '+A.length+'개 보기</summary><div class="rbad">'+A.map(one).join('')+'</div></details>':'';
- const fr=ov.length?(rows||[]).filter(x=>kindOf(x)==='rent'&&freeInc(x)!==false&&stateOf(x,t)&&stateOf(x,t)!=='ended'&&!doneFor(x,t)&&inRegion(x,(S.prof||{}).scope==='seoul'?'seoul':'metro')).length:0;
- O.innerHTML=(inn.length?'<p class="psum"><b>'+J.length+'개 유형 중 '+inn.length+'개를 살펴볼 만합니다.</b> 소득과 자산만 본 결과이고, 가족 구성이나 나이 조건은 공고문에서 확인하세요.</p>':ov.length?'<p class="psum"><b>넣은 값으로는 기준 안에 드는 유형이 없습니다.</b> 일반공급에는 소득 기준이 없는 경우가 많습니다.</p>':'')+(fr?'<div><h3>소득이 기준을 넘어도 넣을 수 있는 임대</h3><p>소득과 자산을 보지 않거나 기준이 따로 적혀 있지 않은 임대가 지금 '+fr+'건 있습니다. 무주택이어야 하고, 신청 전에 공고문을 확인하세요.</p><button type="button" class="btn2" data-dgk="rent-f" style="margin-top:8px">'+fr+'건 보러 가기</button></div>':'')+inn.map(one).join('')+grp(ov,'기준을 넘는 유형')+grp(nn,'값을 더 넣어야 하는 유형')}
+ const fr=ov.length&&P.want!=='buy'?(rows||[]).filter(x=>kindOf(x)==='rent'&&freeInc(x)!==false&&stateOf(x,t)&&stateOf(x,t)!=='ended'&&!doneFor(x,t)&&inRegion(x,(S.prof||{}).scope==='seoul'?'seoul':'metro')).length:0;
+ O.innerHTML=(inn.length?'<p class="psum"><b>'+(cut?'내 조건에 맞는 ':'')+J.length+'개 유형 중 '+inn.length+'개를 살펴볼 만합니다.</b> 소득과 자산만 본 결과이고, 가족 구성이나 나이 조건은 공고문에서 확인하세요.</p>':ov.length?'<p class="psum"><b>넣은 값으로는 기준 안에 드는 유형이 없습니다.</b>'+(P.want==='rent'?'':' 민영 분양의 일반공급에는 소득 기준이 없습니다.')+'</p>':'')+(fr?'<div><h3>소득이 기준을 넘어도 넣을 수 있는 임대</h3><p>소득과 자산을 보지 않거나 기준이 따로 적혀 있지 않은 임대가 지금 '+fr+'건 있습니다. 무주택이어야 하고, 신청 전에 공고문을 확인하세요.</p><button type="button" class="btn2" data-dgk="rent-f" style="margin-top:8px">'+fr+'건 보러 가기</button></div>':'')+inn.map(one).join('')+grp(ov,'기준을 넘는 유형')+grp(nn,'값을 더 넣어야 하는 유형')+grp(not.map(r=>({r,v:incJudge(r,I)})),'내 조건과 다른 유형')+(cut?'<p class="sub"><a href="#chucheon">맞춤 추천</a>에 저장한 가족·나이와 원하는 유형으로 골랐습니다.</p>':'<p class="sub"><a href="#chucheon">맞춤 추천</a>에서 청년, 신혼부부처럼 해당하는 것을 고르면 내 유형만 먼저 보여 드립니다.</p>')}
 function myScore(){return [S.calc.home,S.calc.fam,S.calc.acc].every(v=>v!==''&&v!=null)?+S.calc.home+ +S.calc.fam+accSum():null}
 // 공고 카드 안: 같은 구(시)의 지난 당첨 가점을 먼저, 모자라면 같은 시·도의 최근 단지로 채워 세 곳까지
 /* 지난 특별공급: 유형별 배정 세대(u)와 신청 건수(q)를 더한 경쟁률 */
